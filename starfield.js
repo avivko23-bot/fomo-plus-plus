@@ -1,4 +1,4 @@
-/* fomo++ background: a calm deep-space drift, easy on the eyes.
+/* Fomo+ background: a calm deep-space drift, easy on the eyes.
    Three parallax layers of small stars drift slowly and twinkle softly; a faint shooting star now and then.
    Nothing rushes at the viewer and scrolling changes nothing. Reduced motion: a still field.
    Hidden tab: paused. Phones: fewer stars and a capped pixel ratio. */

@@ -1,4 +1,4 @@
-// fomo++ astronaut: an EMU-style spacesuit built from shaped parts, rendered headless with three.js.
+// Fomo+ astronaut: an EMU-style spacesuit built from shaped parts, rendered headless with three.js.
 // window.RENDER({w, h}) -> PNG data URL with a transparent background.
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';

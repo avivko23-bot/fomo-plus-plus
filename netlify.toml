@@ -1,4 +1,4 @@
-# fomo++ — static site, nothing to build. index.html is at the root.
+# Fomo+ — static site, nothing to build. index.html is at the root.
 [build]
   publish = "."
   command = ""

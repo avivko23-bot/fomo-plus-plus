@@ -16,7 +16,7 @@
 
 /* ---------- 2. tokens: Emerald Noir (live) and three alternates on <html data-theme> ---------- */
 :root, [data-theme="noir"] {
-  /* Fomo++: black does the work, fomo blue glows, purple is the accent, green means gains */
+  /* Fomo+: black does the work, fomo blue glows, purple is the accent, green means gains */
   --bg1: #07070F; --bg2: #0D0F26; --bg-rgb: 7, 7, 15;                      /* canvas */
   --surface: #0B0B16; --surface-2: #14152C; --surface-rgb: 11, 11, 22;    /* cards */
   --field: #0A0A16; --deep: #09091A;                                        /* inputs, deep bands */
@@ -154,7 +154,7 @@ h1 em, h2 em { font-style: normal; color: transparent; padding-right: .04em;
 .nav2-cta { margin-left: auto; min-height: 38px; padding: 0 16px; font-size: 14px; border-radius: 10px; }
 .nav2-links + .nav2-cta { margin-left: 8px; }
 @media (min-width: 900px) { .nav2-links { display: flex; } }
-@media (max-width: 380px) { .nav2 .brand span { display: none; } }
+@media (max-width: 360px) { .nav2 .brand .wordmark { display: none; } }
 @supports (animation-timeline: scroll()) {   /* reading progress: an emerald-to-gold hairline under the header */
   .nav2::after { content: ""; position: absolute; left: 0; bottom: -1px; height: 2px; width: 100%; transform-origin: 0 50%; transform: scaleX(0);
     background: linear-gradient(90deg, var(--signal), var(--gold)); animation: om-progress linear both; animation-timeline: scroll(root); }
@@ -356,7 +356,7 @@ h1 em, h2 em { font-style: normal; color: transparent; padding-right: .04em;
 }
 
 
-/* ---------- 20. fomo++: background objects and shared page parts ---------- */
+/* ---------- 20. Fomo+: background objects and shared page parts ---------- */
 #space { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -3; pointer-events: none; }
 /* a faint moon far behind the stars (procedural render: art/moon.webp) */
 .moon { position: fixed; z-index: -4; top: 7vh; right: -9vw; width: min(38vw, 540px); aspect-ratio: 1; border-radius: 50%; pointer-events: none; opacity: .2;
@@ -404,8 +404,7 @@ h1 em, h2 em { font-style: normal; color: transparent; padding-right: .04em;
 
 /* brand wordmark */
 .brand .mark { width: 32px; height: 32px; }
-.brand .wordmark { font: 800 20px/1 var(--sans); letter-spacing: -.04em; text-transform: none; color: var(--text); }
-.brand .wordmark i { font-style: normal; color: var(--gold); }
+.brand .wordmark { display: block; height: 19px; width: auto; }   /* logo/wordmark.svg: "fomo+" rebuilt from the app wordmark */
 
 /* phones: page links under the header */
 .nav-m { display: flex; gap: 22px; overflow-x: auto; padding: 10px var(--gutter) 12px; border-top: 1px solid rgba(var(--text-rgb), .05); scrollbar-width: none; }
