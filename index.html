@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en" data-theme="noir">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Fomo++ · the fastest X tracker for memecoin traders</title>
+<meta name="description" content="Fomo++ follows the accounts that move memecoins and drops every call into your browser in under a second. Real-time X tracking, advanced filters, AI thread digests. Pre-invite, by link only.">
+<meta name="theme-color" content="#050807">
+<meta name="color-scheme" content="dark">
+<script>document.documentElement.classList.add('js');setTimeout(function(){if(!window.OM_APP)document.documentElement.classList.remove('js')},4000);
+try{var q=new URLSearchParams(location.search).get('theme'),s=localStorage.getItem('om_theme_preview');var th=q||s;if(q)localStorage.setItem('om_theme_preview',q);if(q==='reset'){localStorage.removeItem('om_theme_preview');th=null}if(th&&/^(noir|gold|jade|ivory)$/.test(th))document.documentElement.dataset.theme=th}catch(e){}</script>
+<meta property="og:title" content="Fomo++ · your edge in memecoins">
+<meta property="og:description" content="Real-time X tracking for memecoin traders. Catch the call before the chart moves.">
+<meta property="og:type" content="website">
+<link rel="icon" href="logo/mark.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/instrument-serif-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="emerald-noir.css">
+<style>
+  /* page-only layout, reads tokens only */
+  .hero { padding-top: clamp(40px, 6vw, 80px); }
+  .hero .split { align-items: center; }
+  .hero-visual { max-width: 520px; margin: 0 auto; width: 100%; }
+  .stats-wrap { margin-top: clamp(40px, 6vw, 72px); }
+  .feat-lead { display: grid; gap: 18px; grid-template-columns: 1fr; margin-top: 40px; }
+  @media (min-width: 860px){ .feat-lead { grid-template-columns: 1.5fr 1fr; } }
+  .perf { padding: clamp(24px,3vw,34px); }
+  .perf .big { font: 400 clamp(52px,7vw,84px)/1 var(--serif); letter-spacing: -.022em; }
+  .perf .mini { display: grid; grid-template-columns: repeat(2,1fr); gap: 1px; margin-top: 22px; background: var(--line); border-radius: 14px; overflow: hidden; }
+  @media (min-width:560px){ .perf .mini { grid-template-columns: repeat(4,1fr); } }
+  .perf .mini > div { background: var(--surface); padding: 16px; }
+  .perf .mini b { display:block; font: 400 24px/1 var(--serif); color: var(--text); }
+  .perf .mini span { font: 500 10px/1.4 var(--mono); letter-spacing:.14em; text-transform:uppercase; color: var(--dim); }
+  .fgrid { display:grid; gap:18px; grid-template-columns:1fr; margin-top:18px; }
+  @media (min-width:760px){ .fgrid { grid-template-columns:repeat(2,1fr); } }
+  .ficon { width:46px; height:46px; border-radius:12px; display:grid; place-items:center; background:rgba(var(--signal-rgb),.1); border:1px solid rgba(var(--signal-rgb),.25); color:var(--signal); margin-bottom:16px; }
+  .ficon svg { width:22px; height:22px; }
+  .final h2 { font-size: clamp(40px, 6vw, 80px); }
+  .final-bg { position:absolute; inset:0; z-index:-1; opacity:.5; }
+  .final-bg img { width:100%; height:100%; object-fit:cover; -webkit-mask-image: radial-gradient(60% 70% at 50% 55%, #000 30%, transparent 100%); mask-image: radial-gradient(60% 70% at 50% 55%, #000 30%, transparent 100%); }
+  .final { position:relative; overflow:hidden; padding: calc(var(--rhythm) * 1.05) 0; }
+  /* install / drag-to-bookmarks */
+  .install { display:grid; place-items:center; gap:14px; margin-top:34px; }
+  .bm-btn { display:inline-flex; align-items:center; gap:12px; padding:16px 30px; border-radius:999px; background:var(--btn-bg); color:var(--on-signal); font:700 17px/1 var(--inter); text-decoration:none; cursor:grab; box-shadow:0 0 0 1px rgba(255,255,255,.18) inset, 0 -6px 14px rgba(0,0,0,.25) inset, 0 14px 40px -12px rgba(var(--signal-rgb),.6); border:none; }
+  .bm-btn:active { cursor:grabbing; }
+  .bm-btn svg { width:19px; height:19px; }
+  .install .hint { font:500 11px/1.5 var(--mono); letter-spacing:.14em; text-transform:uppercase; color:var(--dim); }
+  .keys { display:flex; align-items:center; gap:10px; flex-wrap:wrap; justify-content:center; margin-top:4px; }
+  .keys .lab { font:500 11px/1 var(--mono); letter-spacing:.18em; color:var(--muted); margin-right:4px; }
+  .kbd { font:500 12px/1 var(--mono); padding:7px 10px; border-radius:8px; background:var(--surface-2); border:1px solid var(--line-2); color:var(--text); }
+  .keys .plus { color:var(--dim); }
+  .safe-note { max-width:560px; text-align:center; margin:18px auto 0; font-size:14px; color:var(--muted); }
+  .safe-note b { color:var(--signal-2); }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="topbar"><span class="dot"></span><b>Pre-invite</b> · early access by link only — you're on the list</div>
+<header class="nav2"><div class="nav2-in">
+  <a class="brand" href="#main"><img class="mark" src="logo/mark.svg" alt=""><span>Fomo++</span></a>
+  <nav class="nav2-links" aria-label="Main"><a href="#features">Features</a><a href="#how">How it works</a><a href="#faq">FAQ</a></nav>
+  <a class="btn nav2-cta" href="#get">Get access <span class="arrow">→</span></a>
+</div></header>
+
+<main id="main">
+  <!-- HERO (no .reveal on the first screen: the headline is the LCP) -->
+  <section class="hero bg-hero" data-hero>
+    <div class="wrap wide split">
+      <div>
+        <p class="eyebrow">Real-time X tracker · live now</p>
+        <h1 style="margin-top:18px">Catch the call before the <em>chart moves.</em></h1>
+        <p class="lead">Fomo++ follows the accounts that actually move memecoins and drops every post into your browser in under a second — no refreshing, no algorithmic timeline, no waiting while the chart runs without you.</p>
+        <div class="ctas"><a class="btn" href="#get">Get early access <span class="arrow">→</span></a><a class="btn ghost" href="#how">See how it works</a></div>
+        <a class="chip" href="#features" style="margin-top:22px"><img src="renders/site/shield-sm.webp" alt=""><span><b>Read-only.</b> Fomo++ watches public posts — it never touches your wallet or your keys.</span></a>
+      </div>
+      <div class="hero-visual" data-tilt>
+        <div class="r3d float"><video autoplay muted loop playsinline preload="none" poster="renders/site/monolith-poster.webp" aria-hidden="true" data-lazy-video style="width:100%;aspect-ratio:1;object-fit:cover"><source data-src="renders/site/monolith-loop.webm" type="video/webm"><source data-src="renders/site/monolith-loop.mp4" type="video/mp4"></video></div>
+        <span class="orbit" aria-hidden="true"></span>
+      </div>
+    </div>
+    <div class="wrap wide stats-wrap">
+      <div class="stats">
+        <div><b class="foil" data-count="1" data-dec="0" data-suf="s" data-pre="&lt;">0s</b><span>Target alert latency</span></div>
+        <div><b class="foil" data-count="10" data-suf="k+">0</b><span>Accounts per list</span></div>
+        <div><b class="foil" data-count="99.7" data-dec="1" data-suf="%">0%</b><span>Tweet capture goal</span></div>
+        <div><b class="foil" data-count="0" data-pre="$">$0</b><span>Setup cost</span></div>
+      </div>
+      <p class="disclose" style="text-align:center">Illustrative targets — Fomo++ is in pre-invite. Live numbers replace these once the beta is public.</p>
+    </div>
+  </section>
+
+  <!-- FEATURES -->
+  <section id="features">
+    <div class="wrap wide">
+      <div class="v2-head center reveal"><p class="eyebrow">Everything you need</p><h2>Built to keep you <em>first.</em></h2><p>Every alert, filter and digest in one place — all from public X data.</p></div>
+      <div class="feat-lead">
+        <div class="panel perf reveal">
+          <span class="status"><i></i>Live performance</span>
+          <p class="big foil" data-count="99.7" data-dec="1" data-suf="%" style="margin-top:16px">0%</p>
+          <p style="font:500 11px/1.4 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--dim);margin-top:6px">Tweet capture rate — target</p>
+          <p style="margin-top:14px">Dedicated streaming instead of polling, redundant connections and smart retry logic — so a tracked call reaches you even when X is having a bad day.</p>
+          <div class="mini">
+            <div><b class="foil" data-count="6" data-suf="k+">0</b><span>Trackers</span></div>
+            <div><b class="foil" data-count="0" data-pre="$">$0</b><span>Setup</span></div>
+            <div><b>24/7</b><span>Monitoring</span></div>
+            <div><b class="foil" data-count="1" data-pre="&lt;" data-suf="s">0s</b><span>Latency</span></div>
+          </div>
+        </div>
+        <div class="panel gold reveal" style="--d:.06s">
+          <span class="k">Feed analytics</span>
+          <h3>See your alpha in numbers</h3>
+          <p>Exactly how much you're tracking and how fast alerts land. Tune your lists and rules on real numbers, not a gut feeling.</p>
+          <div class="r3d clear" style="margin-top:18px"><img src="renders/site/gauge.webp" alt="" width="900" height="900" loading="lazy" decoding="async"></div>
+        </div>
+      </div>
+      <div class="fgrid">
+        <div class="panel reveal">
+          <div class="ficon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h7l-1 8 10-12h-7l1-8z"/></svg></div>
+          <h3>Instant alerts</h3><p>A tracked account posts, it's in your browser in under a second — before it reaches your timeline.</p>
+        </div>
+        <div class="panel reveal" style="--d:.05s">
+          <div class="ficon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h18l-7 8v6l-4 2v-8L3 4z"/></svg></div>
+          <h3>Advanced filters</h3><p>Mute retweets, replies and quote tweets per account. Surface only the original calls you actually want to see.</p>
+        </div>
+        <div class="panel reveal" style="--d:.1s">
+          <div class="ficon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.1 4.9L19 10l-4.9 2.1L12 17l-2.1-4.9L5 10l4.9-2.1L12 3z"/></svg></div>
+          <h3>AI thread digests</h3><p>Condense a 40-tweet thread into one paragraph with the key claims and their sources, so filler doesn't cost you time.</p>
+        </div>
+        <div class="panel reveal" style="--d:.15s">
+          <div class="ficon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12s3.5-7 9-7 9 7 9 7-3.5 7-9 7-9-7-9-7z"/><circle cx="12" cy="12" r="3"/></svg></div>
+          <h3>Deleted-post watch</h3><p>Every tracked post is saved the moment it goes live — so a founder quietly deleting a promise doesn't erase it.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- HOW IT WORKS -->
+  <section id="how" class="bg-deep">
+    <div class="wrap wide split">
+      <div>
+        <div class="v2-head reveal"><p class="eyebrow">How it works</p><h2>Three steps, <em>then you're ahead.</em></h2></div>
+        <ol class="steps">
+          <li class="reveal"><span class="wk">Step 1</span><div><h3>Add the accounts</h3><p>Paste any public handle or import an existing X list in one click. Unlimited accounts across your own groups.</p></div></li>
+          <li class="reveal" style="--d:.06s"><span class="wk">Step 2</span><div><h3>Set your filters</h3><p>Per-account rules and keywords. Decide what's a signal and what's noise before it ever reaches you.</p></div></li>
+          <li class="reveal" style="--d:.12s"><span class="wk">Step 3</span><div><h3>Get the alert</h3><p>Calls land in your browser the second they post. You read the chart; the feed keeps up for you.</p></div></li>
+        </ol>
+      </div>
+      <div class="r3d clear reveal" data-tilt><img src="renders/site/ladder.webp" alt="" width="1000" height="617" loading="lazy" decoding="async"></div>
+    </div>
+  </section>
+
+  <!-- SIGNATURE MOTION -->
+  <section>
+    <div class="wrap wide">
+      <div class="v2-head center reveal"><p class="eyebrow">Why it's fast</p><h2>Streaming, not <em>polling.</em></h2><p>Most trackers refresh on a timer. Fomo++ holds an open connection, so the post reaches you as it happens.</p></div>
+      <div class="grid two" style="margin-top:40px;perspective:1400px">
+        <div class="spin-card reveal"><div class="inner"><span class="eyebrow bare">Dedicated stream</span><h3 style="margin-top:12px">Under a second</h3><p class="lead" style="margin-top:10px;font-size:16px">A live connection per list means a tracked call is in your browser before the timeline catches up.</p></div></div>
+        <div class="spin-card reveal" style="--d:.08s"><div class="inner"><span class="eyebrow bare">Redundant + retry</span><h3 style="margin-top:12px">It gets through</h3><p class="lead" style="margin-top:10px;font-size:16px">Backup connections and smart retries mean the alpha still lands when X is rate-limiting everyone else.</p></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- GET ACCESS / INSTALL -->
+  <section id="get" class="bg-deep">
+    <div class="wrap narrow">
+      <div class="v2-head center reveal"><p class="eyebrow">Get started</p><h2>Ready to <em>stay ahead?</em></h2><p>Drag the button to your bookmarks bar. One tap opens your Fomo++ dashboard — nothing more.</p></div>
+      <div class="install reveal">
+        <!-- Benign launcher: opens the dashboard in a new tab. It reads no page, no storage, no wallet. -->
+        <a class="bm-btn" href="javascript:(function(){window.open('https://app.fomoplusplus.io','_blank','noopener');})();" title="Drag me to your bookmarks bar" onclick="return false;">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1z"/></svg>
+          Add Fomo++
+        </a>
+        <span class="hint">Drag this button up into your bookmarks bar</span>
+        <div class="keys">
+          <span class="lab">Show the bar</span>
+          <span class="kbd">Ctrl</span><span class="plus">+</span><span class="kbd">Shift</span><span class="plus">+</span><span class="kbd">B</span>
+          <span class="plus" style="margin:0 6px">·</span>
+          <span class="kbd">⌘</span><span class="plus">+</span><span class="kbd">Shift</span><span class="plus">+</span><span class="kbd">B</span>
+        </div>
+      </div>
+      <p class="safe-note"><b>What it does:</b> the bookmark only opens your dashboard in a new tab. Fomo++ never reads the page you're on, your browser storage, or anything to do with your wallet or private keys. Your funds stay yours.</p>
+      <p class="disclose reveal" style="text-align:center;margin-top:18px">Pre-invite access is by link only. Fomo++ is an X-feed tracker and is not affiliated with X, any exchange, or any wallet provider.</p>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section id="faq">
+    <div class="wrap narrow">
+      <div class="v2-head center reveal"><p class="eyebrow">FAQ</p><h2>Every question, <em>answered.</em></h2></div>
+      <div class="faq">
+        <details class="reveal"><summary>Does Fomo++ touch my wallet or exchange account?</summary><div class="a"><p>No. Fomo++ only reads public posts from the X accounts you choose to track. It never asks for, reads, or stores wallet keys, seed phrases, exchange logins, or balances. The bookmark button just opens your dashboard.</p></div></details>
+        <details class="reveal" style="--d:.05s"><summary>What exactly am I adding to my bookmarks bar?</summary><div class="a"><p>A one-line bookmark that opens your Fomo++ dashboard in a new tab. It runs no code on whatever site you happen to be on — it's a shortcut, nothing more.</p></div></details>
+        <details class="reveal" style="--d:.1s"><summary>How is it faster than my timeline?</summary><div class="a"><p>Instead of polling on a timer, Fomo++ holds a live connection to the accounts you track and pushes each post the moment it's published — usually in under a second.</p></div></details>
+        <details class="reveal" style="--d:.15s"><summary>How do I get in during pre-invite?</summary><div class="a"><p>Access is by invite link only right now. If you have the link, you're already on the list — add the bookmark and you're set for launch.</p></div></details>
+      </div>
+    </div>
+  </section>
+
+  <!-- CLOSE -->
+  <section class="final center">
+    <div class="final-bg" aria-hidden="true"><img src="renders/site/candles.webp" alt="" loading="lazy"></div>
+    <div class="wrap narrow">
+      <p class="eyebrow center reveal">The close</p>
+      <h2 class="reveal" style="margin-top:16px">Your edge in <em>memecoins.</em></h2>
+      <div class="ctas reveal" style="--d:.08s;justify-content:center"><a class="btn" href="#get">Get early access <span class="arrow">→</span></a></div>
+      <p class="disclose reveal">Fomo++ tracks public X posts. It is not financial advice and makes no promise of profit.</p>
+    </div>
+  </section>
+</main>
+
+<footer class="site-foot"><div class="wrap">
+  <nav class="links"><a href="#features">Features</a><a href="#how">How it works</a><a href="#faq">FAQ</a><a href="#get">Get access</a></nav>
+  <p class="copy">© 2026 Fomo++ · an X-feed tracker. Not affiliated with X, any exchange, or any wallet provider.</p>
+</div></footer>
+<div class="sticky-cta"><a class="btn" href="#get">Get access <span class="arrow">→</span></a></div>
+<script src="motion.js" defer></script>
+</body>
+</html>
