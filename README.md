@@ -25,6 +25,9 @@ Static HTML, one stylesheet, two small scripts, no framework.
 
 ## Deploy
 Netlify deploys `main`: publish directory is the repo root (see `netlify.toml`), no build command.
+CSS and JS revalidate on every load (`max-age=0` in `netlify.toml`), so a deploy shows on the next reload.
+Don't give them a long cache again: a browser would pair a new page with an old stylesheet. If you ever do,
+bump the `?v=` on the `<link>`/`<script>` tags in all four pages with every change.
 
 ## Note
 The "Add fomo++" button is a plain bookmark that opens the dashboard in a new tab.

@@ -1,25 +1,24 @@
-# Fomo++ — static site, nothing to build. index.html is at the root.
+# fomo++ — static site, nothing to build. index.html is at the root.
 [build]
   publish = "."
   command = ""
 
-# Fonts and renders are content-hashed/stable — cache them hard.
+# Fonts never change: cache them hard.
 [[headers]]
   for = "/fonts/*"
   [headers.values]
     Cache-Control = "public, max-age=31536000, immutable"
 
-[[headers]]
-  for = "/renders/*"
-  [headers.values]
-    Cache-Control = "public, max-age=604800, stale-while-revalidate=86400"
-
+# Stylesheet and scripts revalidate on every load (Netlify answers unchanged files with a tiny 304), so a new
+# deploy shows up on the next reload. A one-hour max-age here once let browsers pair a new page with the previous
+# deploy's stylesheet and starfield, which broke the layout. Pages and art already get Netlify's default (max-age=0).
+# The ?v= on the <link>/<script> tags flushes anything still cached from that time.
 [[headers]]
   for = "/*.css"
   [headers.values]
-    Cache-Control = "public, max-age=3600, must-revalidate"
+    Cache-Control = "public, max-age=0, must-revalidate"
 
 [[headers]]
   for = "/*.js"
   [headers.values]
-    Cache-Control = "public, max-age=3600, must-revalidate"
+    Cache-Control = "public, max-age=0, must-revalidate"
