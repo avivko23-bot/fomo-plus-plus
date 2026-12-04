@@ -7,7 +7,8 @@ Static HTML, one stylesheet, two small scripts, no framework.
   black canvas, fomo blue `#5468F2`, purple `#9B8CFA`, green `#22C55E` for gains. Bold Inter headlines.
 - `starfield.js` — the background: a calm, slow star drift in three depth layers with a soft twinkle and a rare
   faint shooting star. Still on reduced motion, paused in hidden tabs, lighter on phones.
-- Background objects (CSS + `art/astronaut.svg`): a faint moon far behind the stars, a small floating astronaut.
+- Background objects: `art/moon.webp` (procedural moon render) far behind the stars, `art/astronaut.webp`
+  (three.js render) rising from the bottom-left. Generators in `tools/3d/`.
 - `motion.js` — reveals, count-up numbers, sticky phone CTA.
 - `logo/mark.svg` — the eyes mark.
 

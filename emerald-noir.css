@@ -358,20 +358,15 @@ h1 em, h2 em { font-style: normal; color: transparent; padding-right: .04em;
 
 /* ---------- 20. fomo++: background objects and shared page parts ---------- */
 #space { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -3; pointer-events: none; }
-/* a faint moon far behind the stars */
-.moon { position: fixed; z-index: -4; top: 5vh; right: -9vw; width: min(36vw, 500px); aspect-ratio: 1; border-radius: 50%; pointer-events: none; opacity: .085;
-  background:
-    radial-gradient(circle at 31% 33%, rgba(28, 32, 70, .38), rgba(28, 32, 70, 0) 9%),
-    radial-gradient(circle at 63% 57%, rgba(28, 32, 70, .32), rgba(28, 32, 70, 0) 13%),
-    radial-gradient(circle at 45% 75%, rgba(28, 32, 70, .26), rgba(28, 32, 70, 0) 6%),
-    radial-gradient(circle at 72% 27%, rgba(28, 32, 70, .22), rgba(28, 32, 70, 0) 5%),
-    radial-gradient(circle at 36% 34%, #E8EBFF 0%, #B6BDEB 36%, #6E75AB 68%, #2C3056 100%);
-  box-shadow: 0 0 160px 50px rgba(124, 134, 230, .22), inset -46px -34px 90px rgba(6, 6, 18, .72); filter: blur(.4px); }
-/* a small astronaut floating on the other side */
-.astro { position: fixed; z-index: -2; left: max(-30px, -2vw); bottom: 7vh; width: min(17vw, 210px); opacity: .16; pointer-events: none;
-  animation: astro-float 18s ease-in-out infinite; }
-@keyframes astro-float { 0%, 100% { transform: translate3d(0, 0, 0) rotate(-8deg); } 50% { transform: translate3d(14px, -26px, 0) rotate(4deg); } }
-@media (max-width: 760px) { .moon { width: 60vw; top: 5vh; right: -20vw; opacity: .07; } .astro { width: 30vw; opacity: .13; bottom: 12vh; left: -6vw; } }
+/* a faint moon far behind the stars (procedural render: art/moon.webp) */
+.moon { position: fixed; z-index: -4; top: 7vh; right: -9vw; width: min(38vw, 540px); aspect-ratio: 1; border-radius: 50%; pointer-events: none; opacity: .2;
+  background: url(art/moon.webp) center / contain no-repeat; box-shadow: 0 0 150px 30px rgba(124, 134, 230, .12); }
+/* the astronaut on the other side (three.js render: art/astronaut.webp), fading out at the waist */
+.astro { position: fixed; z-index: -2; left: max(-46px, -3vw); bottom: -3vh; width: min(25vw, 340px); height: auto; opacity: .42; pointer-events: none;
+  -webkit-mask-image: linear-gradient(180deg, #000 58%, transparent 96%); mask-image: linear-gradient(180deg, #000 58%, transparent 96%);
+  animation: astro-float 20s ease-in-out infinite; }
+@keyframes astro-float { 0%, 100% { transform: translate3d(0, 0, 0) rotate(-1.5deg); } 50% { transform: translate3d(6px, -20px, 0) rotate(1.2deg); } }
+@media (max-width: 760px) { .moon { width: 64vw; top: 5vh; right: -22vw; opacity: .14; } .astro { width: 46vw; opacity: .2; left: -10vw; } }
 
 /* nav: the current page */
 .nav2-links a[aria-current="page"] { color: var(--text); }
@@ -434,3 +429,6 @@ h1 em, h2 em { font-style: normal; color: transparent; padding-right: .04em;
 .cta-band h2 { font-size: clamp(30px, 4vw, 50px); }
 .cta-band p { color: var(--muted); margin: 14px auto 0; max-width: 520px; }
 .cta-band .ctas { justify-content: center; margin-top: 26px; }
+
+/* phones: keep the header button on the right even though the desktop links are hidden */
+@media (max-width: 899px) { .nav2-links + .nav2-cta { margin-left: auto; } }
