@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="en" data-theme="noir">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Features · fomo++</title>
+<meta name="description" content="Seven tools for memecoin traders who live on X: account tracker, sub-second alerts, deleted-post watch, AI thread digests, a live timeline, influencer watch and keyword alerts.">
+<meta name="theme-color" content="#07070F">
+<meta name="color-scheme" content="dark">
+<script>document.documentElement.classList.add('js');setTimeout(function(){if(!window.OM_APP)document.documentElement.classList.remove('js')},4000);</script>
+<link rel="icon" href="logo/mark.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="emerald-noir.css">
+<style>
+  section { padding: clamp(48px, 7vw, 92px) 0; }
+  .toolnav { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-top: 30px; }
+  .toolnav a { padding: 9px 16px; border-radius: 999px; font-size: 13.5px; color: var(--muted); text-decoration: none;
+    background: rgba(var(--surface-rgb), .6); border: 1px solid var(--line-2); transition: color .2s, border-color .2s; }
+  .toolnav a:hover { color: var(--text); border-color: rgba(var(--signal-rgb), .6); }
+  @media (max-width: 640px) { .toolnav { flex-wrap: nowrap; overflow-x: auto; justify-content: flex-start; padding-bottom: 6px; scrollbar-width: none; } .toolnav a { flex: none; } }
+
+  .tool { display: grid; gap: 30px; align-items: center; grid-template-columns: 1fr; scroll-margin-top: 90px; }
+  @media (min-width: 900px) { .tool { grid-template-columns: 1fr 1fr; gap: 64px; } .tool.flip .mock { order: -1; } }
+  .tool .num { font: 700 13px/1 var(--sans); color: var(--signal); letter-spacing: .04em; }
+  .tool h2 { font-size: clamp(28px, 3.6vw, 44px); margin-top: 12px; }
+  .tool > div > p { color: var(--muted); margin: 14px 0 0; max-width: 500px; }
+  .sep { border: 0; border-top: 1px solid var(--line); margin: 0; }
+
+  /* product mocks: layout only, gray bars stand in for post text */
+  .mock { border-radius: 20px; padding: 18px; background: rgba(var(--surface-rgb), .82); border: 1px solid var(--line-2);
+    box-shadow: 0 40px 90px -50px rgba(var(--signal-rgb), .6); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+  .mock .top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; font-size: 12px; color: var(--dim); }
+  .mock .top b { font-size: 13.5px; color: var(--text); font-weight: 600; }
+  .row { display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 12px; background: rgba(var(--bg-rgb), .7); border: 1px solid var(--line); }
+  .row + .row { margin-top: 8px; }
+  .row .av { width: 34px; height: 34px; border-radius: 50%; flex: none; background: linear-gradient(135deg, var(--signal), var(--gold)); }
+  .row .av.b { background: linear-gradient(135deg, #3B82F6, var(--signal)); }
+  .row .av.c { background: linear-gradient(135deg, var(--gold), #C084FC); }
+  .row .grow { flex: 1; min-width: 0; }
+  .row .grow b { display: block; font-size: 14px; font-weight: 600; }
+  .row .grow span { font-size: 12px; color: var(--dim); }
+  .ln { height: 8px; border-radius: 4px; background: rgba(var(--text-rgb), .1); margin-top: 7px; }
+  .ln.s { width: 55%; } .ln.m { width: 78%; } .ln.l { width: 94%; }
+  .badge { flex: none; padding: 4px 8px; border-radius: 6px; font: 700 11.5px/1.2 var(--sans); }
+  .badge.g { color: var(--gain); background: rgba(var(--gain-rgb), .12); }
+  .badge.b { color: var(--signal-2); background: rgba(var(--signal-rgb), .18); }
+  .badge.p { color: var(--gold-2); background: rgba(var(--gold-rgb), .16); }
+  .badge.r { color: #FCA5A5; background: rgba(239, 68, 68, .14); }
+  .toggle { width: 34px; height: 20px; border-radius: 999px; background: var(--signal); position: relative; flex: none; }
+  .toggle::after { content: ""; position: absolute; top: 3px; right: 3px; width: 14px; height: 14px; border-radius: 50%; background: #fff; }
+  .toggle.off { background: var(--line-2); } .toggle.off::after { right: auto; left: 3px; }
+
+  .race { display: grid; gap: 14px; }
+  .race .lab { display: flex; justify-content: space-between; font-size: 13px; color: var(--muted); margin-bottom: 6px; }
+  .race .lab b { color: var(--text); }
+  .race .track { height: 12px; border-radius: 6px; background: rgba(var(--text-rgb), .06); overflow: hidden; }
+  .race .fill { height: 100%; border-radius: 6px; }
+  .race .fast { width: 6%; background: var(--gain); box-shadow: 0 0 14px var(--gain); }
+  .race .slow { width: 100%; background: linear-gradient(90deg, rgba(var(--text-rgb), .25), rgba(var(--text-rgb), .1)); }
+  .race .mid { width: 46%; background: rgba(var(--text-rgb), .22); }
+
+  .post { padding: 14px; border-radius: 12px; background: rgba(var(--bg-rgb), .7); border: 1px solid var(--line); }
+  .post.gone { border-color: rgba(239, 68, 68, .4); }
+  .post .meta { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; font-size: 12px; color: var(--dim); }
+
+  .digest { margin-top: 10px; padding: 14px; border-radius: 12px; background: rgba(var(--signal-rgb), .1); border: 1px solid rgba(var(--signal-rgb), .3); }
+  .digest .h { display: flex; gap: 8px; align-items: center; font-size: 12.5px; font-weight: 600; color: var(--signal-2); }
+  .digest .h svg { width: 15px; height: 15px; }
+  .srcs { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 12px; }
+  .srcs span { padding: 3px 8px; border-radius: 6px; font-size: 11px; color: var(--muted); background: rgba(var(--text-rgb), .06); }
+  .arrowdown { display: grid; place-items: center; margin: 6px 0; color: var(--dim); font-size: 12px; }
+
+  .diff { font: 500 12.5px/1.6 var(--mono); padding: 12px; border-radius: 10px; background: rgba(var(--bg-rgb), .8); border: 1px solid var(--line); margin-top: 10px; }
+  .diff .rm { color: #FCA5A5; text-decoration: line-through; opacity: .8; }
+  .diff .add { color: var(--gain); }
+
+  .kw { display: flex; flex-wrap: wrap; gap: 8px; }
+  .kw span { padding: 7px 12px; border-radius: 999px; font: 600 13px/1 var(--sans); background: rgba(var(--signal-rgb), .14); border: 1px solid rgba(var(--signal-rgb), .35); color: var(--signal-2); }
+  .kw span.p { background: rgba(var(--gold-rgb), .12); border-color: rgba(var(--gold-rgb), .35); color: var(--gold-2); }
+  .opts { margin-top: 14px; display: grid; gap: 8px; }
+  .opts .row { padding: 10px 12px; font-size: 13.5px; }
+
+  .note { margin-top: 12px; font-size: 11.5px; color: var(--dim); text-align: center; }
+</style>
+</head>
+<body>
+<canvas id="space" aria-hidden="true"></canvas>
+<div class="moon" aria-hidden="true"></div>
+<img class="astro" src="art/astronaut.svg" alt="" aria-hidden="true">
+<a class="skip" href="#main">Skip to content</a>
+<header class="nav2"><div class="nav2-in">
+  <a class="brand" href="index.html" aria-label="fomo++ home"><img class="mark" src="logo/mark.svg" alt=""><span class="wordmark">fomo<i>++</i></span></a>
+  <nav class="nav2-links" aria-label="Main"><a href="features.html" aria-current="page">Features</a><a href="pricing.html">Pricing</a><a href="results.html">Members' wall</a><a href="index.html#faq">FAQ</a></nav>
+  <a class="btn nav2-cta" href="index.html#get">Get access</a>
+</div>
+<nav class="nav-m" aria-label="Pages"><a href="features.html" aria-current="page">Features</a><a href="pricing.html">Pricing</a><a href="results.html">Members' wall</a><a href="index.html#faq">FAQ</a></nav>
+</header>
+
+<main id="main">
+  <section class="page-hero" data-hero>
+    <div class="wrap wide">
+      <p class="eyebrow center">Tools</p>
+      <h1>Track smarter, <em>not harder</em></h1>
+      <p class="lead">Seven tools, one feed. Every one of them reads public X data and nothing else.</p>
+      <nav class="toolnav" aria-label="Tools">
+        <a href="#tracker">Account tracker</a><a href="#speed">Alert speed</a><a href="#deleted">Deleted posts</a><a href="#digest">Thread digest</a><a href="#timeline">Live timeline</a><a href="#influencers">Influencer watch</a><a href="#keywords">Keyword alerts</a>
+      </nav>
+    </div>
+  </section>
+
+  <section id="tracker">
+    <div class="wrap wide tool">
+      <div class="reveal">
+        <span class="num">01 · Account tracker</span>
+        <h2>Track any account <em>instantly</em></h2>
+        <p>Add any public X account and get every post the moment it goes live. No refreshing, no algorithm deciding what you see.</p>
+        <ul class="ticks"><li>Unlimited accounts across your own lists and groups</li><li>Per-account rules: mute retweets, replies or quotes</li><li>Import an existing X list in one click</li></ul>
+      </div>
+      <div class="mock reveal" style="--d:.06s" aria-hidden="true">
+        <div class="top"><b>Your lists</b><span>3 lists</span></div>
+        <div class="row"><span class="av"></span><div class="grow"><b>Callers</b><span>214 accounts · originals only</span></div><span class="badge g">Live</span></div>
+        <div class="row"><span class="av b"></span><div class="grow"><b>Devs</b><span>88 accounts · all posts</span></div><span class="badge g">Live</span></div>
+        <div class="row"><span class="av c"></span><div class="grow"><b>KOLs</b><span>1,402 accounts · no replies</span></div><span class="badge g">Live</span></div>
+        <p class="note">Example lists</p>
+      </div>
+    </div>
+  </section>
+  <hr class="sep">
+
+  <section id="speed">
+    <div class="wrap wide tool flip">
+      <div class="reveal">
+        <span class="num">02 · Alert speed</span>
+        <h2>Streaming, <em>not polling</em></h2>
+        <p>Most trackers check for new posts on a timer, so you wait for the next check. fomo++ holds a live connection per list and pushes each post as it's published.</p>
+        <ul class="ticks"><li>Target: under one second from post to your browser</li><li>Redundant connections, so one bad link doesn't drop a call</li><li>Smart retries when X is rate-limiting everyone else</li></ul>
+      </div>
+      <div class="mock reveal" style="--d:.06s" aria-hidden="true">
+        <div class="top"><b>Post to screen</b><span>Illustrative</span></div>
+        <div class="race">
+          <div><div class="lab"><span>fomo++ stream</span><b>&lt;1s target</b></div><div class="track"><div class="fill fast"></div></div></div>
+          <div><div class="lab"><span>Tracker polling every 30s</span><b>up to 30s</b></div><div class="track"><div class="fill mid"></div></div></div>
+          <div><div class="lab"><span>Scrolling your timeline</span><b>whenever it shows up</b></div><div class="track"><div class="fill slow"></div></div></div>
+        </div>
+        <p class="note">Bars are illustrative, not measurements</p>
+      </div>
+    </div>
+  </section>
+  <hr class="sep">
+
+  <section id="deleted">
+    <div class="wrap wide tool">
+      <div class="reveal">
+        <span class="num">03 · Deleted posts</span>
+        <h2>Deletes don't <em>erase it</em></h2>
+        <p>Every tracked post is saved the moment it's published. If a founder quietly deletes a promise or an edit changes the story, you still have the original.</p>
+        <ul class="ticks"><li>Saved on publish, with the exact time</li><li>Deleted and edited posts flagged in your feed</li><li>Search everything a tracked account has said</li></ul>
+      </div>
+      <div class="mock reveal" style="--d:.06s" aria-hidden="true">
+        <div class="top"><b>Archive</b><span>Tracked account</span></div>
+        <div class="post gone"><div class="ln l"></div><div class="ln m"></div><div class="ln s"></div>
+          <div class="meta"><span>Saved 09:41:07</span><span class="badge r">Deleted after 2 min</span></div></div>
+        <div class="post" style="margin-top:8px"><div class="ln m"></div><div class="ln s"></div>
+          <div class="meta"><span>Saved 09:12:44</span><span class="badge p">Edited</span></div></div>
+      </div>
+    </div>
+  </section>
+  <hr class="sep">
+
+  <section id="digest">
+    <div class="wrap wide tool flip">
+      <div class="reveal">
+        <span class="num">04 · Thread digest</span>
+        <h2>Forty posts, <em>one paragraph</em></h2>
+        <p>Long threads get condensed into the claims that matter, each linked back to the post it came from, so you can check it yourself before you act.</p>
+        <ul class="ticks"><li>Key claims first, filler gone</li><li>Every claim links to its source post</li><li>Works on any thread from a tracked account</li></ul>
+      </div>
+      <div class="mock reveal" style="--d:.06s" aria-hidden="true">
+        <div class="top"><b>Thread</b><span>40 posts</span></div>
+        <div class="post"><div class="ln l"></div><div class="ln l"></div><div class="ln m"></div><div class="ln l"></div><div class="ln s"></div></div>
+        <div class="arrowdown">↓ digest</div>
+        <div class="digest"><div class="h"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.1 4.9L19 10l-4.9 2.1L12 17l-2.1-4.9L5 10l4.9-2.1L12 3z"/></svg>AI digest</div>
+          <div class="ln l"></div><div class="ln m"></div>
+          <div class="srcs"><span>Post 3</span><span>Post 11</span><span>Post 27</span></div></div>
+      </div>
+    </div>
+  </section>
+  <hr class="sep">
+
+  <section id="timeline">
+    <div class="wrap wide tool">
+      <div class="reveal">
+        <span class="num">05 · Live timeline</span>
+        <h2>Every list, <em>one feed</em></h2>
+        <p>All your tracked accounts in a single real-time column, newest on top, with the list each post came from. Built for a second monitor next to your chart.</p>
+        <ul class="ticks"><li>Merged or per-list views</li><li>Keyboard shortcuts to open, copy and mute</li><li>Sound and desktop notifications per list</li></ul>
+      </div>
+      <div class="mock reveal" style="--d:.06s" aria-hidden="true">
+        <div class="top"><b>Live</b><span>All lists</span></div>
+        <div class="row"><span class="av"></span><div class="grow"><div class="ln m" style="margin-top:0"></div><div class="ln s"></div></div><span class="badge b">Callers</span></div>
+        <div class="row"><span class="av c"></span><div class="grow"><div class="ln l" style="margin-top:0"></div><div class="ln s"></div></div><span class="badge p">KOLs</span></div>
+        <div class="row"><span class="av b"></span><div class="grow"><div class="ln m" style="margin-top:0"></div><div class="ln m"></div></div><span class="badge b">Devs</span></div>
+      </div>
+    </div>
+  </section>
+  <hr class="sep">
+
+  <section id="influencers">
+    <div class="wrap wide tool flip">
+      <div class="reveal">
+        <span class="num">06 · Influencer watch</span>
+        <h2>See the change <em>before the post</em></h2>
+        <p>Profile changes often come first: a new link in a bio, a new pinned post, a name change. fomo++ watches tracked profiles and tells you what changed.</p>
+        <ul class="ticks"><li>Bio, name, link and pinned-post changes</li><li>Before and after, side by side</li><li>New follows between accounts you track</li></ul>
+      </div>
+      <div class="mock reveal" style="--d:.06s" aria-hidden="true">
+        <div class="top"><b>Profile change</b><span class="badge p">Bio</span></div>
+        <div class="row"><span class="av c"></span><div class="grow"><b>Tracked account</b><span>changed their bio · 12s ago</span></div></div>
+        <div class="diff"><div class="rm">− building something new</div><div class="add">+ building something new · link in bio</div></div>
+      </div>
+    </div>
+  </section>
+  <hr class="sep">
+
+  <section id="keywords">
+    <div class="wrap wide tool">
+      <div class="reveal">
+        <span class="num">07 · Keyword alerts</span>
+        <h2>Only ping me <em>when it matters</em></h2>
+        <p>Set the words, tickers and patterns you care about. Posts that match get a louder alert; everything else stays quiet in the feed.</p>
+        <ul class="ticks"><li>Words, $tickers and contract-address patterns</li><li>Per-list sounds and desktop notifications</li><li>Quiet hours when you're away from the screen</li></ul>
+      </div>
+      <div class="mock reveal" style="--d:.06s" aria-hidden="true">
+        <div class="top"><b>Keywords</b><span>5 active</span></div>
+        <div class="kw"><span>launch</span><span>stealth</span><span class="p">$ticker</span><span class="p">contract address</span><span>live now</span></div>
+        <div class="opts">
+          <div class="row"><div class="grow">Sound on match</div><span class="toggle"></span></div>
+          <div class="row"><div class="grow">Desktop notification</div><span class="toggle"></span></div>
+          <div class="row"><div class="grow">Quiet hours</div><span class="toggle off"></span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="cta-band reveal">
+        <p class="eyebrow center">Pre-invite</p>
+        <h2 style="margin-top:14px">All seven, <em>one bookmark</em></h2>
+        <p>Access is by invite link only during pre-invite. If you have the link, you're in.</p>
+        <div class="ctas"><a class="btn" href="index.html#get">Get access <span class="arrow">→</span></a><a class="btn ghost" href="pricing.html">See pricing</a></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot"><div class="wrap wide">
+  <div class="foot-grid">
+    <div class="about"><a class="brand" href="index.html"><img class="mark" src="logo/mark.svg" alt=""><span class="wordmark">fomo<i>++</i></span></a>
+      <p>The fastest X tracker for memecoin traders. Read-only: it watches public posts and never touches your wallet.</p></div>
+    <div><h4>Product</h4><ul><li><a href="features.html">Features</a></li><li><a href="pricing.html">Pricing</a></li><li><a href="results.html">Members' wall</a></li><li><a href="index.html#get">Get access</a></li></ul></div>
+    <div><h4>Learn</h4><ul><li><a href="index.html#how">How it works</a></li><li><a href="#speed">Why it's fast</a></li><li><a href="index.html#faq">FAQ</a></li></ul></div>
+    <div><h4>Trust</h4><ul><li><a href="index.html#trust">Read-only by design</a></li><li><a href="index.html#faq">Wallet safety</a></li></ul></div>
+  </div>
+  <div class="legal"><p>© 2026 fomo++. An X-feed tracker. Not affiliated with X, any exchange or any wallet provider.</p><p>Nothing on this site is financial advice. Trading memecoins is extremely risky and most traders lose money.</p></div>
+</div></footer>
+<div class="sticky-cta"><a class="btn" href="index.html#get">Get access <span class="arrow">→</span></a></div>
+<script src="starfield.js" defer></script>
+<script src="motion.js" defer></script>
+</body>
+</html>

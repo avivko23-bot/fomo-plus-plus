@@ -16,39 +16,32 @@
 <link rel="stylesheet" href="emerald-noir.css">
 <style>
   /* page-only layout, reads tokens only */
-  #space { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -3; pointer-events: none; }
   .bg-hero::before { display: none; }
   section { padding: clamp(56px, 8vw, 104px) 0; }
 
-  /* brand */
-  .brand { gap: 10px; }
-  .brand .mark { width: 32px; height: 32px; }
-  .brand .wordmark { font: 800 20px/1 var(--sans); letter-spacing: -.04em; text-transform: none; color: var(--text); }
-  .brand .wordmark i { font-style: normal; color: var(--signal); }
-
-  /* hero: centred, like a launch screen */
+  /* hero */
   .hero { text-align: center; padding-top: clamp(56px, 9vw, 120px); }
   .hero h1 { font-size: clamp(40px, 7.4vw, 96px); line-height: .98; letter-spacing: -.05em; margin: 22px auto 0; max-width: 13ch; }
   .hero .lead { margin: 22px auto 0; font-size: clamp(15.5px, 1.4vw, 18px); max-width: 560px; }
   .hero .ctas { justify-content: center; margin-top: 30px; }
-  .pill { display: inline-flex; align-items: center; gap: 10px; padding: 7px 14px 7px 9px; border-radius: 999px; font-size: 13px; color: var(--muted);
-    background: rgba(var(--surface-rgb), .6); border: 1px solid var(--line-2); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
-  .pill .live { width: 8px; height: 8px; border-radius: 50%; background: var(--gain); box-shadow: 0 0 0 4px rgba(var(--gain-rgb), .15), 0 0 12px var(--gain); animation: breathe 2s ease-in-out infinite; }
+  .assure { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 20px; margin-top: 22px; font-size: 13px; color: var(--dim); }
+  .assure span { display: inline-flex; align-items: center; gap: 7px; }
+  .assure svg { width: 14px; height: 14px; color: var(--gain); }
   .stats-wrap { margin-top: clamp(48px, 7vw, 84px); }
   .stats { background: rgba(var(--text-rgb), .06); }
   .stats > div { background: rgba(var(--bg-rgb), .82); text-align: center; padding: 22px 14px; }
   .stats b { font: 800 clamp(28px, 3.6vw, 42px)/1 var(--sans); letter-spacing: -.04em; }
   .stats span { font-size: 10.5px; }
 
-  /* the fomo card: blue frame, black inside, blue band with the wordmark (from the app's share card) */
+  /* the fomo card: blue frame, black inside, blue band with the wordmark */
   .fcard { border-radius: 26px; background: var(--signal); padding: 7px; box-shadow: 0 40px 90px -40px rgba(var(--signal-rgb), .7); }
   .fcard .in { border-radius: 20px; background: #06060C; padding: clamp(20px, 3vw, 30px); }
+  .fcard p { margin-bottom: 0; }
   .fcard .head { display: flex; align-items: center; gap: 14px; }
   .fcard .av { width: 48px; height: 48px; border-radius: 50%; flex: none; display: grid; place-items: center; background: var(--signal); }
   .fcard .av img { width: 30px; height: 30px; }
   .fcard .who b { display: block; font-size: 19px; letter-spacing: -.02em; }
   .tag { display: inline-block; margin-top: 4px; padding: 3px 9px; border-radius: 6px; font: 700 12.5px/1.3 var(--sans); color: var(--signal-2); background: rgba(var(--signal-rgb), .2); }
-  .fcard p { margin-bottom: 0; }
   .fcard .big { margin-top: 22px; font: 800 clamp(44px, 6vw, 68px)/1 var(--sans); letter-spacing: -.05em; }
   .fcard .delta { margin-top: 6px; font-size: 15px; color: var(--muted); }
   .fcard .delta b { color: var(--gain); font-weight: 700; margin-right: 6px; }
@@ -80,11 +73,37 @@
   .ficon.p { color: var(--gold-2); background: rgba(var(--gold-rgb), .12); border-color: rgba(var(--gold-rgb), .3); }
   .ficon.g { color: var(--gain); background: rgba(var(--gain-rgb), .1); border-color: rgba(var(--gain-rgb), .28); }
   .ficon svg { width: 19px; height: 19px; }
+  .more { display: flex; justify-content: center; margin-top: 28px; }
 
   /* how it works */
   .how { display: grid; gap: 16px; grid-template-columns: 1fr; margin-top: 40px; counter-reset: step; }
   @media (min-width: 760px) { .how { grid-template-columns: repeat(3, 1fr); } }
   .how .panel::before { counter-increment: step; content: "0" counter(step); display: block; margin-bottom: 14px; font: 800 13px/1 var(--sans); letter-spacing: .04em; color: var(--signal); }
+
+  /* trust */
+  .trust { display: grid; gap: 16px; grid-template-columns: 1fr; margin-top: 40px; }
+  @media (min-width: 760px) { .trust { grid-template-columns: repeat(3, 1fr); } }
+
+  /* members' wall teaser */
+  .teaser { display: grid; gap: 28px; align-items: center; grid-template-columns: 1fr; padding: clamp(26px, 4vw, 44px); border-radius: 26px;
+    background: radial-gradient(80% 120% at 100% 0%, rgba(var(--gold-rgb), .16), transparent 60%), rgba(var(--surface-rgb), .72);
+    border: 1px solid rgba(var(--gold-rgb), .3); }
+  @media (min-width: 860px) { .teaser { grid-template-columns: 1.2fr 1fr; } }
+  .teaser h2 { font-size: clamp(28px, 3.6vw, 44px); margin-top: 14px; }
+  .teaser p { color: var(--muted); margin: 14px 0 0; max-width: 480px; }
+  .teaser .ctas { margin-top: 24px; }
+  .stack { position: relative; height: 230px; }
+  .stack .ghost-card { position: absolute; width: 74%; border-radius: 18px; background: var(--signal); padding: 5px; box-shadow: 0 30px 60px -30px rgba(0, 0, 0, .9); }
+  .stack .ghost-card > div { border-radius: 14px; background: #06060C; padding: 16px; height: 140px; }
+  .stack .ghost-card b { display: block; font: 800 24px/1 var(--sans); letter-spacing: -.04em; color: var(--text); }
+  .stack .ghost-card span { display: block; margin-top: 8px; font-size: 12px; color: var(--dim); }
+  .stack .ghost-card .bar { margin-top: 18px; height: 34px; border-radius: 8px; background: linear-gradient(180deg, rgba(var(--gain-rgb), .25), transparent); border-top: 2px solid var(--gain); }
+  .stack .c1 { left: 0; top: 34px; transform: rotate(-6deg); }
+  .stack .c2 { right: 0; top: 0; transform: rotate(5deg); }
+  .stack .c2 > div { filter: blur(5px); }
+  .stack .lockchip { position: absolute; right: 12%; top: 58px; z-index: 2; display: inline-flex; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 999px;
+    background: rgba(var(--bg-rgb), .88); border: 1px solid rgba(var(--gold-rgb), .4); font-size: 12.5px; color: var(--gold-2); }
+  .stack .lockchip svg { width: 14px; height: 14px; }
 
   /* get access: drag-to-bookmarks launcher */
   .access { position: relative; text-align: center; padding: clamp(40px, 6vw, 72px) clamp(20px, 4vw, 48px); border-radius: 26px;
@@ -106,31 +125,40 @@
 
   .faq summary { font-size: 16px; padding: 18px 20px; }
   .faq .a { font-size: 14.5px; padding: 0 20px 18px; }
-  .site-foot .brand { justify-content: center; margin-bottom: 16px; }
 
   @media (max-width: 560px) {
     .hero .ctas .btn { width: 100%; }
     .fcard .band p { font-size: 12px; }
+    .stack { height: 200px; }
   }
 </style>
 </head>
 <body>
 <canvas id="space" aria-hidden="true"></canvas>
+<div class="moon" aria-hidden="true"></div>
+<img class="astro" src="art/astronaut.svg" alt="" aria-hidden="true">
 <a class="skip" href="#main">Skip to content</a>
 <header class="nav2"><div class="nav2-in">
-  <a class="brand" href="#main"><img class="mark" src="logo/mark.svg" alt=""><span class="wordmark">fomo<i>++</i></span></a>
-  <nav class="nav2-links" aria-label="Main"><a href="#features">Features</a><a href="#how">How it works</a><a href="#faq">FAQ</a></nav>
+  <a class="brand" href="index.html" aria-label="fomo++ home"><img class="mark" src="logo/mark.svg" alt=""><span class="wordmark">fomo<i>++</i></span></a>
+  <nav class="nav2-links" aria-label="Main"><a href="features.html">Features</a><a href="pricing.html">Pricing</a><a href="results.html">Members' wall</a><a href="#faq">FAQ</a></nav>
   <a class="btn nav2-cta" href="#get">Get access</a>
-</div></header>
+</div>
+<nav class="nav-m" aria-label="Pages"><a href="features.html">Features</a><a href="pricing.html">Pricing</a><a href="results.html">Members' wall</a><a href="#faq">FAQ</a></nav>
+</header>
 
 <main id="main">
   <!-- HERO (no .reveal on the first screen: the headline is the LCP) -->
   <section class="hero bg-hero" data-hero>
     <div class="wrap wide">
-      <span class="pill"><span class="live"></span>Real-time X tracking · live now</span>
+      <span class="pill"><span class="live"></span>Real-time X tracking · pre-invite</span>
       <h1>Your edge in <em>memecoins</em></h1>
       <p class="lead">The fastest X tracker for memecoin traders. Follow the accounts that move the market and catch every call the second it lands.</p>
-      <div class="ctas"><a class="btn" href="#get">Get started <span class="arrow">→</span></a><a class="btn ghost" href="#features">See features</a></div>
+      <div class="ctas"><a class="btn" href="#get">Get started <span class="arrow">→</span></a><a class="btn ghost" href="features.html">See every tool</a></div>
+      <div class="assure">
+        <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Read-only</span>
+        <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>No wallet connect</span>
+        <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>$0 to set up</span>
+      </div>
       <div class="stats-wrap">
         <div class="stats">
           <div><b data-count="1" data-dec="0" data-suf="s" data-pre="&lt;">0s</b><span>Alert latency</span></div>
@@ -138,7 +166,7 @@
           <div><b data-count="99.7" data-dec="1" data-suf="%">0%</b><span>Capture goal</span></div>
           <div><b data-count="0" data-pre="$">$0</b><span>Setup cost</span></div>
         </div>
-        <p class="disclose">Targets, not results: fomo++ is in pre-invite. Live numbers replace these at public beta.</p>
+        <p class="disclose">Design targets, not results: fomo++ is in pre-invite. Measured numbers replace these at public beta.</p>
       </div>
     </div>
   </section>
@@ -152,10 +180,10 @@
           <div class="in">
             <div class="head">
               <span class="av"><img src="logo/mark.svg" alt=""></span>
-              <div class="who"><b>Live performance</b><span class="tag">Capture rate</span></div>
+              <div class="who"><b>Live performance</b><span class="tag">Capture goal</span></div>
             </div>
             <p class="big" data-count="99.7" data-dec="1" data-suf="%">0%</p>
-            <p class="delta"><b>&lt;1s</b>to your browser</p>
+            <p class="delta"><b>&lt;1s</b>from post to your browser</p>
             <svg class="line" viewBox="0 0 400 120" aria-hidden="true">
               <defs><linearGradient id="gf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#22C55E" stop-opacity=".28"/><stop offset="1" stop-color="#22C55E" stop-opacity="0"/></linearGradient></defs>
               <path d="M0 96 C40 92 60 88 90 84 S150 70 180 66 230 52 260 40 320 28 350 24 380 22 400 22 V120 H0Z" fill="url(#gf)"/>
@@ -163,13 +191,13 @@
             </svg>
             <div class="axis"><span>Stream open</span><span>Redundant</span><span>Retry</span></div>
             <div class="mini">
-              <div><b>6k+</b><span>Trackers</span></div>
+              <div><b>10k+</b><span>Per list</span></div>
               <div><b>$0</b><span>Setup</span></div>
               <div><b>24/7</b><span>Monitoring</span></div>
               <div><b>&lt;1s</b><span>Latency</span></div>
             </div>
           </div>
-          <div class="band"><span class="wm">fomo++</span><p>Streaming, not polling<b>Goal figures</b></p></div>
+          <div class="band"><span class="wm">fomo++</span><p>Streaming, not polling<b>Design targets</b></p></div>
         </div>
         <div class="fgrid">
           <div class="panel reveal">
@@ -190,6 +218,7 @@
           </div>
         </div>
       </div>
+      <div class="more reveal"><a class="btn ghost" href="features.html">See all seven tools <span class="arrow">→</span></a></div>
     </div>
   </section>
 
@@ -201,6 +230,46 @@
         <div class="panel reveal"><h3>Add the accounts</h3><p>Paste any public handle or import an X list in one click. Unlimited accounts, your own groups.</p></div>
         <div class="panel reveal" style="--d:.06s"><h3>Set your filters</h3><p>Per-account rules and keywords decide what's signal and what's noise.</p></div>
         <div class="panel reveal" style="--d:.12s"><h3>Get the alert</h3><p>Calls land in your browser the second they post. You watch the chart; the feed keeps up.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRUST -->
+  <section id="trust">
+    <div class="wrap wide">
+      <div class="v2-head center reveal"><p class="eyebrow">Read-only by design</p><h2>Your wallet never <em>enters the picture</em></h2><p>fomo++ watches public posts. That's the whole job, and it's why there's nothing to steal.</p></div>
+      <div class="trust">
+        <div class="panel reveal">
+          <div class="ficon g"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
+          <h3>No wallet connect, ever</h3><p>fomo++ never asks for a wallet, a seed phrase, a private key or an exchange login. If anything claiming to be us does, it isn't us.</p>
+        </div>
+        <div class="panel reveal" style="--d:.06s">
+          <div class="ficon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg></div>
+          <h3>The bookmark is just a link</h3><p>The button you add to your bar only opens your dashboard in a new tab. It runs nothing on the site you're on and reads nothing from it.</p>
+        </div>
+        <div class="panel reveal" style="--d:.12s">
+          <div class="ficon p"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div>
+          <h3>Public data only</h3><p>Every alert comes from public X posts by accounts you chose. Your lists and rules stay yours and are never sold.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MEMBERS' WALL TEASER -->
+  <section>
+    <div class="wrap wide">
+      <div class="teaser reveal">
+        <div>
+          <p class="eyebrow">First invite only</p>
+          <h2>The members' <em>wall</em></h2>
+          <p>When the beta opens, first-invite members can post their calls to a private wall: opt-in, timestamped and linked to the transaction. Wins and losses both.</p>
+          <div class="ctas"><a class="btn ghost" href="results.html">Preview the wall <span class="arrow">→</span></a></div>
+        </div>
+        <div class="stack" aria-hidden="true">
+          <div class="ghost-card c2"><div><b>Members only</b><span>First invite</span><div class="bar"></div></div></div>
+          <span class="lockchip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Opens at beta</span>
+          <div class="ghost-card c1"><div><b>Your call here</b><span>First invite · opt-in</span><div class="bar"></div></div></div>
+        </div>
       </div>
     </div>
   </section>
@@ -235,17 +304,25 @@
       <div class="v2-head center reveal"><p class="eyebrow">FAQ</p><h2>Every question, <em>answered</em></h2></div>
       <div class="faq">
         <details class="reveal"><summary>Does fomo++ touch my wallet or exchange account?</summary><div class="a"><p>No. fomo++ only reads public posts from the X accounts you choose to track. It never asks for, reads or stores wallet keys, seed phrases, exchange logins or balances.</p></div></details>
-        <details class="reveal" style="--d:.05s"><summary>What am I adding to my bookmarks bar?</summary><div class="a"><p>A one-line bookmark that opens your fomo++ dashboard in a new tab. It runs nothing on the site you happen to be on.</p></div></details>
-        <details class="reveal" style="--d:.1s"><summary>How is it faster than my timeline?</summary><div class="a"><p>Instead of refreshing on a timer, fomo++ holds a live connection to the accounts you track and pushes each post the moment it's published.</p></div></details>
-        <details class="reveal" style="--d:.15s"><summary>How do I get in during pre-invite?</summary><div class="a"><p>Access is by invite link only right now. If you have the link, you're on the list.</p></div></details>
+        <details class="reveal" style="--d:.04s"><summary>What am I adding to my bookmarks bar?</summary><div class="a"><p>A one-line bookmark that opens your fomo++ dashboard in a new tab. It runs nothing on the site you happen to be on.</p></div></details>
+        <details class="reveal" style="--d:.08s"><summary>How is it faster than my timeline?</summary><div class="a"><p>Instead of refreshing on a timer, fomo++ holds a live connection to the accounts you track and pushes each post the moment it's published.</p></div></details>
+        <details class="reveal" style="--d:.12s"><summary>Which accounts can I track?</summary><div class="a"><p>Any public X account. Add handles one by one, paste a batch, or import an existing X list. Private accounts can't be tracked.</p></div></details>
+        <details class="reveal" style="--d:.16s"><summary>How do I get in during pre-invite?</summary><div class="a"><p>Access is by invite link only right now. If you have the link, you're on the list, and you'll have a seat on the members' wall when the beta opens.</p></div></details>
+        <details class="reveal" style="--d:.2s"><summary>Is this financial advice?</summary><div class="a"><p>No. fomo++ shows you what tracked accounts post, fast. What you do with it is your call, and memecoins are extremely risky.</p></div></details>
       </div>
     </div>
   </section>
 </main>
 
-<footer class="site-foot"><div class="wrap" style="text-align:center">
-  <a class="brand" href="#main"><img class="mark" src="logo/mark.svg" alt=""><span class="wordmark">fomo<i>++</i></span></a>
-  <p class="copy">© 2026 fomo++ · an X-feed tracker. Not financial advice. Not affiliated with X, any exchange or any wallet provider.</p>
+<footer class="foot"><div class="wrap wide">
+  <div class="foot-grid">
+    <div class="about"><a class="brand" href="index.html"><img class="mark" src="logo/mark.svg" alt=""><span class="wordmark">fomo<i>++</i></span></a>
+      <p>The fastest X tracker for memecoin traders. Read-only: it watches public posts and never touches your wallet.</p></div>
+    <div><h4>Product</h4><ul><li><a href="features.html">Features</a></li><li><a href="pricing.html">Pricing</a></li><li><a href="results.html">Members' wall</a></li><li><a href="#get">Get access</a></li></ul></div>
+    <div><h4>Learn</h4><ul><li><a href="#how">How it works</a></li><li><a href="features.html#speed">Why it's fast</a></li><li><a href="#faq">FAQ</a></li></ul></div>
+    <div><h4>Trust</h4><ul><li><a href="#trust">Read-only by design</a></li><li><a href="#faq">Wallet safety</a></li></ul></div>
+  </div>
+  <div class="legal"><p>© 2026 fomo++. An X-feed tracker. Not affiliated with X, any exchange or any wallet provider.</p><p>Nothing on this site is financial advice. Trading memecoins is extremely risky and most traders lose money.</p></div>
 </div></footer>
 <div class="sticky-cta"><a class="btn" href="#get">Get access <span class="arrow">→</span></a></div>
 <script src="starfield.js" defer></script>

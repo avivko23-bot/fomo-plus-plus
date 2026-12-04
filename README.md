@@ -5,10 +5,18 @@ Static HTML, one stylesheet, two small scripts, no framework.
 
 - `emerald-noir.css` — the design system. The live theme tokens are the Fomo++ palette:
   black canvas, fomo blue `#5468F2`, purple `#9B8CFA`, green `#22C55E` for gains. Bold Inter headlines.
-- `starfield.js` — the background: stars flying toward the viewer on a fixed canvas. Still on reduced motion,
-  paused in hidden tabs, lighter on phones; scrolling adds a little thrust.
+- `starfield.js` — the background: a calm, slow star drift in three depth layers with a soft twinkle and a rare
+  faint shooting star. Still on reduced motion, paused in hidden tabs, lighter on phones.
+- Background objects (CSS + `art/astronaut.svg`): a faint moon far behind the stars, a small floating astronaut.
 - `motion.js` — reveals, count-up numbers, sticky phone CTA.
-- `logo/mark.svg` — the `++` mark.
+- `logo/mark.svg` — the eyes mark.
+
+## Pages
+- `index.html` — home: hero, features, how it works, read-only trust section, members' wall teaser, get access, FAQ
+- `features.html` — all seven tools, each with a product mock
+- `pricing.html` — Scout / First invite / Pro (prices marked provisional: confirm before beta)
+- `results.html` — members' wall preview. Every card is marked SAMPLE until real, opt-in entries exist.
+  Swap sample cards for real ones only with the member's consent and a public transaction link.
 
 ## Run locally
     python3 -m http.server 8099
