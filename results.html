@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Members' wall · Fomo+</title>
-<meta name="description" content="The Fomo+ members' wall: where first-invite members post their calls, opt-in, timestamped and linked to the transaction. Opens at beta.">
+<meta name="description" content="The Fomo+ members' wall: where first-invite members post their calls, opt-in, timestamped and linked to the transaction.">
 <meta name="theme-color" content="#07070F">
 <meta name="color-scheme" content="dark">
 <script>document.documentElement.classList.add('js');setTimeout(function(){if(!window.OM_APP)document.documentElement.classList.remove('js')},4000);</script>
@@ -46,7 +46,6 @@
   .pcard .amt { margin: 18px 0 0; font: 800 38px/1 var(--sans); letter-spacing: -.045em; }
   .pcard .chg { margin: 7px 0 0; font-size: 14px; color: var(--muted); }
   .pcard .chg b { color: var(--gain); font-weight: 700; margin-right: 6px; }
-  .pcard.loss .chg b { color: var(--loss); }
   .pcard svg.line { display: block; width: 100%; height: auto; margin-top: 16px; }
   .pcard .meta { display: flex; justify-content: space-between; margin-top: 10px; font-size: 11.5px; color: var(--dim); }
   .pcard .band { display: flex; align-items: center; justify-content: space-between; padding: 11px 12px 5px; }
@@ -92,7 +91,7 @@
 <main id="main">
   <section class="page-hero" data-hero>
     <div class="wrap wide">
-      <span class="gold-pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>First invite only · opens at beta</span>
+      <span class="gold-pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>First invite only</span>
       <h1>The members' <em>wall</em></h1>
       <p class="lead">Where first-invite members post their PnLs from using our new, unreleased tool. Coming to the public soon at a starting price yet to be determined. Join early access with an invite code.</p>
     </div>
@@ -102,7 +101,7 @@
     <div class="wrap wide">
       <div class="wallhead reveal">
         <div><p class="eyebrow">Preview</p><h2 style="margin-top:12px">Wall <em>layout</em></h2></div>
-        <div class="filters" aria-hidden="true"><span class="on">All</span><span>Wins</span><span>Losses</span><span>This week</span></div>
+        <div class="filters" aria-hidden="true"><span class="on">All</span><span>Wins</span><span>This week</span></div>
       </div>
       <div class="wall">
         <article class="pcard reveal" aria-label="Sample card">
@@ -139,20 +138,7 @@
             <div class="meta"><span>Token</span><span>Date</span></div>
           </div>
           <div class="band" aria-hidden="true"><span class="wm">Fomo+</span><span>Members' wall</span></div>
-          <div class="lock"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></i><b>Members only</b><span>Opens at beta</span></div>
-        </article>
-
-        <article class="pcard loss reveal" aria-label="Sample card">
-          <span class="sample">SAMPLE</span>
-          <div class="in">
-            <div class="hd"><span class="av"><img src="logo/mark.svg" alt=""></span><div class="nm"><b>Sample member</b><span>First invite</span></div></div>
-            <p class="amt">−$320</p>
-            <p class="chg"><b>−24%</b>held 9 min</p>
-            <svg class="line" viewBox="0 0 300 80" aria-hidden="true"><defs><linearGradient id="g3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#EF4444" stop-opacity=".25"/><stop offset="1" stop-color="#EF4444" stop-opacity="0"/></linearGradient></defs>
-              <path d="M0 22 C30 20 60 26 90 30 S140 40 170 46 220 56 250 60 290 62 300 62 V80 H0Z" fill="url(#g3)"/><path d="M0 22 C30 20 60 26 90 30 S140 40 170 46 220 56 250 60 290 62 300 62" fill="none" stroke="#EF4444" stroke-width="2.6" stroke-linecap="round"/></svg>
-            <div class="meta"><span>Example token</span><span>Losses get posted too</span></div>
-          </div>
-          <div class="band"><span class="wm">Fomo+</span><span>Members' wall</span></div>
+          <div class="lock"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></i><b>Members only</b></div>
         </article>
 
         <article class="pcard locked reveal" style="--d:.05s" aria-label="Locked: members only">
@@ -163,7 +149,7 @@
             <div class="meta"><span>Token</span><span>Date</span></div>
           </div>
           <div class="band" aria-hidden="true"><span class="wm">Fomo+</span><span>Members' wall</span></div>
-          <div class="lock"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></i><b>Members only</b><span>Opens at beta</span></div>
+          <div class="lock"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></i><b>Members only</b></div>
         </article>
 
         <article class="pcard reveal" style="--d:.1s" aria-label="Sample card">
