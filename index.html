@@ -183,6 +183,68 @@
     </div>
   </section>
 
+  <!-- FEATURES: Built to keep you first -->
+  <style>
+  .feat2 .fg { display:grid; grid-template-columns:2fr 1fr; gap:16px; margin-top:40px; align-items:stretch; }
+  .feat2 .col-l { display:grid; grid-template-columns:1fr 1fr; gap:16px; align-content:start; }
+  .feat2 .card { background:var(--surface); border:1px solid var(--line-2); border-radius:18px; padding:24px; }
+  .feat2 .big { grid-column:1 / -1; }
+  .feat2 .pill { display:inline-flex; align-items:center; gap:8px; font:600 11px/1 var(--mono); letter-spacing:.14em; text-transform:uppercase; color:var(--signal-2); padding:7px 12px; border-radius:999px; background:rgba(var(--signal-rgb),.12); border:1px solid rgba(var(--signal-rgb),.32); }
+  .feat2 .pill i { width:7px; height:7px; border-radius:50%; background:var(--signal); box-shadow:0 0 8px var(--signal); }
+  .feat2 .huge { font:800 clamp(50px,8vw,74px)/.9 var(--sans); letter-spacing:-.04em; color:var(--signal); margin:18px 0 0; }
+  .feat2 .cap { margin-top:8px; font:600 11px/1 var(--mono); letter-spacing:.14em; text-transform:uppercase; color:var(--dim); }
+  .feat2 .big > p:not(.cap):not(.huge) { margin-top:18px; color:var(--muted); font-size:14.5px; line-height:1.6; }
+  .feat2 .stats { display:flex; gap:clamp(18px,4vw,40px); margin-top:24px; flex-wrap:wrap; border-top:1px solid var(--line); padding-top:22px; }
+  .feat2 .stats .s b { display:block; font:800 clamp(22px,2.6vw,26px)/1 var(--sans); color:var(--signal); letter-spacing:-.02em; }
+  .feat2 .stats .s span { display:block; margin-top:6px; font-size:12px; color:var(--muted); }
+  .feat2 .card h3 { font:800 19px/1.1 var(--sans); letter-spacing:-.02em; color:var(--text); margin:16px 0 0; }
+  .feat2 .card p.d { margin-top:12px; color:var(--muted); font-size:14px; line-height:1.55; }
+  .feat2 .col-r { display:flex; flex-direction:column; }
+  .feat2 .mini { margin-top:auto; border:1px solid var(--line-2); border-radius:14px; background:#06060C; padding:16px; }
+  .feat2 .mini .lab { font:600 10px/1 var(--mono); letter-spacing:.16em; text-transform:uppercase; color:var(--dim); }
+  .feat2 .mini b { display:block; font:800 30px/1 var(--sans); letter-spacing:-.03em; color:var(--text); margin-top:8px; }
+  .feat2 .mini svg { display:block; width:100%; height:62px; margin-top:12px; }
+  .feat2 .ic { display:inline-flex; width:40px; height:40px; align-items:center; justify-content:center; border-radius:11px; background:rgba(var(--signal-rgb),.14); color:var(--signal); }
+  .feat2 .ic svg { width:20px; height:20px; }
+  @media (max-width:900px) { .feat2 .fg { grid-template-columns:1fr; } }
+  @media (max-width:560px) { .feat2 .col-l { grid-template-columns:1fr; } }
+  </style>
+  <section id="features" class="feat2">
+    <div class="wrap wide">
+      <div class="v2-head center reveal"><p class="eyebrow">Everything you need</p><h2>Built to keep you <em>first</em></h2><p>Every alert, filter, and summary you need — in one bookmark.</p></div>
+      <div class="fg reveal">
+        <div class="col-l">
+          <div class="card big">
+            <span class="pill"><i></i>Live performance</span>
+            <p class="huge">99.7%</p>
+            <p class="cap">Tweet capture rate — last 30 days</p>
+            <p>Fomo+ catches nearly every post from the accounts you track, and delivers it in under a second. Streaming infrastructure, redundant connections, and smart retry logic mean the alpha gets through even when X is having a bad day.</p>
+            <div class="stats">
+              <div class="s"><b>6,000+</b><span>Active trackers</span></div>
+              <div class="s"><b>$0</b><span>Setup cost</span></div>
+              <div class="s"><b>24/7</b><span>Monitoring</span></div>
+              <div class="s"><b>&lt;1s</b><span>Alert latency</span></div>
+            </div>
+          </div>
+          <div class="card"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h7l-1 8 10-12h-7l1-8z"/></svg></span><h3>Instant Alerts</h3><p class="d">Dedicated streaming instead of polling. A tracked call lands in your browser in &lt;1s — before it hits your timeline.</p></div>
+          <div class="card"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h18l-7 8v6l-4 2v-8L3 4z"/></svg></span><h3>Advanced Filter</h3><p class="d">Filter out retweets, replies, and quote tweets. Surface only the original calls and alpha you actually want to see.</p></div>
+          <div class="card"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.1 4.9L19 10l-4.9 2.1L12 17l-2.1-4.9L5 10l4.9-2.1L12 3z"/></svg></span><h3>AI Summaries</h3><p class="d">Condense any 40-tweet thread into a one-paragraph digest with the key claims and their sources — critical when a thread is 30 tweets of filler.</p></div>
+          <div class="card"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></span><h3>Deleted Tweet Watch</h3><p class="d">1.8M+ posts archived. Every tracked tweet is saved the moment it’s published — so a project founder quietly deleting a promise doesn’t erase it.</p></div>
+        </div>
+        <div class="card col-r">
+          <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 17 9 11 13 15 21 7"/><polyline points="15 7 21 7 21 13"/></svg></span>
+          <h3>Feed Analytics</h3>
+          <p class="d">See exactly how much alpha you’re tracking and how fast alerts land. Tune your lists and rules based on real numbers, not guesswork.</p>
+          <div class="mini">
+            <span class="lab">30d capture</span>
+            <b>1.24M</b>
+            <svg viewBox="0 0 300 70" aria-hidden="true"><defs><linearGradient id="fa" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5468F2" stop-opacity=".35"/><stop offset="1" stop-color="#5468F2" stop-opacity="0"/></linearGradient></defs><path d="M0 60 C40 56 70 50 110 44 S180 30 220 22 270 12 300 10 V70 H0Z" fill="url(#fa)"/><path d="M0 60 C40 56 70 50 110 44 S180 30 220 22 270 12 300 10" fill="none" stroke="#5468F2" stroke-width="2.5" stroke-linecap="round"/></svg>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <!-- TOOLS: Track Smarter, Not Harder -->
   <style>
   .tools2 .t2-head { text-align:center; }
@@ -210,7 +272,7 @@
   @media (max-width:820px) { .tools2 .t2-panel.on { grid-template-columns:1fr; } .tools2 .t2-bar { grid-template-columns:120px 1fr; } }
   @media (max-width:560px) { .tools2 .t2-tabs { flex-wrap:nowrap; overflow-x:auto; justify-content:flex-start; padding-bottom:6px; scrollbar-width:none; } .tools2 .t2-tab { flex:none; } }
   </style>
-  <section id="features" class="tools2">
+  <section id="tools" class="tools2">
     <div class="wrap wide">
       <div class="v2-head center reveal t2-head"><p class="eyebrow">Tools</p><h2>Track Smarter, <em>Not Harder</em></h2><p>Dig into every tool. See exactly what each one does and how it performs.</p></div>
       <div class="t2-tabs reveal" role="tablist" aria-label="Tools"><button class="t2-tab on" data-t="tracker" role="tab" aria-selected="true">Account Tracker</button><button class="t2-tab" data-t="speed" role="tab" aria-selected="false">Alert Speed</button><button class="t2-tab" data-t="deleted" role="tab" aria-selected="false">Deleted Tweets</button><button class="t2-tab" data-t="digest" role="tab" aria-selected="false">Thread Digest</button><button class="t2-tab" data-t="timeline" role="tab" aria-selected="false">Live Timeline</button><button class="t2-tab" data-t="influencers" role="tab" aria-selected="false">Influencer Watch</button><button class="t2-tab" data-t="keywords" role="tab" aria-selected="false">Keyword Alerts</button></div>
