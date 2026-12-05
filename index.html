@@ -102,13 +102,9 @@
   .stack .c1 { left: 0; top: 34px; transform: rotate(-6deg); }
   .stack .c2 { right: 0; top: 0; transform: rotate(5deg); }
   .stack .c2 > div { filter: blur(5px); }
-  .stack .ghost-card.live > div { filter: none; height: auto; }
-  .stack .ghost-card.live b { font-size: clamp(26px, 3vw, 32px); color: var(--gain); }
-  .stack .ghost-card.live span { color: var(--muted); }
-  .stack .ghost-card.live .mini { display: block; width: 100%; height: 46px; margin-top: 14px; }
-  .stack .ghost-card.live .mini path.spark { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 1.3s cubic-bezier(.22,.61,.36,1) .2s; }
-  .teaser.in .stack .ghost-card.live .mini path.spark { stroke-dashoffset: 0; }
-  @media (prefers-reduced-motion: reduce) { .stack .ghost-card.live .mini path.spark { transition: none; stroke-dashoffset: 0; } }
+  .stack { height: clamp(300px, 42vw, 360px); }
+  .stack .ghost-card.img { width: min(62%, 290px); padding: 5px; }
+  .stack .ghost-card.img img { display: block; width: 100%; height: auto; border-radius: 14px; }
   .stack .lockchip { position: absolute; right: 12%; top: 58px; z-index: 2; display: inline-flex; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 999px;
     background: rgba(var(--bg-rgb), .88); border: 1px solid rgba(var(--gold-rgb), .4); font-size: 12.5px; color: var(--gold-2); }
   .stack .lockchip svg { width: 14px; height: 14px; }
@@ -343,26 +339,8 @@
           <div class="ctas"><a class="btn ghost" href="results.html">View PNLS <span class="arrow">→</span></a></div>
         </div>
         <div class="stack">
-          <div class="ghost-card live c2">
-            <div>
-              <b data-count="81.78" data-pre="+$" data-suf="K" data-dec="2">+$81.78K</b>
-              <span>@vanish · ZCAT · +1064%</span>
-              <svg class="mini" viewBox="0 0 300 80" preserveAspectRatio="none" aria-hidden="true">
-                <path d="M0 66 C60 66 110 64 150 60 S200 50 225 32 250 14 275 10 300 8 V80 H0Z" fill="rgba(34,197,94,.22)"/>
-                <path class="spark" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" d="M0 66 C60 66 110 64 150 60 S200 50 225 32 250 14 275 10 300 8" fill="none" stroke="var(--gain)" stroke-width="3" stroke-linecap="round"/>
-              </svg>
-            </div>
-          </div>
-          <div class="ghost-card live c1">
-            <div>
-              <b data-count="209829" data-pre="+$" data-dec="0">+$209,829</b>
-              <span>@ogantd · 30-day realized</span>
-              <svg class="mini" viewBox="0 0 300 80" preserveAspectRatio="none" aria-hidden="true">
-                <path d="M0 70 C40 66 70 60 100 54 S160 40 190 32 240 20 270 14 300 10 V80 H0Z" fill="rgba(34,197,94,.22)"/>
-                <path class="spark" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" d="M0 70 C40 66 70 60 100 54 S160 40 190 32 240 20 270 14 300 10" fill="none" stroke="var(--gain)" stroke-width="3" stroke-linecap="round"/>
-              </svg>
-            </div>
-          </div>
+          <div class="ghost-card img c2"><img src="pnl/05.webp" width="820" height="943" loading="lazy" decoding="async" alt="Member @theosis — ConwayResearch +$7,655.90 (+79%)"></div>
+          <div class="ghost-card img c1"><img src="pnl/02.webp" width="820" height="747" loading="lazy" decoding="async" alt="Members leaderboard — @ogantd +$209,829 (30 days)"></div>
         </div>
       </div>
     </div>
