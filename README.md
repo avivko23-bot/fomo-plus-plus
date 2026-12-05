@@ -17,7 +17,6 @@ Static HTML, one stylesheet, two small scripts, no framework.
 ## Pages
 - `index.html` — home: hero, features, how it works, read-only trust section, members' wall teaser, get access
 - `features.html` — all seven tools, each with a product mock
-- `pricing.html` — Scout / First invite / Pro (prices marked provisional: confirm before beta)
 - `results.html` — members' wall preview. Every card is marked SAMPLE until real, opt-in entries exist.
   Swap sample cards for real ones only with the member's consent and a public transaction link.
 
