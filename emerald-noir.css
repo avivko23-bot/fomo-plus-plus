@@ -391,7 +391,7 @@ h1 em, h2 em { font-style: normal; color: transparent; padding-right: .04em;
 .foot { position: relative; margin-top: clamp(40px, 6vw, 80px); padding: 56px 0 calc(36px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line);
   background: linear-gradient(180deg, rgba(var(--bg-rgb), .35), rgba(var(--bg-rgb), .9)); }
 .foot-grid { display: grid; gap: 32px; grid-template-columns: 1fr 1fr; }
-@media (min-width: 860px) { .foot-grid { grid-template-columns: 1.6fr 1fr 1fr 1fr; } }
+@media (min-width: 860px) { .foot-grid { grid-template-columns: 1.6fr 1fr 1fr; } }
 .foot-grid .about { grid-column: 1 / -1; }
 @media (min-width: 860px) { .foot-grid .about { grid-column: auto; } }
 .foot-grid .about p { margin: 14px 0 0; max-width: 320px; font-size: 14px; color: var(--muted); }
