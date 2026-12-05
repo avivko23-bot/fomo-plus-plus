@@ -211,77 +211,77 @@
 
   <!-- FEATURES: Built to keep you first -->
   <style>
-  .feat2 .fg { display:grid; grid-template-columns:2fr 1fr; gap:16px; margin-top:40px; align-items:stretch; }
-  .feat2 .col-l { display:grid; grid-template-columns:1fr 1fr; gap:16px; align-content:start; }
-  .feat2 .card { background:var(--surface); border:1px solid var(--line-2); border-radius:18px; padding:24px; }
-  .feat2 .big { grid-column:1 / -1; }
-  .feat2 .pill { display:inline-flex; align-items:center; gap:8px; font:700 11px/1 var(--sans); letter-spacing:.12em; text-transform:uppercase; color:var(--signal-2); padding:7px 12px; border-radius:999px; background:rgba(var(--signal-rgb),.12); border:1px solid rgba(var(--signal-rgb),.32); }
-  .feat2 .pill i { width:7px; height:7px; border-radius:50%; background:var(--signal); animation:faPulse 1.8s ease-in-out infinite; }
+  /* namespaced (fp-*) so global .card/.stats/.big/.pill/.cap styles can't leak in */
+  .feat2 .fp-fg { display:grid; grid-template-columns:2fr 1fr; gap:16px; margin-top:40px; align-items:stretch; }
+  .feat2 .fp-col-l { display:grid; grid-template-columns:1fr 1fr; gap:16px; align-content:start; }
+  .feat2 .fp-card { background:var(--surface); border:1px solid var(--line-2); border-radius:18px; padding:26px; color:var(--text); }
+  .feat2 .fp-big { grid-column:1 / -1; }
+  .feat2 .fp-pill { display:inline-flex; align-items:center; gap:8px; font:700 11px/1 var(--sans); letter-spacing:.12em; text-transform:uppercase; color:var(--signal-2); padding:7px 12px; border-radius:999px; background:rgba(var(--signal-rgb),.12); border:1px solid rgba(var(--signal-rgb),.32); }
+  .feat2 .fp-pill i { width:7px; height:7px; border-radius:50%; background:var(--signal); animation:faPulse 1.8s ease-in-out infinite; }
   @keyframes faPulse { 0%,100%{ box-shadow:0 0 0 0 rgba(var(--signal-rgb),.55); opacity:1; } 50%{ box-shadow:0 0 0 7px rgba(var(--signal-rgb),0); opacity:.65; } }
-  .feat2 .huge { font:800 clamp(50px,8vw,74px)/.9 var(--sans); letter-spacing:-.04em; color:var(--signal); margin:18px 0 0; font-variant-numeric:tabular-nums; }
-  .feat2 .cap { margin-top:8px; font:700 11px/1 var(--sans); letter-spacing:.1em; text-transform:uppercase; color:var(--dim); }
-  .feat2 .big > p.lead2 { margin-top:18px; color:var(--muted); font-size:14.5px; line-height:1.6; }
-  .feat2 .stats { display:flex; gap:clamp(18px,4vw,40px); margin-top:24px; flex-wrap:wrap; border-top:1px solid var(--line); padding-top:22px; }
-  .feat2 .stats .s b { display:block; font:800 clamp(22px,2.6vw,26px)/1 var(--sans); color:var(--signal); letter-spacing:-.02em; font-variant-numeric:tabular-nums; }
-  .feat2 .stats .s span { display:block; margin-top:6px; font-size:12px; color:var(--muted); }
-  .feat2 .card h3 { font:800 19px/1.1 var(--sans); letter-spacing:-.02em; color:var(--text); margin:16px 0 0; }
-  .feat2 .card p.d { margin-top:12px; color:var(--muted); font-size:14px; line-height:1.55; }
-  .feat2 .col-r { display:flex; flex-direction:column; }
-  /* filled analytics rows */
-  .feat2 .fa-rows { list-style:none; padding:0; margin:22px 0 0; display:grid; gap:15px; }
-  .feat2 .fa-rows li { display:grid; grid-template-columns:1fr auto; gap:9px 12px; align-items:center; }
-  .feat2 .fa-rows .k { font-size:13px; color:var(--muted); }
-  .feat2 .fa-rows .v { font:800 15px/1 var(--sans); color:var(--text); font-variant-numeric:tabular-nums; }
-  .feat2 .fa-rows .track { grid-column:1 / -1; height:4px; border-radius:999px; background:rgba(var(--signal-rgb),.15); overflow:hidden; }
-  .feat2 .fa-rows .fill { height:100%; width:var(--w); border-radius:999px; background:linear-gradient(90deg,var(--signal),var(--signal-2)); }
-  html.js .feat2 .fg:not(.in) .fa-rows .fill { width:0; }
-  .feat2 .fg.in .fa-rows .fill { transition:width 1.2s cubic-bezier(.3,.7,.2,1); transition-delay:calc(var(--i,0) * .12s + .2s); }
-  .feat2 .mini { margin-top:auto; border:1px solid var(--line-2); border-radius:14px; background:#06060C; padding:16px; }
-  .feat2 .mini .lab { font:700 10px/1 var(--sans); letter-spacing:.12em; text-transform:uppercase; color:var(--dim); }
-  .feat2 .mini b { display:block; font:800 30px/1 var(--sans); letter-spacing:-.03em; color:var(--text); margin-top:8px; font-variant-numeric:tabular-nums; }
-  .feat2 .mini svg { display:block; width:100%; height:60px; margin-top:12px; }
-  .feat2 .mini path.ln { stroke-dasharray:340; stroke-dashoffset:0; }
-  html.js .feat2 .fg:not(.in) .mini path.ln { stroke-dashoffset:340; }
-  .feat2 .fg.in .mini path.ln { transition:stroke-dashoffset 2.1s cubic-bezier(.3,.6,.2,1) .35s; stroke-dashoffset:0; }
-  .feat2 .ic { display:inline-flex; width:40px; height:40px; align-items:center; justify-content:center; border-radius:11px; background:rgba(var(--signal-rgb),.14); color:var(--signal); }
-  .feat2 .ic svg { width:20px; height:20px; }
-  @media (max-width:900px) { .feat2 .fg { grid-template-columns:1fr; } }
-  @media (max-width:560px) { .feat2 .col-l { grid-template-columns:1fr; } }
-  @media (prefers-reduced-motion: reduce) { .feat2 .pill i { animation:none; } .feat2 .fg.in .fa-rows .fill, .feat2 .fg.in .mini path.ln { transition:none; } }
+  .feat2 .fp-huge { font:800 clamp(52px,8vw,76px)/.9 var(--sans); letter-spacing:-.045em; color:var(--signal); margin:20px 0 0; font-variant-numeric:tabular-nums; }
+  .feat2 .fp-cap { margin:10px 0 0; font:700 11px/1.4 var(--sans); letter-spacing:.1em; text-transform:uppercase; color:var(--dim); }
+  .feat2 .fp-desc { margin:18px 0 0; color:var(--muted); font:400 14.5px/1.6 var(--sans); }
+  .feat2 .fp-stats { display:flex; gap:clamp(16px,3.5vw,34px); margin-top:26px; flex-wrap:wrap; border-top:1px solid var(--line); padding-top:24px; }
+  .feat2 .fp-s b { display:block; font:800 clamp(22px,2.6vw,27px)/1 var(--sans); color:var(--signal); letter-spacing:-.02em; font-variant-numeric:tabular-nums; }
+  .feat2 .fp-s span { display:block; margin-top:8px; font:600 11px/1.3 var(--sans); letter-spacing:.09em; text-transform:uppercase; color:var(--muted); }
+  .feat2 .fp-card h3 { font:800 19px/1.15 var(--sans); letter-spacing:-.02em; color:var(--text); margin:16px 0 0; }
+  .feat2 .fp-card p.fp-d { margin:12px 0 0; color:var(--muted); font:400 14px/1.55 var(--sans); }
+  .feat2 .fp-col-r { display:flex; flex-direction:column; }
+  .feat2 .fp-rows { list-style:none; padding:0; margin:24px 0 0; display:grid; gap:16px; }
+  .feat2 .fp-rows li { display:grid; grid-template-columns:1fr auto; gap:9px 12px; align-items:center; }
+  .feat2 .fp-rows .fp-k { font:400 13px/1.3 var(--sans); color:var(--muted); }
+  .feat2 .fp-rows .fp-v { font:800 15px/1 var(--sans); color:var(--text); font-variant-numeric:tabular-nums; }
+  .feat2 .fp-rows .fp-track { grid-column:1 / -1; height:4px; border-radius:999px; background:rgba(var(--signal-rgb),.15); overflow:hidden; }
+  .feat2 .fp-rows .fp-fill { height:100%; width:var(--w); border-radius:999px; background:linear-gradient(90deg,var(--signal),var(--signal-2)); }
+  html.js .feat2 .fp-fg:not(.in) .fp-rows .fp-fill { width:0; }
+  .feat2 .fp-fg.in .fp-rows .fp-fill { transition:width 1.2s cubic-bezier(.3,.7,.2,1); transition-delay:calc(var(--i,0) * .12s + .2s); }
+  .feat2 .fp-mini { margin-top:auto; border:1px solid var(--line-2); border-radius:14px; background:#06060C; padding:16px; }
+  .feat2 .fp-mini .fp-lab { font:700 10px/1.3 var(--sans); letter-spacing:.12em; text-transform:uppercase; color:var(--dim); }
+  .feat2 .fp-mini b { display:block; font:800 30px/1 var(--sans); letter-spacing:-.03em; color:var(--text); margin-top:8px; font-variant-numeric:tabular-nums; }
+  .feat2 .fp-mini svg { display:block; width:100%; height:60px; margin-top:12px; }
+  .feat2 .fp-mini path.ln { stroke-dasharray:340; stroke-dashoffset:0; }
+  html.js .feat2 .fp-fg:not(.in) .fp-mini path.ln { stroke-dashoffset:340; }
+  .feat2 .fp-fg.in .fp-mini path.ln { transition:stroke-dashoffset 2.1s cubic-bezier(.3,.6,.2,1) .35s; stroke-dashoffset:0; }
+  .feat2 .fp-ic { display:inline-flex; width:40px; height:40px; align-items:center; justify-content:center; border-radius:11px; background:rgba(var(--signal-rgb),.14); color:var(--signal); }
+  .feat2 .fp-ic svg { width:20px; height:20px; }
+  @media (max-width:900px) { .feat2 .fp-fg { grid-template-columns:1fr; } }
+  @media (max-width:560px) { .feat2 .fp-col-l { grid-template-columns:1fr; } }
+  @media (prefers-reduced-motion: reduce) { .feat2 .fp-pill i { animation:none; } .feat2 .fp-fg.in .fp-rows .fp-fill, .feat2 .fp-fg.in .fp-mini path.ln { transition:none; } }
   </style>
   <section id="features" class="feat2">
     <div class="wrap wide">
       <div class="v2-head center reveal"><p class="eyebrow">Everything you need</p><h2>Built to keep you <em>first</em></h2><p>Every alert, filter, and summary you need — in one bookmark.</p></div>
-      <div class="fg reveal">
-        <div class="col-l">
-          <div class="card big">
-            <span class="pill"><i></i>Live performance</span>
-            <p class="huge" data-count="99.7" data-dec="1" data-suf="%">0.0%</p>
-            <p class="cap">Tweet capture rate — last 30 days</p>
-            <p class="lead2">Fomo+ catches nearly every post from the accounts you track, and delivers it in under a second. Streaming infrastructure, redundant connections, and smart retry logic mean the alpha gets through even when X is having a bad day.</p>
-            <div class="stats">
-              <div class="s"><b data-count="6000" data-suf="+">0</b><span>Active trackers</span></div>
-              <div class="s"><b>$0</b><span>Setup cost</span></div>
-              <div class="s"><b>24/7</b><span>Monitoring</span></div>
-              <div class="s"><b>&lt;1s</b><span>Alert latency</span></div>
+      <div class="fp-fg reveal">
+        <div class="fp-col-l">
+          <div class="fp-card fp-big">
+            <span class="fp-pill"><i></i>Live performance</span>
+            <p class="fp-huge" data-count="99.7" data-dec="1" data-suf="%">0.0%</p>
+            <p class="fp-cap">Tweet capture rate — last 30 days</p>
+            <p class="fp-desc">Fomo+ catches nearly every post from the accounts you track, and delivers it in under a second. Streaming infrastructure, redundant connections, and smart retry logic mean the alpha gets through even when X is having a bad day.</p>
+            <div class="fp-stats">
+              <div class="fp-s"><b data-count="6000" data-suf="+">0</b><span>Active trackers</span></div>
+              <div class="fp-s"><b>$0</b><span>Setup cost</span></div>
+              <div class="fp-s"><b>24/7</b><span>Monitoring</span></div>
+              <div class="fp-s"><b>&lt;1s</b><span>Alert latency</span></div>
             </div>
           </div>
-          <div class="card"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h7l-1 8 10-12h-7l1-8z"/></svg></span><h3>Instant Alerts</h3><p class="d">Dedicated streaming instead of polling. A tracked call lands in your browser in &lt;1s — before it hits your timeline.</p></div>
-          <div class="card"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h18l-7 8v6l-4 2v-8L3 4z"/></svg></span><h3>Advanced Filter</h3><p class="d">Filter out retweets, replies, and quote tweets. Surface only the original calls and alpha you actually want to see.</p></div>
-          <div class="card"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.1 4.9L19 10l-4.9 2.1L12 17l-2.1-4.9L5 10l4.9-2.1L12 3z"/></svg></span><h3>AI Summaries</h3><p class="d">Condense any 40-tweet thread into a one-paragraph digest with the key claims and their sources — critical when a thread is 30 tweets of filler.</p></div>
-          <div class="card"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></span><h3>Deleted Tweet Watch</h3><p class="d">1.8M+ posts archived. Every tracked tweet is saved the moment it’s published — so a project founder quietly deleting a promise doesn’t erase it.</p></div>
+          <div class="fp-card"><span class="fp-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h7l-1 8 10-12h-7l1-8z"/></svg></span><h3>Instant Alerts</h3><p class="fp-d">Dedicated streaming instead of polling. A tracked call lands in your browser in &lt;1s — before it hits your timeline.</p></div>
+          <div class="fp-card"><span class="fp-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h18l-7 8v6l-4 2v-8L3 4z"/></svg></span><h3>Advanced Filter</h3><p class="fp-d">Filter out retweets, replies, and quote tweets. Surface only the original calls and alpha you actually want to see.</p></div>
+          <div class="fp-card"><span class="fp-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.1 4.9L19 10l-4.9 2.1L12 17l-2.1-4.9L5 10l4.9-2.1L12 3z"/></svg></span><h3>AI Summaries</h3><p class="fp-d">Condense any 40-tweet thread into a one-paragraph digest with the key claims and their sources — critical when a thread is 30 tweets of filler.</p></div>
+          <div class="fp-card"><span class="fp-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></span><h3>Deleted Tweet Watch</h3><p class="fp-d">1.8M+ posts archived. Every tracked tweet is saved the moment it’s published — so a project founder quietly deleting a promise doesn’t erase it.</p></div>
         </div>
-        <div class="card col-r">
-          <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 17 9 11 13 15 21 7"/><polyline points="15 7 21 7 21 13"/></svg></span>
+        <div class="fp-card fp-col-r">
+          <span class="fp-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 17 9 11 13 15 21 7"/><polyline points="15 7 21 7 21 13"/></svg></span>
           <h3>Feed Analytics</h3>
-          <p class="d">See exactly how much alpha you’re tracking and how fast alerts land. Tune your lists and rules based on real numbers, not guesswork.</p>
-          <ul class="fa-rows">
-            <li style="--i:0"><span class="k">Tracked accounts</span><span class="v" data-count="6214">0</span><div class="track"><div class="fill" style="--w:91%"></div></div></li>
-            <li style="--i:1"><span class="k">Alerts fired today</span><span class="v" data-count="1039">0</span><div class="track"><div class="fill" style="--w:73%"></div></div></li>
-            <li style="--i:2"><span class="k">Avg alert latency</span><span class="v" data-count="0.6" data-dec="1" data-suf="s">0.0s</span><div class="track"><div class="fill" style="--w:95%"></div></div></li>
+          <p class="fp-d">See exactly how much alpha you’re tracking and how fast alerts land. Tune your lists and rules based on real numbers, not guesswork.</p>
+          <ul class="fp-rows">
+            <li style="--i:0"><span class="fp-k">Tracked accounts</span><span class="fp-v" data-count="6214">0</span><div class="fp-track"><div class="fp-fill" style="--w:91%"></div></div></li>
+            <li style="--i:1"><span class="fp-k">Alerts fired today</span><span class="fp-v" data-count="1039">0</span><div class="fp-track"><div class="fp-fill" style="--w:73%"></div></div></li>
+            <li style="--i:2"><span class="fp-k">Avg alert latency</span><span class="fp-v" data-count="0.6" data-dec="1" data-suf="s">0.0s</span><div class="fp-track"><div class="fp-fill" style="--w:95%"></div></div></li>
           </ul>
-          <div class="mini">
-            <span class="lab">30d capture</span>
+          <div class="fp-mini">
+            <span class="fp-lab">30d capture</span>
             <b data-count="1.24" data-dec="2" data-suf="M">0.00M</b>
             <svg viewBox="0 0 300 60" aria-hidden="true"><defs><linearGradient id="fa" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5468F2" stop-opacity=".35"/><stop offset="1" stop-color="#5468F2" stop-opacity="0"/></linearGradient></defs><path d="M0 52 C40 48 70 42 110 36 S180 22 220 16 270 8 300 6 V60 H0Z" fill="url(#fa)"/><path class="ln" d="M0 52 C40 48 70 42 110 36 S180 22 220 16 270 8 300 6" fill="none" stroke="#5468F2" stroke-width="2.5" stroke-linecap="round"/></svg>
           </div>
