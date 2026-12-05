@@ -431,34 +431,3 @@ h1 em, h2 em { font-style: normal; color: transparent; padding-right: .04em;
 
 /* phones: keep the header button on the right even though the desktop links are hidden */
 @media (max-width: 899px) { .nav2-links + .nav2-cta { margin-left: auto; } }
-
-/* ===== Pre-invite gate ===== */
-html.fomo-ok #fomo-gate { display: none; }
-#fomo-gate { position: fixed; inset: 0; z-index: 9999; display: flex; align-items: center; justify-content: center; padding: 24px; }
-#fomo-gate .g-bg { position: absolute; inset: 0; background: radial-gradient(90% 90% at 50% 0%, rgba(var(--signal-rgb), .18), transparent 60%), #05050B; }
-#fomo-gate .g-card { position: relative; width: min(560px, 100%); text-align: center; padding: clamp(32px, 5vw, 52px) clamp(22px, 4vw, 44px); border-radius: 26px; background: rgba(var(--surface-rgb), .82); border: 1px solid var(--line-2); box-shadow: 0 40px 100px -30px rgba(0, 0, 0, .9); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
-#fomo-gate .g-lock { display: inline-flex; width: 52px; height: 52px; align-items: center; justify-content: center; border-radius: 14px; background: rgba(var(--signal-rgb), .16); color: var(--signal); margin-bottom: 18px; }
-#fomo-gate .g-lock svg { width: 26px; height: 26px; }
-#fomo-gate .g-eyebrow { font: 600 11px/1 var(--mono); letter-spacing: .2em; text-transform: uppercase; color: var(--signal-2); }
-#fomo-gate h1 { margin: 14px 0 0; font: 800 clamp(26px, 4vw, 38px)/1.08 var(--sans); letter-spacing: -.03em; color: var(--text); }
-#fomo-gate h1 em { color: var(--signal); font-style: normal; }
-#fomo-gate .g-sub { margin: 12px auto 0; max-width: 430px; color: var(--muted); font-size: 15px; line-height: 1.5; }
-#fomo-gate .g-sub b { color: var(--text); }
-#fomo-gate .g-count { display: flex; align-items: flex-start; justify-content: center; gap: 8px; margin: 28px 0; }
-#fomo-gate .g-cell { min-width: 66px; padding: 12px 8px; border-radius: 14px; background: var(--surface-2); border: 1px solid var(--line-2); }
-#fomo-gate .g-cell b { display: block; font: 800 clamp(26px, 4vw, 34px)/1 var(--sans); letter-spacing: -.02em; color: var(--text); font-variant-numeric: tabular-nums; }
-#fomo-gate .g-cell span { display: block; margin-top: 7px; font: 600 9.5px/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--dim); }
-#fomo-gate .g-sep { font: 800 24px/1 var(--sans); color: var(--line-2); padding-top: 14px; }
-#fomo-gate .g-form { display: flex; gap: 10px; margin-top: 6px; }
-#fomo-gate .g-form input { flex: 1; min-width: 0; height: 52px; padding: 0 18px; border-radius: 12px; background: var(--surface); border: 1px solid var(--line-2); color: var(--text); font: 600 15px/1 var(--sans); }
-#fomo-gate .g-form input::placeholder { color: var(--dim); font-weight: 500; }
-#fomo-gate .g-form input:focus { outline: none; border-color: var(--signal); box-shadow: 0 0 0 3px rgba(var(--signal-rgb), .25); }
-#fomo-gate .g-form button { flex: none; height: 52px; padding: 0 22px; border: 0; border-radius: 12px; background: var(--signal); color: var(--on-signal); font: 700 15px/1 var(--sans); cursor: pointer; display: inline-flex; align-items: center; gap: 8px; transition: .15s; }
-#fomo-gate .g-form button:hover { filter: brightness(1.08); box-shadow: 0 10px 30px -10px rgba(var(--signal-rgb), .9); }
-#fomo-gate .g-err { margin: 14px 0 0; color: #F87171; font-size: 13.5px; }
-#fomo-gate .g-fine { margin: 18px 0 0; color: var(--dim); font-size: 12px; }
-#fomo-gate.g-open-out { opacity: 0; transition: opacity .45s ease; pointer-events: none; }
-#fomo-gate .g-shake { animation: gshake .4s; }
-@keyframes gshake { 0%, 100% { transform: translateX(0); } 20%, 60% { transform: translateX(-8px); } 40%, 80% { transform: translateX(8px); } }
-@media (max-width: 480px) { #fomo-gate .g-form { flex-direction: column; } #fomo-gate .g-cell { min-width: 56px; } #fomo-gate .g-sep { display: none; } }
-@media (prefers-reduced-motion: reduce) { #fomo-gate .g-shake { animation: none; } #fomo-gate.g-open-out { transition: none; } }

@@ -150,34 +150,8 @@
     .stack { height: 200px; }
   }
 </style>
-<script>try{if(localStorage.getItem('fomo_access')==='1')document.documentElement.classList.add('fomo-ok')}catch(e){}</script>
 </head>
 <body>
-<div id="fomo-gate" role="dialog" aria-modal="true" aria-label="Pre-invite access">
-  <div class="g-bg" aria-hidden="true"></div>
-  <div class="g-card">
-    <span class="g-lock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span>
-    <p class="g-eyebrow">Pre-invite access</p>
-    <h1>Type in your <em>pre-invite code</em></h1>
-    <p class="g-sub">to access Fomo+ <b>free</b> before public release.</p>
-    <div class="g-count" role="timer" aria-label="Time until public release">
-      <div class="g-cell"><b data-d>00</b><span>Days</span></div>
-      <div class="g-sep">:</div>
-      <div class="g-cell"><b data-h>00</b><span>Hours</span></div>
-      <div class="g-sep">:</div>
-      <div class="g-cell"><b data-m>00</b><span>Minutes</span></div>
-      <div class="g-sep">:</div>
-      <div class="g-cell"><b data-s>00</b><span>Seconds</span></div>
-    </div>
-    <form class="g-form" novalidate>
-      <input type="text" id="g-input" placeholder="Enter your pre-invite code" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Pre-invite code">
-      <button type="submit">Unlock <span class="arrow">→</span></button>
-    </form>
-    <p class="g-err" role="alert" hidden>That code isn’t right — check it and try again.</p>
-    <p class="g-fine">Public release in 3 weeks · Free for pre-invite members</p>
-  </div>
-</div>
-
 <canvas id="space" aria-hidden="true"></canvas>
 <div class="moon" aria-hidden="true"></div>
 <img class="astro" src="art/astronaut.webp" width="820" height="897" alt="" aria-hidden="true">
@@ -357,7 +331,8 @@
         <h2 style="margin-top:16px">Ready to <em>stay ahead?</em></h2>
         <p class="lead" style="margin:16px auto 0">Drag the button to your bookmarks bar. One click opens your Fomo+ dashboard.</p>
         <div class="install">
-            
+          <a class="bm-btn" id="dragBtn" href="https://app.fomoplus.com/" target="_blank" rel="noopener noreferrer" title="Drag me to your bookmarks bar">
+            Drag me
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1z"/></svg>
           </a>
           <span class="hint">Drag this button to your bookmarks bar</span>
@@ -385,7 +360,6 @@
 <div class="sticky-cta"><a class="btn" href="#get">Get access <span class="arrow">→</span></a></div>
 <script src="starfield.js?v=20261204b" defer></script>
 <script src="motion.js?v=20261204b" defer></script>
-<script src="gate.js?v=20261205" defer></script>
 <script>
 (function(){
   var btn=document.getElementById('dragBtn'); if(!btn) return;
