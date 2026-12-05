@@ -78,6 +78,12 @@
   .pcard svg.line path.spark { stroke-dashoffset: 1; transition: stroke-dashoffset 1.3s cubic-bezier(.22,.61,.36,1) .15s; }
   .pcard.in svg.line path.spark { stroke-dashoffset: 0; }
   .wall-note { max-width: 760px; margin: 30px auto 0; text-align: center; font-size: 13px; line-height: 1.7; color: var(--dim); }
+  .wall-img { columns: 1; column-gap: 18px; margin-top: 26px; }
+  @media (min-width: 640px) { .wall-img { columns: 2; } }
+  @media (min-width: 1000px) { .wall-img { columns: 3; } }
+  .wall-img figure { break-inside: avoid; margin: 0 0 18px; border-radius: 16px; overflow: hidden; border: 1px solid var(--line-2); background: #06060C; box-shadow: 0 24px 60px -40px rgba(0,0,0,.9); transition: transform .4s ease, box-shadow .4s ease; }
+  .wall-img figure img { display: block; width: 100%; height: auto; }
+  @media (hover: hover) { .wall-img figure:hover { transform: translateY(-4px); box-shadow: 0 30px 70px -28px rgba(var(--signal-rgb), .45); } }
   @media (prefers-reduced-motion: reduce) { .pcard svg.line path.spark { transition: none; stroke-dashoffset: 0; } }
 </style>
 <script>try{if(localStorage.getItem('fomo_access')==='1')document.documentElement.classList.add('fomo-ok')}catch(e){}</script>
@@ -139,230 +145,52 @@
         <linearGradient id="spk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#22C55E" stop-opacity=".28"/><stop offset="1" stop-color="#22C55E" stop-opacity="0"/></linearGradient>
       </defs></svg>
 
-      <div class="wall">
-        <article class="pcard reveal" aria-label="PnL card">
-          <div class="in">
-            <div class="hd"><span class="av"><img src="logo/mark.svg" alt=""></span><div class="nm"><b>@vanish</b><span>ZCAT</span></div></div>
-            <p class="amt" data-count="81.78" data-pre="+$" data-suf="K" data-dec="2">+$81.78K</p>
-            <p class="chg"><b>+1064.14%</b>invested $7.68K</p>
-            <svg class="line" viewBox="0 0 300 80" aria-hidden="true">
-              <path d="M0 66 C60 66 110 64 150 60 S200 50 225 32 250 14 275 10 300 8 V80 H0Z" fill="url(#spk)"/>
-              <path class="spark" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" d="M0 66 C60 66 110 64 150 60 S200 50 225 32 250 14 275 10 300 8" fill="none" stroke="#22C55E" stroke-width="2.6" stroke-linecap="round"/>
-            </svg>
-            <div class="meta"><span>First invite member</span><span>Realized</span></div>
-          </div>
-          <div class="band"><span class="wm">Fomo+</span><span>Members' wall</span></div>
-        </article>
-
-        <article class="pcard reveal" style="--d:.05s" aria-label="PnL card">
-          <div class="in">
-            <div class="hd"><span class="av"><img src="logo/mark.svg" alt=""></span><div class="nm"><b>@theosis</b><span>ConwayResearch</span></div></div>
-            <p class="amt" data-count="7655.90" data-pre="+$" data-dec="2">+$7,655.90</p>
-            <p class="chg"><b>+79.47%</b>invested $9.6K</p>
-            <svg class="line" viewBox="0 0 300 80" aria-hidden="true">
-              <path d="M0 70 C40 66 70 60 100 54 S160 40 190 32 240 20 270 14 300 10 V80 H0Z" fill="url(#spk)"/>
-              <path class="spark" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" d="M0 70 C40 66 70 60 100 54 S160 40 190 32 240 20 270 14 300 10" fill="none" stroke="#22C55E" stroke-width="2.6" stroke-linecap="round"/>
-            </svg>
-            <div class="meta"><span>First invite member</span><span>Realized</span></div>
-          </div>
-          <div class="band"><span class="wm">Fomo+</span><span>Members' wall</span></div>
-        </article>
-
-        <article class="pcard reveal" style="--d:.1s" aria-label="PnL card">
-          <div class="in">
-            <div class="hd"><span class="av"><img src="logo/mark.svg" alt=""></span><div class="nm"><b>@libre</b><span>project kimchi</span></div></div>
-            <p class="amt" data-count="10269.27" data-pre="+$" data-dec="2">+$10,269.27</p>
-            <p class="chg"><b>+206.30%</b>invested $4.9K</p>
-            <svg class="line" viewBox="0 0 300 80" aria-hidden="true">
-              <path d="M0 66 C60 66 110 64 150 60 S200 50 225 32 250 14 275 10 300 8 V80 H0Z" fill="url(#spk)"/>
-              <path class="spark" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" d="M0 66 C60 66 110 64 150 60 S200 50 225 32 250 14 275 10 300 8" fill="none" stroke="#22C55E" stroke-width="2.6" stroke-linecap="round"/>
-            </svg>
-            <div class="meta"><span>First invite member</span><span>Realized</span></div>
-          </div>
-          <div class="band"><span class="wm">Fomo+</span><span>Members' wall</span></div>
-        </article>
-
-        <article class="pcard reveal" aria-label="PnL card">
-          <div class="in">
-            <div class="hd"><span class="av"><img src="logo/mark.svg" alt=""></span><div class="nm"><b>@theosis</b><span>Pocket Perps</span></div></div>
-            <p class="amt" data-count="6035.37" data-pre="+$" data-dec="2">+$6,035.37</p>
-            <p class="chg"><b>+1,213.14%</b>invested $498</p>
-            <svg class="line" viewBox="0 0 300 80" aria-hidden="true">
-              <path d="M0 66 C60 66 110 64 150 60 S200 50 225 32 250 14 275 10 300 8 V80 H0Z" fill="url(#spk)"/>
-              <path class="spark" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" d="M0 66 C60 66 110 64 150 60 S200 50 225 32 250 14 275 10 300 8" fill="none" stroke="#22C55E" stroke-width="2.6" stroke-linecap="round"/>
-            </svg>
-            <div class="meta"><span>First invite member</span><span>Realized</span></div>
-          </div>
-          <div class="band"><span class="wm">Fomo+</span><span>Members' wall</span></div>
-        </article>
-
-        <article class="pcard reveal" style="--d:.05s" aria-label="PnL card">
-          <div class="in">
-            <div class="hd"><span class="av"><img src="logo/mark.svg" alt=""></span><div class="nm"><b>@rustyr</b><span>Shiba Inu</span></div></div>
-            <p class="amt" data-count="10772.24" data-pre="+$" data-dec="2">+$10,772.24</p>
-            <p class="chg"><b>+23.72%</b>invested $45.4K</p>
-            <svg class="line" viewBox="0 0 300 80" aria-hidden="true">
-              <path d="M0 68 C25 62 45 70 70 60 S115 64 140 52 170 56 205 40 230 34 262 24 285 20 300 16 V80 H0Z" fill="url(#spk)"/>
-              <path class="spark" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" d="M0 68 C25 62 45 70 70 60 S115 64 140 52 170 56 205 40 230 34 262 24 285 20 300 16" fill="none" stroke="#22C55E" stroke-width="2.6" stroke-linecap="round"/>
-            </svg>
-            <div class="meta"><span>First invite member</span><span>Realized</span></div>
-          </div>
-          <div class="band"><span class="wm">Fomo+</span><span>Members' wall</span></div>
-        </article>
-
-        <article class="pcard reveal" style="--d:.1s" aria-label="PnL card">
-          <div class="in">
-            <div class="hd"><span class="av"><img src="logo/mark.svg" alt=""></span><div class="nm"><b>@smily</b><span>GATGPT</span></div></div>
-            <p class="amt" data-count="2.57" data-pre="+$" data-suf="K" data-dec="2">+$2.57K</p>
-            <p class="chg"><b>+580.01%</b>invested $443</p>
-            <svg class="line" viewBox="0 0 300 80" aria-hidden="true">
-              <path d="M0 70 C40 66 70 60 100 54 S160 40 190 32 240 20 270 14 300 10 V80 H0Z" fill="url(#spk)"/>
-              <path class="spark" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" d="M0 70 C40 66 70 60 100 54 S160 40 190 32 240 20 270 14 300 10" fill="none" stroke="#22C55E" stroke-width="2.6" stroke-linecap="round"/>
-            </svg>
-            <div class="meta"><span>First invite member</span><span>Realized</span></div>
-          </div>
-          <div class="band"><span class="wm">Fomo+</span><span>Members' wall</span></div>
-        </article>
-
-        <article class="pcard reveal" aria-label="PnL card">
-          <div class="in">
-            <div class="hd"><span class="av"><img src="logo/mark.svg" alt=""></span><div class="nm"><b>@smily</b><span>Mii</span></div></div>
-            <p class="amt" data-count="3.16" data-pre="+$" data-suf="K" data-dec="2">+$3.16K</p>
-            <p class="chg"><b>+436.47%</b>invested $724</p>
-            <svg class="line" viewBox="0 0 300 80" aria-hidden="true">
-              <path d="M0 70 C40 66 70 60 100 54 S160 40 190 32 240 20 270 14 300 10 V80 H0Z" fill="url(#spk)"/>
-              <path class="spark" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" d="M0 70 C40 66 70 60 100 54 S160 40 190 32 240 20 270 14 300 10" fill="none" stroke="#22C55E" stroke-width="2.6" stroke-linecap="round"/>
-            </svg>
-            <div class="meta"><span>First invite member</span><span>Realized</span></div>
-          </div>
-          <div class="band"><span class="wm">Fomo+</span><span>Members' wall</span></div>
-        </article>
-
-        <article class="pcard reveal" style="--d:.05s" aria-label="PnL card">
-          <div class="in">
-            <div class="hd"><span class="av"><img src="logo/mark.svg" alt=""></span><div class="nm"><b>@hirazuu</b><span>PURR</span></div></div>
-            <p class="amt" data-count="6.25" data-pre="+$" data-suf="K" data-dec="2">+$6.25K</p>
-            <p class="chg"><b>+294.92%</b>invested $2.12K</p>
-            <svg class="line" viewBox="0 0 300 80" aria-hidden="true">
-              <path d="M0 70 C40 66 70 60 100 54 S160 40 190 32 240 20 270 14 300 10 V80 H0Z" fill="url(#spk)"/>
-              <path class="spark" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" d="M0 70 C40 66 70 60 100 54 S160 40 190 32 240 20 270 14 300 10" fill="none" stroke="#22C55E" stroke-width="2.6" stroke-linecap="round"/>
-            </svg>
-            <div class="meta"><span>First invite member</span><span>Realized</span></div>
-          </div>
-          <div class="band"><span class="wm">Fomo+</span><span>Members' wall</span></div>
-        </article>
-
-        <article class="pcard reveal" style="--d:.1s" aria-label="PnL card">
-          <div class="in">
-            <div class="hd"><span class="av"><img src="logo/mark.svg" alt=""></span><div class="nm"><b>@hirazuu</b><span>Pump Cat</span></div></div>
-            <p class="amt" data-count="9044.62" data-pre="+$" data-dec="2">+$9,044.62</p>
-            <p class="chg"><b>+890.69%</b>invested $1K</p>
-            <svg class="line" viewBox="0 0 300 80" aria-hidden="true">
-              <path d="M0 66 C60 66 110 64 150 60 S200 50 225 32 250 14 275 10 300 8 V80 H0Z" fill="url(#spk)"/>
-              <path class="spark" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" d="M0 66 C60 66 110 64 150 60 S200 50 225 32 250 14 275 10 300 8" fill="none" stroke="#22C55E" stroke-width="2.6" stroke-linecap="round"/>
-            </svg>
-            <div class="meta"><span>First invite member</span><span>Realized</span></div>
-          </div>
-          <div class="band"><span class="wm">Fomo+</span><span>Members' wall</span></div>
-        </article>
-
-        <article class="pcard reveal" aria-label="PnL card">
-          <div class="in">
-            <div class="hd"><span class="av"><img src="logo/mark.svg" alt=""></span><div class="nm"><b>@crynicpto</b><span>Buttcoin</span></div></div>
-            <p class="amt" data-count="1.24" data-pre="+$" data-suf="K" data-dec="2">+$1.24K</p>
-            <p class="chg"><b>+140.33%</b>invested $881</p>
-            <svg class="line" viewBox="0 0 300 80" aria-hidden="true">
-              <path d="M0 70 C40 66 70 60 100 54 S160 40 190 32 240 20 270 14 300 10 V80 H0Z" fill="url(#spk)"/>
-              <path class="spark" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" d="M0 70 C40 66 70 60 100 54 S160 40 190 32 240 20 270 14 300 10" fill="none" stroke="#22C55E" stroke-width="2.6" stroke-linecap="round"/>
-            </svg>
-            <div class="meta"><span>First invite member</span><span>Realized</span></div>
-          </div>
-          <div class="band"><span class="wm">Fomo+</span><span>Members' wall</span></div>
-        </article>
-
-        <article class="pcard reveal" style="--d:.05s" aria-label="PnL card">
-          <div class="in">
-            <div class="hd"><span class="av"><img src="logo/mark.svg" alt=""></span><div class="nm"><b>@dusk</b><span>SAPIJIJU</span></div></div>
-            <p class="amt" data-count="1090" data-pre="+$" data-dec="0">+$1,090</p>
-            <p class="chg"><b>+182.86%</b>invested $600</p>
-            <svg class="line" viewBox="0 0 300 80" aria-hidden="true">
-              <path d="M0 70 C40 66 70 60 100 54 S160 40 190 32 240 20 270 14 300 10 V80 H0Z" fill="url(#spk)"/>
-              <path class="spark" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" d="M0 70 C40 66 70 60 100 54 S160 40 190 32 240 20 270 14 300 10" fill="none" stroke="#22C55E" stroke-width="2.6" stroke-linecap="round"/>
-            </svg>
-            <div class="meta"><span>First invite member</span><span>Realized</span></div>
-          </div>
-          <div class="band"><span class="wm">Fomo+</span><span>Members' wall</span></div>
-        </article>
-
-        <article class="pcard reveal" style="--d:.1s" aria-label="PnL card">
-          <div class="in">
-            <div class="hd"><span class="av"><img src="logo/mark.svg" alt=""></span><div class="nm"><b>@wbj</b><span>Portfolio · 30d</span></div></div>
-            <p class="amt" data-count="60655" data-pre="+$" data-dec="0">+$60,655</p>
-            <p class="chg"><b>30-day</b>realized PnL · vol $77.73K</p>
-            <svg class="line" viewBox="0 0 300 80" aria-hidden="true">
-              <path d="M0 70 C40 66 70 60 100 54 S160 40 190 32 240 20 270 14 300 10 V80 H0Z" fill="url(#spk)"/>
-              <path class="spark" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" d="M0 70 C40 66 70 60 100 54 S160 40 190 32 240 20 270 14 300 10" fill="none" stroke="#22C55E" stroke-width="2.6" stroke-linecap="round"/>
-            </svg>
-            <div class="meta"><span>First invite member</span><span>30D</span></div>
-          </div>
-          <div class="band"><span class="wm">Fomo+</span><span>Members' wall</span></div>
-        </article>
-
-        <article class="pcard reveal" aria-label="PnL card">
-          <div class="in">
-            <div class="hd"><span class="av"><img src="logo/mark.svg" alt=""></span><div class="nm"><b>@ogantd</b><span>Top member · 30d</span></div></div>
-            <p class="amt" data-count="209829" data-pre="+$" data-dec="0">+$209,829</p>
-            <p class="chg"><b>30-day</b>realized PnL</p>
-            <svg class="line" viewBox="0 0 300 80" aria-hidden="true">
-              <path d="M0 70 C40 66 70 60 100 54 S160 40 190 32 240 20 270 14 300 10 V80 H0Z" fill="url(#spk)"/>
-              <path class="spark" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" d="M0 70 C40 66 70 60 100 54 S160 40 190 32 240 20 270 14 300 10" fill="none" stroke="#22C55E" stroke-width="2.6" stroke-linecap="round"/>
-            </svg>
-            <div class="meta"><span>First invite member</span><span>30D</span></div>
-          </div>
-          <div class="band"><span class="wm">Fomo+</span><span>Members' wall</span></div>
-        </article>
-
-        <article class="pcard reveal" style="--d:.05s" aria-label="PnL card">
-          <div class="in">
-            <div class="hd"><span class="av"><img src="logo/mark.svg" alt=""></span><div class="nm"><b>@wickfiller</b><span>Top member · 30d</span></div></div>
-            <p class="amt" data-count="82078" data-pre="+$" data-dec="0">+$82,078</p>
-            <p class="chg"><b>30-day</b>realized PnL</p>
-            <svg class="line" viewBox="0 0 300 80" aria-hidden="true">
-              <path d="M0 70 C40 66 70 60 100 54 S160 40 190 32 240 20 270 14 300 10 V80 H0Z" fill="url(#spk)"/>
-              <path class="spark" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" d="M0 70 C40 66 70 60 100 54 S160 40 190 32 240 20 270 14 300 10" fill="none" stroke="#22C55E" stroke-width="2.6" stroke-linecap="round"/>
-            </svg>
-            <div class="meta"><span>First invite member</span><span>30D</span></div>
-          </div>
-          <div class="band"><span class="wm">Fomo+</span><span>Members' wall</span></div>
-        </article>
-
-        <article class="pcard reveal" style="--d:.1s" aria-label="PnL card">
-          <div class="in">
-            <div class="hd"><span class="av"><img src="logo/mark.svg" alt=""></span><div class="nm"><b>@snacky14</b><span>Top member · 30d</span></div></div>
-            <p class="amt" data-count="60206" data-pre="+$" data-dec="0">+$60,206</p>
-            <p class="chg"><b>30-day</b>realized PnL</p>
-            <svg class="line" viewBox="0 0 300 80" aria-hidden="true">
-              <path d="M0 68 C25 62 45 70 70 60 S115 64 140 52 170 56 205 40 230 34 262 24 285 20 300 16 V80 H0Z" fill="url(#spk)"/>
-              <path class="spark" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" d="M0 68 C25 62 45 70 70 60 S115 64 140 52 170 56 205 40 230 34 262 24 285 20 300 16" fill="none" stroke="#22C55E" stroke-width="2.6" stroke-linecap="round"/>
-            </svg>
-            <div class="meta"><span>First invite member</span><span>30D</span></div>
-          </div>
-          <div class="band"><span class="wm">Fomo+</span><span>Members' wall</span></div>
-        </article>
-
-        <article class="pcard reveal" aria-label="PnL card">
-          <div class="in">
-            <div class="hd"><span class="av"><img src="logo/mark.svg" alt=""></span><div class="nm"><b>@flamantrose</b><span>Top member · 30d</span></div></div>
-            <p class="amt" data-count="47241" data-pre="+$" data-dec="0">+$47,241</p>
-            <p class="chg"><b>30-day</b>realized PnL</p>
-            <svg class="line" viewBox="0 0 300 80" aria-hidden="true">
-              <path d="M0 70 C40 66 70 60 100 54 S160 40 190 32 240 20 270 14 300 10 V80 H0Z" fill="url(#spk)"/>
-              <path class="spark" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" d="M0 70 C40 66 70 60 100 54 S160 40 190 32 240 20 270 14 300 10" fill="none" stroke="#22C55E" stroke-width="2.6" stroke-linecap="round"/>
-            </svg>
-            <div class="meta"><span>First invite member</span><span>30D</span></div>
-          </div>
-          <div class="band"><span class="wm">Fomo+</span><span>Members' wall</span></div>
-        </article>
+      <div class="wall-img">
+        <figure class="reveal">
+          <img src="pnl/01.webp" width="820" height="519" loading="lazy" decoding="async" alt="Member @vanish — ZCAT +$81.78K (+1,064%)">
+        </figure>
+        <figure class="reveal" style="--d:.05s">
+          <img src="pnl/02.webp" width="820" height="747" loading="lazy" decoding="async" alt="Members leaderboard — @ogantd +$209,829, @wickfiller, @snacky14, @flamantrose (30 days)">
+        </figure>
+        <figure class="reveal" style="--d:.1s">
+          <img src="pnl/03.webp" width="820" height="1095" loading="lazy" decoding="async" alt="Member @wbj — +$60,655 profit, past 30 days">
+        </figure>
+        <figure class="reveal">
+          <img src="pnl/04.webp" width="820" height="368" loading="lazy" decoding="async" alt="Member wbj — realized PnL +$58.4K, total PnL +$75.2K">
+        </figure>
+        <figure class="reveal" style="--d:.05s">
+          <img src="pnl/05.webp" width="820" height="943" loading="lazy" decoding="async" alt="Member @theosis — ConwayResearch +$7,655.90 (+79%)">
+        </figure>
+        <figure class="reveal" style="--d:.1s">
+          <img src="pnl/06.webp" width="820" height="943" loading="lazy" decoding="async" alt="Member @libre — project kimchi +$10,269.27 (+206%)">
+        </figure>
+        <figure class="reveal">
+          <img src="pnl/07.webp" width="820" height="943" loading="lazy" decoding="async" alt="Member @rustyr — Shiba Inu +$10,772.24 (+24%)">
+        </figure>
+        <figure class="reveal" style="--d:.05s">
+          <img src="pnl/08.webp" width="820" height="943" loading="lazy" decoding="async" alt="Member @theosis — Pocket Perps +$6,035.37 (+1,213%)">
+        </figure>
+        <figure class="reveal" style="--d:.1s">
+          <img src="pnl/09.webp" width="820" height="930" loading="lazy" decoding="async" alt="Member @hirazuu — Pump Cat +$9,044.62 (+890%)">
+        </figure>
+        <figure class="reveal">
+          <img src="pnl/10.webp" width="820" height="557" loading="lazy" decoding="async" alt="Member @hirazuu — 1-day realized +52.19 SOL (+32%)">
+        </figure>
+        <figure class="reveal" style="--d:.05s">
+          <img src="pnl/11.webp" width="820" height="550" loading="lazy" decoding="async" alt="Member @hirazuu — PURR +$6.25K (+295%)">
+        </figure>
+        <figure class="reveal" style="--d:.1s">
+          <img src="pnl/12.webp" width="820" height="467" loading="lazy" decoding="async" alt="Member @smily — GATGPT +$2.57K (+580%)">
+        </figure>
+        <figure class="reveal">
+          <img src="pnl/13.webp" width="820" height="451" loading="lazy" decoding="async" alt="Member @smily — Mii +$3.16K (+436%)">
+        </figure>
+        <figure class="reveal" style="--d:.05s">
+          <img src="pnl/14.webp" width="820" height="556" loading="lazy" decoding="async" alt="Member @dusk — SAPIJIJU +5.478 SOL (+183%)">
+        </figure>
+        <figure class="reveal" style="--d:.1s">
+          <img src="pnl/15.webp" width="820" height="556" loading="lazy" decoding="async" alt="Member @crynicpto — Buttcoin +$1.24K (+140%)">
+        </figure>
       </div>
       <p class="wall-note reveal">Individual results from real first-invite members. Not typical — most memecoin traders lose money. Fomo+ is an independent tool and is not affiliated with Axiom.</p>
     </div>
