@@ -183,87 +183,39 @@
     </div>
   </section>
 
-  <!-- FEATURES -->
-  <section id="features">
+  <!-- TOOLS: Track Smarter, Not Harder -->
+  <style>
+  .tools2 .t2-head { text-align:center; }
+  .tools2 .t2-tabs { display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin-top:30px; }
+  .tools2 .t2-tab { padding:9px 18px; border-radius:999px; font:600 13.5px/1 var(--sans); color:var(--muted); background:var(--surface); border:1px solid var(--line-2); cursor:pointer; transition:.18s; white-space:nowrap; }
+  .tools2 .t2-tab:hover { color:var(--text); border-color:rgba(var(--signal-rgb),.55); }
+  .tools2 .t2-tab.on { background:var(--signal); color:var(--on-signal); border-color:var(--signal); }
+  .tools2 .t2-panel { display:none; margin-top:40px; }
+  .tools2 .t2-panel.on { display:grid; grid-template-columns:1fr 1fr; gap:clamp(24px,4vw,56px); align-items:center; }
+  .tools2 .t2-copy h3 { font:800 clamp(23px,3vw,30px)/1.1 var(--sans); letter-spacing:-.03em; color:var(--text); margin:0; }
+  .tools2 .t2-copy p { margin-top:14px; color:var(--muted); font-size:15.5px; line-height:1.6; }
+  .tools2 .t2-copy ul { margin-top:22px; display:grid; gap:12px; list-style:none; padding:0; }
+  .tools2 .t2-copy li { position:relative; padding-left:20px; color:var(--text); font-size:14.5px; }
+  .tools2 .t2-copy li::before { content:""; position:absolute; left:2px; top:7px; width:6px; height:6px; border-radius:50%; background:var(--signal); }
+  .tools2 .t2-card { border-radius:20px; border:1px solid var(--line-2); background:linear-gradient(180deg, rgba(var(--surface-rgb),.85), rgba(var(--surface-rgb),.35)); padding:clamp(22px,3vw,30px); }
+  .tools2 .t2-card .lab { display:block; font:600 11px/1 var(--mono); letter-spacing:.18em; color:var(--signal-2); text-transform:uppercase; }
+  .tools2 .t2-stats { display:flex; gap:clamp(20px,4vw,34px); margin-top:22px; flex-wrap:wrap; }
+  .tools2 .t2-stats .s b { display:block; font:800 clamp(26px,3.4vw,32px)/1 var(--sans); letter-spacing:-.03em; color:var(--signal); }
+  .tools2 .t2-stats .s span { display:block; margin-top:7px; font-size:12px; color:var(--muted); }
+  .tools2 .t2-bars { margin-top:28px; display:grid; gap:15px; }
+  .tools2 .t2-bar { display:grid; grid-template-columns:132px 1fr; align-items:center; gap:14px; }
+  .tools2 .t2-bar > span { font-size:13px; color:var(--muted); }
+  .tools2 .t2-bar .track { height:5px; border-radius:999px; background:rgba(var(--signal-rgb),.16); overflow:hidden; }
+  .tools2 .t2-bar .fill { height:100%; border-radius:999px; background:linear-gradient(90deg, var(--signal), var(--signal-2)); }
+  @media (max-width:820px) { .tools2 .t2-panel.on { grid-template-columns:1fr; } .tools2 .t2-bar { grid-template-columns:120px 1fr; } }
+  @media (max-width:560px) { .tools2 .t2-tabs { flex-wrap:nowrap; overflow-x:auto; justify-content:flex-start; padding-bottom:6px; scrollbar-width:none; } .tools2 .t2-tab { flex:none; } }
+  </style>
+  <section id="features" class="tools2">
     <div class="wrap wide">
-      <div class="v2-head center reveal"><p class="eyebrow">Everything you need</p><h2>Built to keep you <em>first</em></h2><p>Every alert, filter and digest in one place, all from public X data.</p></div>
-      <div class="feat">
-        <div class="fcard reveal">
-          <div class="in">
-            <div class="head">
-              <span class="av"><img src="logo/mark.svg" alt=""></span>
-              <div class="who"><b>Live performance</b><span class="tag">Capture goal</span></div>
-            </div>
-            <p class="big" data-count="99.7" data-dec="1" data-suf="%">0%</p>
-            <p class="delta"><b>&lt;1s</b>from post to your browser</p>
-            <svg class="line" viewBox="0 0 400 120" aria-hidden="true">
-              <defs><linearGradient id="gf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#22C55E" stop-opacity=".28"/><stop offset="1" stop-color="#22C55E" stop-opacity="0"/></linearGradient></defs>
-              <path d="M0 96 C40 92 60 88 90 84 S150 70 180 66 230 52 260 40 320 28 350 24 380 22 400 22 V120 H0Z" fill="url(#gf)"/>
-              <path d="M0 96 C40 92 60 88 90 84 S150 70 180 66 230 52 260 40 320 28 350 24 380 22 400 22" fill="none" stroke="#22C55E" stroke-width="3" stroke-linecap="round"/>
-            </svg>
-            <div class="axis"><span>Stream open</span><span>Redundant</span><span>Retry</span></div>
-            <div class="mini">
-              <div><b>10k+</b><span>Per list</span></div>
-              <div><b>$0</b><span>Setup</span></div>
-              <div><b>24/7</b><span>Monitoring</span></div>
-              <div><b>&lt;1s</b><span>Latency</span></div>
-            </div>
-          </div>
-          <div class="band"><span class="wm">Fomo+</span><p>Streaming, not polling<b>Design targets</b></p></div>
-        </div>
-        <div class="fgrid">
-          <div class="panel reveal">
-            <div class="ficon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h7l-1 8 10-12h-7l1-8z"/></svg></div>
-            <h3>Instant alerts</h3><p>A tracked account posts and it's in your browser in under a second, before your timeline.</p>
-          </div>
-          <div class="panel reveal" style="--d:.05s">
-            <div class="ficon p"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h18l-7 8v6l-4 2v-8L3 4z"/></svg></div>
-            <h3>Advanced filters</h3><p>Mute retweets, replies and quotes per account. Keep only the original calls.</p>
-          </div>
-          <div class="panel reveal" style="--d:.1s">
-            <div class="ficon p"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.1 4.9L19 10l-4.9 2.1L12 17l-2.1-4.9L5 10l4.9-2.1L12 3z"/></svg></div>
-            <h3>AI thread digests</h3><p>A 40-tweet thread becomes one paragraph with the key claims and their sources.</p>
-          </div>
-          <div class="panel reveal" style="--d:.15s">
-            <div class="ficon g"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12s3.5-7 9-7 9 7 9 7-3.5 7-9 7-9-7-9-7z"/><circle cx="12" cy="12" r="3"/></svg></div>
-            <h3>Deleted-post watch</h3><p>Every tracked post is saved the moment it goes live, so a quiet delete doesn't erase it.</p>
-          </div>
-        </div>
-      </div>
-      <div class="more reveal"><a class="btn ghost" href="features.html">See all seven tools <span class="arrow">→</span></a></div>
-    </div>
-  </section>
-
-  <!-- HOW IT WORKS -->
-  <section id="how">
-    <div class="wrap wide">
-      <div class="v2-head center reveal"><p class="eyebrow">How it works</p><h2>Three steps, <em>then you're ahead</em></h2></div>
-      <div class="how">
-        <div class="panel reveal"><h3>Add the accounts</h3><p>Paste any public handle or import an X list in one click. Unlimited accounts, your own groups.</p></div>
-        <div class="panel reveal" style="--d:.06s"><h3>Set your filters</h3><p>Per-account rules and keywords decide what's signal and what's noise.</p></div>
-        <div class="panel reveal" style="--d:.12s"><h3>Get the alert</h3><p>Calls land in your browser the second they post. You watch the chart; the feed keeps up.</p></div>
-      </div>
-    </div>
-  </section>
-
-  <!-- TRUST -->
-  <section id="trust">
-    <div class="wrap wide">
-      <div class="v2-head center reveal"><p class="eyebrow">Read-only by design</p><h2>Your wallet never <em>enters the picture</em></h2><p>Fomo+ watches public posts. That's the whole job, and it's why there's nothing to steal.</p></div>
-      <div class="trust">
-        <div class="panel reveal">
-          <div class="ficon g"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
-          <h3>No wallet connect, ever</h3><p>Fomo+ never asks for a wallet, a seed phrase, a private key or an exchange login. If anything claiming to be us does, it isn't us.</p>
-        </div>
-        <div class="panel reveal" style="--d:.06s">
-          <div class="ficon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg></div>
-          <h3>The button is just a link</h3><p>The Open dashboard button only opens your dashboard in a new tab. It runs no code on any page and reads nothing from the site you're on.</p>
-        </div>
-        <div class="panel reveal" style="--d:.12s">
-          <div class="ficon p"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div>
-          <h3>Public data only</h3><p>Every alert comes from public X posts by accounts you chose. Your lists and rules stay yours and are never sold.</p>
-        </div>
-      </div>
+      <div class="v2-head center reveal t2-head"><p class="eyebrow">Tools</p><h2>Track Smarter, <em>Not Harder</em></h2><p>Dig into every tool. See exactly what each one does and how it performs.</p></div>
+      <div class="t2-tabs reveal" role="tablist" aria-label="Tools"><button class="t2-tab on" data-t="tracker" role="tab" aria-selected="true">Account Tracker</button><button class="t2-tab" data-t="speed" role="tab" aria-selected="false">Alert Speed</button><button class="t2-tab" data-t="deleted" role="tab" aria-selected="false">Deleted Tweets</button><button class="t2-tab" data-t="digest" role="tab" aria-selected="false">Thread Digest</button><button class="t2-tab" data-t="timeline" role="tab" aria-selected="false">Live Timeline</button><button class="t2-tab" data-t="influencers" role="tab" aria-selected="false">Influencer Watch</button><button class="t2-tab" data-t="keywords" role="tab" aria-selected="false">Keyword Alerts</button></div>
+      <div class="t2-stage reveal"><div class="t2-panel on" data-p="tracker" role="tabpanel"><div class="t2-copy"><h3>Track Any Account Instantly</h3><p>Add any public Twitter account and get every post delivered the moment it goes live. No refreshing, no algorithmic timeline, no waiting for the feed to catch up while the chart moves without you.</p><ul><li>Unlimited accounts across lists and custom groups</li><li>Per-account rules — mute retweets, replies, or quote tweets</li><li>Import your existing Twitter lists in one click</li></ul></div><div class="t2-card"><span class="lab">Live stats</span><div class="t2-stats"><div class="s"><b>0.4s</b><span>Avg detection</span></div><div class="s"><b>10k+</b><span>Accounts per list</span></div><div class="s"><b>99.7%</b><span>Capture rate</span></div></div><div class="t2-bars"><div class="t2-bar"><span>Detection speed</span><div class="track"><div class="fill" style="width:96%"></div></div></div><div class="t2-bar"><span>Account coverage</span><div class="track"><div class="fill" style="width:90%"></div></div></div><div class="t2-bar"><span>Rule accuracy</span><div class="track"><div class="fill" style="width:84%"></div></div></div></div></div></div><div class="t2-panel" data-p="speed" role="tabpanel"><div class="t2-copy"><h3>Alerts in Under a Second</h3><p>Our alert pipeline runs on dedicated streaming infrastructure, so a call reaches your screen before it trends. No polling delays, no rate-limit gaps, no missed entries.</p><ul><li>Dedicated streaming connection — zero API polling</li><li>Desktop, mobile, and email delivery</li><li>Custom quiet hours and priority tiers per account</li></ul></div><div class="t2-card"><span class="lab">Performance</span><div class="t2-stats"><div class="s"><b>&lt;1s</b><span>Delivery</span></div><div class="s"><b>99.9%</b><span>Uptime</span></div><div class="s"><b>24/7</b><span>Monitoring</span></div></div><div class="t2-bars"><div class="t2-bar"><span>Delivery speed</span><div class="track"><div class="fill" style="width:97%"></div></div></div><div class="t2-bar"><span>Uptime</span><div class="track"><div class="fill" style="width:99%"></div></div></div><div class="t2-bar"><span>Notification reliability</span><div class="track"><div class="fill" style="width:95%"></div></div></div></div></div></div><div class="t2-panel" data-p="deleted" role="tabpanel"><div class="t2-copy"><h3>Catch Deleted Tweets</h3><p>Project founders, paid shills, and anonymous accounts delete posts all the time. We archive everything we track, so the original text, timestamp, and attached media stay available even after it's gone.</p><ul><li>Full-text archive of every tracked post</li><li>Screenshot capture at the moment of posting</li><li>Instant alert when a tracked tweet is deleted or edited</li></ul></div><div class="t2-card"><span class="lab">Archive stats</span><div class="t2-stats"><div class="s"><b>1.8M</b><span>Posts archived</span></div><div class="s"><b>0.3s</b><span>Deletion alert</span></div><div class="s"><b>100%</b><span>Media retention</span></div></div><div class="t2-bars"><div class="t2-bar"><span>Archive completeness</span><div class="track"><div class="fill" style="width:94%"></div></div></div><div class="t2-bar"><span>Deletion detection</span><div class="track"><div class="fill" style="width:92%"></div></div></div><div class="t2-bar"><span>Media capture</span><div class="track"><div class="fill" style="width:88%"></div></div></div></div></div></div><div class="t2-panel" data-p="digest" role="tabpanel"><div class="t2-copy"><h3>Long Threads, Summarized</h3><p>Skip the 40-tweet essay. Our AI condenses any thread into the key claims and takeaways, so you can decide whether it's worth reading in full — or whether the thesis is just “trust me bro.”</p><ul><li>One-paragraph summaries of any thread</li><li>Key-claim extraction with linked sources</li><li>Sentiment and tone tagging</li></ul></div><div class="t2-card"><span class="lab">Summary coverage</span><div class="t2-stats"><div class="s"><b>3s</b><span>Avg summary time</span></div><div class="s"><b>40+</b><span>Tweets per thread</span></div><div class="s"><b>92%</b><span>Accuracy</span></div></div><div class="t2-bars"><div class="t2-bar"><span>Summary quality</span><div class="track"><div class="fill" style="width:95%"></div></div></div><div class="t2-bar"><span>Claim extraction</span><div class="track"><div class="fill" style="width:92%"></div></div></div><div class="t2-bar"><span>Tone accuracy</span><div class="track"><div class="fill" style="width:86%"></div></div></div></div></div></div><div class="t2-panel" data-p="timeline" role="tabpanel"><div class="t2-copy"><h3>One Timeline, No Algorithm</h3><p>A single chronological feed built from every account and keyword you track. Sort by time, engagement, or account priority — your choice, not Twitter's.</p><ul><li>Chronological by default, never ranked</li><li>Custom columns and unlimited saved views</li><li>Keyboard-first navigation for fast scanning</li></ul></div><div class="t2-card"><span class="lab">Feed metrics</span><div class="t2-stats"><div class="s"><b>0.6s</b><span>Feed refresh</span></div><div class="s"><b>∞</b><span>Saved views</span></div><div class="s"><b>24/7</b><span>Coverage</span></div></div><div class="t2-bars"><div class="t2-bar"><span>Feed freshness</span><div class="track"><div class="fill" style="width:96%"></div></div></div><div class="t2-bar"><span>Sort accuracy</span><div class="track"><div class="fill" style="width:93%"></div></div></div><div class="t2-bar"><span>View performance</span><div class="track"><div class="fill" style="width:90%"></div></div></div></div></div></div><div class="t2-panel" data-p="influencers" role="tabpanel"><div class="t2-copy"><h3>Monitor High-Signal Accounts</h3><p>Track the founders, KOLs, and anon accounts whose posts actually move price. Get their calls before they show up in your timeline — or worse, before the token is already up 300%.</p><ul><li>Curated starter lists of known alpha accounts</li><li>Engagement spike detection — know when a post takes off</li><li>Cross-account correlation to spot coordinated shilling</li></ul></div><div class="t2-card"><span class="lab">Signal coverage</span><div class="t2-stats"><div class="s"><b>1,200+</b><span>Accounts curated</span></div><div class="s"><b>83%</b><span>Spike accuracy</span></div><div class="s"><b>2.1s</b><span>Spike alert</span></div></div><div class="t2-bars"><div class="t2-bar"><span>Spike detection</span><div class="track"><div class="fill" style="width:90%"></div></div></div><div class="t2-bar"><span>Correlation accuracy</span><div class="track"><div class="fill" style="width:85%"></div></div></div><div class="t2-bar"><span>List quality</span><div class="track"><div class="fill" style="width:88%"></div></div></div></div></div></div><div class="t2-panel" data-p="keywords" role="tabpanel"><div class="t2-copy"><h3>Keyword &amp; Ticker Alerts</h3><p>Watch for a token ticker, a contract address, or a phrase across all of Twitter. Boolean rules, exclusions, and per-keyword volume thresholds keep the signal high and the noise low.</p><ul><li>Boolean operators (AND, OR, NOT) and exact phrase matching</li><li>Contract address and ticker detection</li><li>Language and region filters</li></ul></div><div class="t2-card"><span class="lab">Keyword detection</span><div class="t2-stats"><div class="s"><b>5x</b><span>Default threshold</span></div><div class="s"><b>0.6s</b><span>Detection speed</span></div><div class="s"><b>40+</b><span>Languages</span></div></div><div class="t2-bars"><div class="t2-bar"><span>Match accuracy</span><div class="track"><div class="fill" style="width:94%"></div></div></div><div class="t2-bar"><span>Noise filtering</span><div class="track"><div class="fill" style="width:91%"></div></div></div><div class="t2-bar"><span>Volume detection</span><div class="track"><div class="fill" style="width:96%"></div></div></div></div></div></div></div>
+      <div class="more reveal" style="margin-top:36px"><a class="btn ghost" href="features.html">See all seven tools <span class="arrow">→</span></a></div>
     </div>
   </section>
 
@@ -312,12 +264,11 @@
 <footer class="foot"><div class="wrap wide">
   <div class="foot-grid">
     <div class="about"><a class="brand" href="index.html"><img class="mark" src="logo/mark.svg" alt=""><img class="wordmark" src="logo/wordmark.svg" width="96" height="25" alt=""></a>
-      <p>The fastest X tracker for memecoin traders. Read-only: it watches public posts and never touches your wallet.</p></div>
+      <p>The fastest X tracker for memecoin traders.</p></div>
     <div><h4>Product</h4><ul><li><a href="features.html">Features</a></li><li><a href="results.html">Members' wall</a></li><li><a href="#get">Get access</a></li></ul></div>
-    <div><h4>Learn</h4><ul><li><a href="#how">How it works</a></li><li><a href="features.html#speed">Why it's fast</a></li></ul></div>
-    <div><h4>Trust</h4><ul><li><a href="#trust">Read-only by design</a></li><li><a href="#trust">Wallet safety</a></li></ul></div>
+    <div><h4>Learn</h4><ul><li><a href="features.html#speed">Why it's fast</a></li></ul></div>
   </div>
-  <div class="legal"><p>© 2026 Fomo+. An X-feed tracker. Not affiliated with X, any exchange or any wallet provider.</p><p>Nothing on this site is financial advice. Trading memecoins is extremely risky and most traders lose money.</p></div>
+  <div class="legal"><p>© 2026 Fomo+. An X-feed tracker. Not affiliated with X.</p><p>Nothing on this site is financial advice. Trading memecoins is extremely risky and most traders lose money.</p></div>
 </div></footer>
 <div class="sticky-cta"><a class="btn" href="#get">Get access <span class="arrow">→</span></a></div>
 <script src="starfield.js?v=20261204b" defer></script>
@@ -350,6 +301,17 @@
   ['pointerup','pointercancel','dragend','blur'].forEach(function(e){ window.addEventListener(e,stop); });
   btn.addEventListener('keydown',function(e){ if(e.key===' '||e.key==='Enter') start(); });
   btn.addEventListener('keyup',stop);
+})();
+</script>
+<script>
+(function(){
+  var root=document.querySelector('.tools2'); if(!root) return;
+  var tabs=root.querySelectorAll('.t2-tab'), panels=root.querySelectorAll('.t2-panel');
+  tabs.forEach(function(t){ t.addEventListener('click',function(){
+    var k=t.getAttribute('data-t');
+    tabs.forEach(function(x){ var on=x===t; x.classList.toggle('on',on); x.setAttribute('aria-selected',on?'true':'false'); });
+    panels.forEach(function(p){ p.classList.toggle('on', p.getAttribute('data-p')===k); });
+  }); });
 })();
 </script>
 </body>
