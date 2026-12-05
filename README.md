@@ -32,5 +32,6 @@ Don't give them a long cache again: a browser would pair a new page with an old 
 bump the `?v=` on the `<link>`/`<script>` tags in all four pages with every change.
 
 ## Note
-The "Add Fomo+" button is a plain bookmark that opens the dashboard in a new tab.
+The "Open dashboard" button is a plain link (`target="_blank"`) to the Fomo+ dashboard.
 It runs no code on any page and never reads wallets, keys, or storage.
+Point its `href` at the real dashboard URL before launch (placeholder: `https://app.fomoplus.com/`).
