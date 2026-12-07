@@ -198,10 +198,20 @@
       <h1>Your edge in the <em>trenches</em></h1>
       <p class="lead">Fomo+ is the upgraded FOMO, built for Axiom trenchers. Advanced filters, deleted-post catching and sub-second calls — so you’re in before the chart moves.</p>
       <div class="ctas"><a class="bm-btn" id="dragBtnHero" href="#">Activate <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1z"/></svg></a><a class="btn ghost" href="#install">How to install</a></div>
-      <div class="assure">
-        <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Read-only</span>
-        <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>No wallet connect</span>
-        <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>$0 to set up</span>
+      <div id="install" class="install2">
+        <div class="in2-player reveal">
+          <div class="win-chrome"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="win-label">How to install</span></div>
+          <div class="poster">
+            <img src="shots/tutorial-poster.webp" width="1600" height="1000" loading="lazy" decoding="async" alt="Fomo+ home page showing the draggable Activate button">
+            <button class="play" type="button" aria-label="Play tutorial"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></button>
+            <div class="scrub"><span class="t">0:00</span><div class="bar"><i></i></div><span class="t">0:30</span></div>
+          </div>
+        </div>
+        <ol class="in2-steps reveal" id="install-steps">
+          <li><span class="n">1</span><span>Show your bookmarks bar, then drag the <b>Activate</b> button onto it.</span></li>
+          <li><span class="n">2</span><span>Open Fomo in your browser like you normally would.</span></li>
+          <li><span class="n">3</span><span>Click the <b>Activate</b> bookmark to turn on all tools.</span></li>
+        </ol>
       </div>
       <div class="stats-wrap">
         <div class="stats">
@@ -251,25 +261,6 @@
     background: rgba(var(--signal-rgb),.16); color: var(--signal); font: 700 13px/1 var(--sans); }
   .install2 .in2-steps b { color: var(--text); font-weight: 700; }
   </style>
-
-  <section id="install" class="install2">
-    <div class="wrap">
-      <div class="in2-player reveal">
-        <div class="win-chrome"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="win-label">How to install</span></div>
-        <div class="poster">
-          <img src="shots/tutorial-poster.webp" width="1600" height="1000" loading="lazy" decoding="async" alt="Fomo+ home page showing the draggable Activate button">
-          <button class="play" type="button" aria-label="Play tutorial"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></button>
-          <div class="scrub"><span class="t">0:00</span><div class="bar"><i></i></div><span class="t">0:30</span></div>
-        </div>
-      </div>
-      <p class="in2-cap reveal">30-second walkthrough: install once, snipe from any tab.</p>
-      <ol class="in2-steps reveal" id="install-steps">
-        <li><span class="n">1</span><span>Show your bookmarks bar, then drag the <b>Activate</b> button onto it.</span></li>
-        <li><span class="n">2</span><span>Open Fomo in your browser like you normally would.</span></li>
-        <li><span class="n">3</span><span>Click the <b>Activate</b> bookmark to turn on one-click buys on that tab.</span></li>
-      </ol>
-    </div>
-  </section>
 
   <!-- SHOWCASE: social-first edge (feed / leaderboard / terminal) -->
   <style>
