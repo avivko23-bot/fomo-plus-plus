@@ -205,12 +205,140 @@
       </div>
       <div class="stats-wrap">
         <div class="stats">
-          <div><b data-count="1" data-dec="0" data-suf="s" data-pre="&lt;">0s</b><span>Alert latency</span></div>
-          <div><b data-count="10" data-suf="k+">0</b><span>Accounts per list</span></div>
-          <div><b data-count="99.7" data-dec="1" data-suf="%">0%</b><span>Capture goal</span></div>
-          <div><b data-count="0" data-pre="$">$0</b><span>Setup cost</span></div>
+          <div><b data-count="1" data-dec="0" data-suf="-click">0-click</b><span>Buy execution</span></div>
+          <div><b data-count="0" data-dec="0">0</b><span>Extension needed</span></div>
+          <div><b data-count="1" data-dec="0" data-suf="s" data-pre="&lt;">0s</b><span>To activate</span></div>
+          <div><b data-count="100" data-dec="0" data-suf="%">0%</b><span>In your browser</span></div>
         </div>
         <p class="disclose"></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- SHOWCASE: social-first edge (feed / leaderboard / terminal) -->
+  <style>
+  /* namespaced sf-* so these styles stay local to the showcase */
+  .showcase { position: relative; padding: clamp(48px,7vw,96px) 0; }
+  .showcase .sf-split { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(28px,5vw,72px); align-items: center; }
+  .showcase .sf-split.rev { direction: rtl; }
+  .showcase .sf-split.rev > * { direction: ltr; }
+  .showcase .sf-eyebrow { font: 700 11px/1 var(--mono); letter-spacing: .22em; text-transform: uppercase; color: var(--signal-2); }
+  .showcase .sf-h { margin: 18px 0 0; font: 800 clamp(34px,5.2vw,60px)/1.02 var(--sans); letter-spacing: -.035em; color: var(--text); }
+  .showcase .sf-p { margin: 20px 0 0; max-width: 46ch; color: var(--muted); font-size: clamp(15px,1.4vw,17px); line-height: 1.6; }
+  .showcase .sf-media { position: relative; border-radius: 22px; border: 1px solid var(--line-2); overflow: hidden;
+    background: linear-gradient(180deg, rgba(var(--surface-rgb),.85), rgba(var(--surface-rgb),.35));
+    box-shadow: 0 40px 90px -40px rgba(0,0,0,.85), 0 0 0 1px rgba(var(--signal-rgb),.08) inset; }
+  .showcase .sf-media img { display: block; width: 100%; height: auto; }
+  .showcase .sf-media.glow::after { content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: radial-gradient(60% 70% at 70% 10%, rgba(var(--signal-rgb),.16), transparent 60%); }
+
+  /* device showcase */
+  .showcase .sf-lead { max-width: 60ch; margin: 0 auto; text-align: center; color: var(--muted); font-size: clamp(15px,1.5vw,18px); line-height: 1.6; }
+  .showcase .sf-lead b { color: var(--text); font-weight: 600; }
+  .showcase .sf-devices { display: grid; grid-template-columns: 1.35fr 1fr; gap: clamp(20px,3vw,32px); margin-top: clamp(32px,4vw,52px); align-items: start; }
+  .showcase .sf-device { position: relative; border-radius: 22px; border: 1px solid var(--line-2); overflow: hidden;
+    background: linear-gradient(180deg, rgba(var(--surface-rgb),.9), rgba(var(--surface-rgb),.4)); box-shadow: 0 40px 90px -40px rgba(0,0,0,.85); }
+  .showcase .sf-device .shot { width: 100%; height: auto; display: block; }
+  .showcase .sf-device .cap { padding: clamp(18px,2.4vw,26px) clamp(20px,2.6vw,28px) clamp(22px,2.8vw,30px); border-top: 1px solid var(--line-2); }
+  .showcase .sf-device .cap h3 { margin: 0; font: 800 clamp(17px,1.8vw,21px)/1.1 var(--sans); letter-spacing: -.02em; color: var(--text); text-transform: uppercase; }
+  .showcase .sf-device .cap p { margin: 10px 0 0; color: var(--muted); font-size: 14px; line-height: 1.55; }
+
+  /* feature cards + pills */
+  .showcase .sf-cards { display: grid; grid-template-columns: repeat(3,1fr); gap: clamp(16px,2vw,22px); }
+  .showcase .sf-card { border-radius: 20px; border: 1px solid var(--line-2); padding: clamp(24px,3vw,32px);
+    background: linear-gradient(180deg, rgba(var(--surface-rgb),.8), rgba(var(--surface-rgb),.3)); }
+  .showcase .sf-ico { display: inline-flex; width: 44px; height: 44px; align-items: center; justify-content: center; border-radius: 12px;
+    background: rgba(var(--signal-rgb),.16); color: var(--signal); }
+  .showcase .sf-ico svg { width: 22px; height: 22px; }
+  .showcase .sf-card h3 { margin: 18px 0 0; font: 800 19px/1.15 var(--sans); letter-spacing: -.02em; color: var(--text); }
+  .showcase .sf-card p { margin: 10px 0 0; color: var(--muted); font-size: 14.5px; line-height: 1.6; }
+  .showcase .sf-pills { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: clamp(30px,4vw,44px); }
+  .showcase .sf-pill { padding: 10px 18px; border-radius: 999px; border: 1px solid var(--line-2); background: rgba(var(--surface-rgb),.6);
+    color: var(--text); font: 600 13px/1 var(--sans); }
+
+  @media (max-width: 880px) {
+    .showcase .sf-split { grid-template-columns: 1fr; gap: 28px; }
+    .showcase .sf-split.rev { direction: ltr; }
+    .showcase .sf-split.rev .sf-copy { order: -1; }
+    .showcase .sf-devices { grid-template-columns: 1fr; }
+    .showcase .sf-cards { grid-template-columns: 1fr; }
+    .showcase .sf-p { max-width: none; }
+  }
+  </style>
+
+  <section class="showcase">
+    <div class="wrap wide">
+      <div class="sf-split reveal">
+        <div class="sf-media glow">
+          <img src="shots/feed.webp" width="1380" height="1050" loading="lazy" decoding="async" alt="Fomo+ live feed: a trader's thesis post with a position card, a PENGU buy, and a SOL sell">
+        </div>
+        <div class="sf-copy">
+          <p class="sf-eyebrow">Feed + Alerts</p>
+          <h2 class="sf-h">discover what the best are buying</h2>
+          <p class="sf-p">When the feed moves, you move. Activate the bookmark once, keep the overlay ready, and execute without friction.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="showcase">
+    <div class="wrap wide">
+      <div class="sf-split rev reveal">
+        <div class="sf-media glow">
+          <img src="shots/leaderboard.webp" width="1478" height="912" loading="lazy" decoding="async" alt="Fomo+ leaderboard: top traders ranked by realized profit">
+        </div>
+        <div class="sf-copy">
+          <p class="sf-eyebrow">The only social-first edge</p>
+          <h2 class="sf-h">become a legend, top the board</h2>
+          <p class="sf-p">Fomo+ is built for the same traders chasing leaderboard, feed, and real-time alerts — just with faster fingers on the buy button.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="showcase">
+    <div class="wrap wide">
+      <div class="v2-head center reveal" style="margin-bottom:0"><p class="eyebrow">Signal to fill</p><h2>Never lose a <em>beat</em></h2></div>
+      <p class="sf-lead reveal" style="margin-top:16px">Open your <b>Fomo+ terminal</b> on desktop, activate the bookmark, and execute the second the setup prints.</p>
+      <div class="sf-devices reveal">
+        <div class="sf-device desk">
+          <img class="shot" src="shots/terminal-desktop.jpg" width="1918" height="1144" loading="lazy" decoding="async" alt="Fomo+ web terminal on desktop: token list, live candlestick chart, holders and trades">
+        </div>
+        <div class="sf-device phone">
+          <img class="shot" src="shots/app-phone.webp" width="1197" height="1164" loading="lazy" decoding="async" alt="Fomo+ on mobile: portfolio balance, top traders, and the verified token list">
+          <div class="cap">
+            <h3>Now available on web</h3>
+            <p>Pair the web terminal with the Fomo+ bookmark for the fastest path from signal to filled buy.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="showcase">
+    <div class="wrap wide">
+      <div class="sf-cards reveal">
+        <div class="sf-card">
+          <span class="sf-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z"/></svg></span>
+          <h3>Fast buy execution</h3>
+          <p>Click the bookmark once and Fomo+ works directly with your open terminal to make buy and sell execution faster.</p>
+        </div>
+        <div class="sf-card">
+          <span class="sf-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1"/></svg></span>
+          <h3>Quick trades and scalp</h3>
+          <p>Designed for fast entries, exits, and scalps — for when you need to execute without unnecessary delay.</p>
+        </div>
+        <div class="sf-card">
+          <span class="sf-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span>
+          <h3>Zero install</h3>
+          <p>It's just a bookmark — no browser extension, no store review, and no permissions to grant.</p>
+        </div>
+      </div>
+      <div class="sf-pills reveal">
+        <span class="sf-pill">Leaderboard ready</span>
+        <span class="sf-pill">Feed friendly</span>
+        <span class="sf-pill">Alerts compatible</span>
+        <span class="sf-pill">Multichain workflow</span>
       </div>
     </div>
   </section>
