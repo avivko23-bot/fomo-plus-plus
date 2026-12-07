@@ -89,25 +89,8 @@
   @media (hover: hover) { .wall-img figure:hover { transform: translateY(-4px); box-shadow: 0 30px 70px -28px rgba(var(--signal-rgb), .45); } }
   @media (prefers-reduced-motion: reduce) { .pcard svg.line path.spark { transition: none; stroke-dashoffset: 0; } }
 </style>
-<script>try{if(localStorage.getItem('fomo_access')==='1')document.documentElement.classList.add('fomo-ok')}catch(e){}</script>
 </head>
 <body>
-<div id="fomo-gate" role="dialog" aria-modal="true" aria-label="Pre-invite access">
-  <div class="g-bg" aria-hidden="true"></div>
-  <div class="g-card">
-    <span class="g-lock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span>
-    <p class="g-eyebrow">Pre-invite access</p>
-    <h1>Type in your <em>pre-invite code</em></h1>
-    <p class="g-sub">to access Fomo+ <b>free</b> before public release.</p>
-    <div class="g-count" role="timer" aria-label="Time until public release">
-      <div class="g-cell"><b data-d>00</b><span>Days</span></div>
-      <div class="g-sep">:</div>
-      <div class="g-cell"><b data-h>00</b><span>Hours</span></div>
-      <div class="g-sep">:</div>
-      <div class="g-cell"><b data-m>00</b><span>Minutes</span></div>
-      <div class="g-sep">:</div>
-      <div class="g-cell"><b data-s>00</b><span>Seconds</span></div>
-    </div>
     <form class="g-form" novalidate>
       <input type="text" id="g-input" placeholder="Enter your pre-invite code" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Pre-invite code">
       <button type="submit">Unlock <span class="arrow">→</span></button>
@@ -238,6 +221,5 @@
 <div class="sticky-cta"><a class="btn" href="index.html#get">Get access <span class="arrow">→</span></a></div>
 <script src="starfield.js?v=20261204b" defer></script>
 <script src="motion.js?v=20261204b" defer></script>
-<script src="gate.js?v=20261206" defer></script>
 </body>
 </html>
