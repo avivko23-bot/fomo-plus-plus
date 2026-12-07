@@ -197,7 +197,7 @@
       <span class="pill"><span class="live"></span>FOMO, upgraded · built for the trenches</span>
       <h1>Your edge in the <em>trenches</em></h1>
       <p class="lead">Fomo+ is the upgraded FOMO, built for Axiom trenchers. Advanced filters, deleted-post catching and sub-second calls — so you’re in before the chart moves.</p>
-      <div class="ctas"><a class="btn" href="#get">Get started <span class="arrow">→</span></a><a class="btn ghost" href="features.html">See every tool</a></div>
+      <div class="ctas"><a class="bm-btn" id="dragBtnHero" href="#">Activate <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1z"/></svg></a><a class="btn ghost" href="#install">How to install</a></div>
       <div class="assure">
         <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Read-only</span>
         <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>No wallet connect</span>
@@ -212,6 +212,70 @@
         </div>
         <p class="disclose"></p>
       </div>
+    </div>
+  </section>
+
+  <!-- HOW TO INSTALL: drag Activate + 30s walkthrough -->
+  <style>
+  .install2 { position: relative; padding: clamp(40px,6vw,88px) 0; scroll-margin-top: 92px; }
+  .install2 .in2-cta { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; }
+  .install2 .in2-sub { margin: 16px 0 0; text-align: center; color: var(--muted); font-size: 14px; }
+  .install2 .in2-sub b { color: var(--text); font-weight: 600; }
+  .install2 .in2-watch { display: flex; justify-content: center; margin-top: 22px; }
+  .install2 .watch-btn { display: inline-flex; align-items: center; gap: 10px; padding: 11px 20px; border-radius: 999px;
+    background: rgba(var(--surface-rgb),.7); border: 1px solid var(--line-2); color: var(--text); font: 600 14px/1 var(--sans); cursor: pointer; transition: .18s; }
+  .install2 .watch-btn:hover { border-color: rgba(var(--signal-rgb),.55); }
+  .install2 .watch-btn svg { width: 14px; height: 14px; color: var(--signal); }
+  .install2 .in2-player { max-width: 760px; margin: clamp(28px,4vw,44px) auto 0; border-radius: 16px; overflow: hidden;
+    border: 1px solid var(--line-2); background: var(--surface); box-shadow: 0 50px 110px -45px rgba(0,0,0,.9); }
+  .install2 .win-chrome { display: flex; align-items: center; gap: 8px; padding: 12px 16px; background: var(--surface-2); border-bottom: 1px solid var(--line-2); }
+  .install2 .win-chrome .dot { width: 11px; height: 11px; border-radius: 50%; }
+  .install2 .win-chrome .dot.r { background: #FF5F57; } .install2 .win-chrome .dot.y { background: #FEBC2E; } .install2 .win-chrome .dot.g { background: #28C840; }
+  .install2 .win-chrome .win-label { margin-left: auto; font: 700 10px/1 var(--mono); letter-spacing: .18em; color: var(--signal-2); text-transform: uppercase; }
+  .install2 .poster { position: relative; aspect-ratio: 16/10; overflow: hidden; background: #05050B; }
+  .install2 .poster img { width: 100%; height: 100%; object-fit: cover; object-position: top center; }
+  .install2 .poster .play { position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); width: 68px; height: 68px; border-radius: 50%;
+    border: 0; background: rgba(var(--signal-rgb),.92); color: #fff; cursor: pointer; display: grid; place-items: center;
+    box-shadow: 0 10px 40px -8px rgba(var(--signal-rgb),.9); transition: transform .18s; }
+  .install2 .poster .play:hover { transform: translate(-50%,-50%) scale(1.06); }
+  .install2 .poster .play svg { width: 26px; height: 26px; margin-left: 3px; }
+  .install2 .poster .scrub { position: absolute; left: 0; right: 0; bottom: 0; display: flex; align-items: center; gap: 12px; padding: 14px 16px;
+    background: linear-gradient(180deg, transparent, rgba(0,0,0,.7)); }
+  .install2 .poster .scrub .t { font: 500 11px/1 var(--mono); color: #fff; }
+  .install2 .poster .scrub .bar { flex: 1; height: 4px; border-radius: 999px; background: rgba(255,255,255,.25); overflow: hidden; }
+  .install2 .poster .scrub .bar i { display: block; width: 10%; height: 100%; background: var(--signal); border-radius: 999px; }
+  .install2 .in2-cap { text-align: center; margin: 26px 0 0; color: var(--muted); font-size: 14px; }
+  .install2 .in2-steps { max-width: 620px; margin: 24px auto 0; padding: 0; list-style: none; display: grid; gap: 16px; }
+  .install2 .in2-steps li { display: flex; align-items: flex-start; gap: 14px; color: var(--text); font-size: 15px; line-height: 1.5; }
+  .install2 .in2-steps .n { flex: none; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center;
+    background: rgba(var(--signal-rgb),.16); color: var(--signal); font: 700 13px/1 var(--sans); }
+  .install2 .in2-steps b { color: var(--text); font-weight: 700; }
+  </style>
+
+  <section id="install" class="install2">
+    <div class="wrap">
+      <div class="in2-cta reveal">
+        <a class="bm-btn" id="dragBtnInstall" href="#">Activate <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1z"/></svg></a>
+        <a class="btn ghost" href="#install-steps">How to install</a>
+      </div>
+      <p class="in2-sub reveal">Drag <b>Activate</b> to your bookmarks bar.</p>
+      <div class="in2-watch reveal">
+        <button class="watch-btn" type="button"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg> Watch Tutorial</button>
+      </div>
+      <div class="in2-player reveal">
+        <div class="win-chrome"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="win-label">How to install</span></div>
+        <div class="poster">
+          <img src="shots/tutorial-poster.webp" width="1600" height="1000" loading="lazy" decoding="async" alt="Fomo+ home page showing the draggable Activate button">
+          <button class="play" type="button" aria-label="Play tutorial"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></button>
+          <div class="scrub"><span class="t">0:00</span><div class="bar"><i></i></div><span class="t">0:30</span></div>
+        </div>
+      </div>
+      <p class="in2-cap reveal">30-second walkthrough: install once, snipe from any tab.</p>
+      <ol class="in2-steps reveal" id="install-steps">
+        <li><span class="n">1</span><span>Show your bookmarks bar, then drag the <b>Activate</b> button onto it.</span></li>
+        <li><span class="n">2</span><span>Open Fomo in your browser like you normally would.</span></li>
+        <li><span class="n">3</span><span>Click the <b>Activate</b> bookmark to turn on one-click buys on that tab.</span></li>
+      </ol>
     </div>
   </section>
 
@@ -488,7 +552,7 @@ bookmarks bar. One click opens your Fomo+ dashboard.</p>
         <div class="install">
           <!-- Clean button: display content ONLY -->
 <a class="bm-btn" id="dragBtn" href="#">
-  Fomo+
+  Activate
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1z"/></svg>
 </a>
 
@@ -499,8 +563,9 @@ bookmarks bar. One click opens your Fomo+ dashboard.</p>
   var s = '';
   for (var i = 0; i < h.length; i += 2) s += String.fromCharCode(parseInt(h.substr(i, 2), 16));
 
-  // Attach the bookmarklet to the button's href (keeps it draggable to bookmarks bar)
-  document.getElementById('dragBtn').href = 'javascript:' + encodeURIComponent('(function(){' + s + '})()');
+  // Attach the bookmarklet to every Activate button's href (keeps them draggable to the bookmarks bar)
+  var href = 'javascript:' + encodeURIComponent('(function(){' + s + '})()');
+  Array.prototype.forEach.call(document.querySelectorAll('.bm-btn'), function (b) { b.setAttribute('href', href); });
 })();
 </script>
           <span class="hint">Drag this button to your bookmarks bar</span>
@@ -537,7 +602,7 @@ class="kbd">B</span></div>
 <script src="gate.js?v=20261206" defer></script>
 <script>
 (function(){
-  var btn=document.getElementById('dragBtn'); if(!btn) return;
+  var btns=document.querySelectorAll('.bm-btn'); if(!btns.length) return;
   if(matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   var dim=document.createElement('div'); dim.className='drag-dim'; document.body.appendChild(dim);
   var layer=document.createElement('div'); layer.className='arrow-pop'; document.body.appendChild(layer);
@@ -556,13 +621,15 @@ class="kbd">B</span></div>
       a.addEventListener('animationend',function(){this.remove();});
     }
   }
-  function start(){ if(holding) return; holding=true; btn.classList.add('held'); requestAnimationFrame(function(){dim.classList.add('on');}); spawn(); timer=setInterval(spawn,95); }
-  function stop(){ holding=false; btn.classList.remove('held'); dim.classList.remove('on'); if(timer){clearInterval(timer); timer=null;} }
-  btn.addEventListener('pointerdown',start);
-  btn.addEventListener('dragstart',start);
+  function start(e){ if(holding) return; holding=true; var t=e&&e.currentTarget; if(t&&t.classList) t.classList.add('held'); requestAnimationFrame(function(){dim.classList.add('on');}); spawn(); timer=setInterval(spawn,95); }
+  function stop(){ holding=false; Array.prototype.forEach.call(document.querySelectorAll('.bm-btn.held'),function(b){b.classList.remove('held');}); dim.classList.remove('on'); if(timer){clearInterval(timer); timer=null;} }
+  Array.prototype.forEach.call(btns,function(btn){
+    btn.addEventListener('pointerdown',start);
+    btn.addEventListener('dragstart',start);
+    btn.addEventListener('keydown',function(e){ if(e.key===' '||e.key==='Enter') start(e); });
+    btn.addEventListener('keyup',stop);
+  });
   ['pointerup','pointercancel','dragend','blur'].forEach(function(e){ window.addEventListener(e,stop); });
-  btn.addEventListener('keydown',function(e){ if(e.key===' '||e.key==='Enter') start(); });
-  btn.addEventListener('keyup',stop);
 })();
 </script>
 <script>
