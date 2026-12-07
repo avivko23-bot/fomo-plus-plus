@@ -606,9 +606,19 @@ class="kbd">B</span></div>
   }
   function start(e){ if(holding) return; holding=true; var t=e&&e.currentTarget; if(t&&t.classList) t.classList.add('held'); requestAnimationFrame(function(){dim.classList.add('on');}); spawn(); timer=setInterval(spawn,95); }
   function stop(){ holding=false; Array.prototype.forEach.call(document.querySelectorAll('.bm-btn.held'),function(b){b.classList.remove('held');}); dim.classList.remove('on'); if(timer){clearInterval(timer); timer=null;} }
+  // full-size clone of the button as the drag image, so the real button follows the cursor
+  function ghost(e){
+    if(!e.dataTransfer) return;
+    var b=e.currentTarget, r=b.getBoundingClientRect();
+    var g=b.cloneNode(true); g.classList.remove('held');
+    g.style.cssText='position:fixed;left:0;top:-1000px;margin:0;box-sizing:border-box;width:'+Math.round(r.width)+'px;height:'+Math.round(r.height)+'px;pointer-events:none;';
+    document.body.appendChild(g);
+    try{ e.dataTransfer.setDragImage(g, e.clientX-r.left, e.clientY-r.top); }catch(_){}
+    setTimeout(function(){ if(g.parentNode) g.parentNode.removeChild(g); },0);
+  }
   Array.prototype.forEach.call(btns,function(btn){
     btn.addEventListener('pointerdown',start);
-    btn.addEventListener('dragstart',start);
+    btn.addEventListener('dragstart',function(e){ start(e); ghost(e); });
     btn.addEventListener('keydown',function(e){ if(e.key===' '||e.key==='Enter') start(e); });
     btn.addEventListener('keyup',stop);
   });
