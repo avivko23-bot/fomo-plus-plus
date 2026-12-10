@@ -1072,3 +1072,20 @@ body.is-login .shell::before { display: none; }
 .ob-who > div { flex: 1; } .ob-who b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .ob-who em { flex: none; }
 @media (max-width: 520px) { .ob-pair { grid-template-columns: 1fr; } }
 .modal.ob { max-width: 560px; }
+/* region notice + how-to-buy-sol sheet (inside the deposit window) */
+.modal.ob { position: relative; }
+.dp-sheet { position: absolute; inset: 0; z-index: 6; border-radius: 18px; background: #0d0e1a; display: flex; flex-direction: column; justify-content: center; padding: 26px 24px 22px; overflow-y: auto; animation: fade .18s ease; }
+.dp-sheet .mx { top: 14px; right: 14px; }
+.rg { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 10px; max-width: 380px; margin: 0 auto; width: 100%; }
+.rg-ic { width: 50px; height: 50px; border-radius: 50%; background: #f26b67; display: grid; place-items: center; margin-bottom: 6px; box-shadow: 0 10px 30px rgba(242,107,103,.35); }
+.rg b { font-size: 19px; font-weight: 600; } .rg p { margin: 0 0 10px; color: var(--muted); font-size: 13.5px; line-height: 1.55; }
+.cp-card .rg { padding: 10px 0 4px; }
+.hv { display: flex; flex-direction: column; gap: 12px; width: 100%; } .hv .ob-tag { align-self: flex-start; } .hv-t { font-size: 21px; font-weight: 600; }
+.hv-v { position: relative; aspect-ratio: 16 / 9; border-radius: 14px; overflow: hidden; background: radial-gradient(80% 90% at 50% 20%, rgba(153,69,255,.35), transparent 70%), radial-gradient(70% 80% at 80% 100%, rgba(20,241,149,.2), transparent 70%), #111327; border: 1px solid var(--line-2); }
+.hv-v iframe, .hv-v video { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #000; }
+.hv-ph { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; color: var(--muted); font-size: 12.5px; }
+.hv-play { width: 54px; height: 54px; border-radius: 50%; background: #fff; display: grid; place-items: center; padding-left: 3px; box-shadow: 0 10px 30px rgba(0,0,0,.4); }
+/* cash app invoice */
+.ca-view { width: 100%; margin: 4px 0 2px; } .ca-view button { flex: 1; justify-content: center; }
+.ca-l { font-size: 13px; color: var(--muted); } .ca-l b { color: var(--text); }
+a.btn.dp-block { display: flex; }

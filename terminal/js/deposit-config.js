@@ -29,6 +29,15 @@ window.FOMO_DEPOSIT = {
   //                 Test keys work without it. Point MoonPay's webhooks at your backend: externalCustomerId is the fomo+ account id.
   moonpay: { apiKey: '', signEndpoint: '' },
 
+  // Cash App tab: your server creates a Lightning invoice with a swap service (e.g. Flashnet) that pays out USDC on Solana.
+  //   POST {invoiceEndpoint} { amount, chain: 'solana', coin: 'usdc', address, user } (+ Authorization: Bearer <privy token>)
+  //   → { "invoice": "lnbc…", "receive": 99.32, "expiresAt": "2026-12-11T10:00:00Z" }
+  //   Empty: "continue to cash app" shows "coming soon to your region" with deposit-sol and how-to-buy-sol options.
+  cashapp: { invoiceEndpoint: '' },
+
+  // The "how to buy solana" video. A YouTube/Vimeo/Loom EMBED url (…/embed/…) or a direct .mp4. Empty shows a placeholder.
+  howToBuySolVideo: '',
+
   // Numbers on the first "how copy works" card. Leave empty until they're measured on the fomo+ copy engine;
   // empty shows plain facts (8 chains, 7 deposit coins, one balance) instead. e.g. { exec: '99%', slip: '1.3%', detect: '200 ms' }
   stats: { exec: '', slip: '', detect: '' }
