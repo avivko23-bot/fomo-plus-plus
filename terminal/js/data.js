@@ -24,14 +24,14 @@
 
   // ------------------------------------------------------------------ traders (leaderboard snapshot)
   const INVIS = /[\s​-‏⁠﻿ㅤ]/g;
-  D.avUrl = (t) => (t && t.av ? (S.avOrigin || 'https://fomo.family') + '/api/avatar/' + encodeURIComponent(t.av) : null);
+  D.avUrl = (t) => (t && t.av ? '/fomo-av/' + encodeURIComponent(t.av) + '?s=lg&v=2' : null); // proxied through netlify.toml so fomo.family serves it as our own origin
   S.traders.forEach((r) => {
     const venues = r.venues && r.venues.length ? r.venues : [/^pf_/.test(r.av || '') ? 'pumpfun' : 'fomo'];
     const t = {
       id: r.id, slug: r.slug, name: r.name && r.name.replace(INVIS, '') ? r.name : r.slug, handle: r.x || null, venues, chains: r.chains || [], kind: 'spot',
       pnl: { 7: null, 30: nz(r.pnl30), all: null }, roi: { 7: null, 30: nz(r.roi30), all: null }, upnl: nz(r.upnl), win: nz(r.win),
       holdMin: nz(r.holdMin), trades: nz(r.trades), bags: nz(r.bags), vol: nz(r.vol), copiers: nz(r.copyCopiers),
-      rank: (S.board || []).indexOf(r.id), rails: r.rails || [], src: 'https://fomo.family/t/' + encodeURIComponent(r.slug), pfp: r.pfp, av: r.av, snap: true
+      rank: (S.board || []).indexOf(r.id), rails: r.rails || [], src: 'https://fomo.family/t/' + encodeURIComponent(r.slug), pfp: r.pfp, av: r.av, curve30: r.curve30 || null, glow: r.glow || null, snap: true
     };
     D.traders.push(t); D.PF[t.id] = t;
   });
@@ -45,6 +45,26 @@
     D.hl.push(t); D.PF[t.id] = t;
   });
   D.hl.sort((a, b) => (b.pnl[30] || 0) - (a.pnl[30] || 0));
+  // one hyperliquid wallet, live from the public info api: positions, fills, pnl history, deposits and withdrawals
+  const HLC = {};
+  D.hlTrader = (addr) => {
+    if (HLC[addr] && Date.now() - HLC[addr].at < 60e3) return HLC[addr].p;
+    const q = (body) => fetch('https://api.hyperliquid.xyz/info', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(Object.assign({ user: addr }, body)) }).then((r) => { if (!r.ok) throw new Error('hyperliquid ' + r.status); return r.json(); });
+    const p = Promise.all([q({ type: 'clearinghouseState' }), q({ type: 'userFills', aggregateByTime: true }), q({ type: 'portfolio' }).catch(() => null), q({ type: 'userNonFundingLedgerUpdates', startTime: Date.now() - 180 * 864e5 }).catch(() => [])])
+      .then(([cs, fills, pf, ledger]) => {
+        const hist = {}; (pf || []).forEach(([k, v]) => { hist[k] = v; });
+        const ser = (k) => { const h = hist[k]; return h && h.pnlHistory && h.pnlHistory.length > 1 ? h.pnlHistory.map(([t, v]) => ({ t, v: +v })) : null; };
+        return {
+          value: +(cs.marginSummary || {}).accountValue || 0, free: +cs.withdrawable || 0,
+          positions: (cs.assetPositions || []).map((x) => x.position).filter((x) => +x.szi).map((x) => ({ coin: x.coin, size: +x.szi, entry: +x.entryPx, value: +x.positionValue, upnl: +x.unrealizedPnl, roe: +x.returnOnEquity * 100, lev: x.leverage ? +x.leverage.value : null, liq: x.liquidationPx ? +x.liquidationPx : null })),
+          fills: (fills || []).slice(0, 200).map((f) => ({ coin: f.coin, dir: f.dir || (f.side === 'B' ? 'buy' : 'sell'), buy: f.side === 'B', px: +f.px, usd: +f.px * +f.sz, pnl: +f.closedPnl || 0, t: f.time })),
+          series: { '24H': ser('day'), '7D': ser('week'), '30D': ser('month'), ALL: ser('allTime') },
+          ledger: (ledger || []).map((x) => ({ t: x.time, type: x.delta && x.delta.type, usd: +(x.delta && (x.delta.usdc || x.delta.usdcValue)) || 0 })).filter((x) => x.type === 'deposit' || x.type === 'withdraw')
+        };
+      });
+    HLC[addr] = { at: Date.now(), p }; p.catch(() => { delete HLC[addr]; });
+    return p;
+  };
   D.trackedTotal = S.trackedTotal || null;
   D.featured = S.featured || (D.traders[0] && D.traders[0].id);
   D.rail = (name) => ((S.rails || {})[name] || []);

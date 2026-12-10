@@ -203,7 +203,8 @@
   U.tl = (t, size, noChain) => {
     size = size || 28;
     const letter = U.e(((t.sym || '?').replace(/[^a-z0-9]/gi, '')[0] || '?').toUpperCase());
-    const img = t.logo ? '<img src="' + U.e(t.logo) + '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">' : '';
+    const FL = { solana: 'solana', ethereum: 'eth', bsc: 'bnb', base: 'base', robinhood: 'robinhood', elysium: 'elysium' }, lg = t.logo || (t.addr && FL[t.chain] ? '/fomo-logo?chain=' + FL[t.chain] + '&address=' + encodeURIComponent(t.addr) : '');
+    const img = lg ? '<img src="' + U.e(lg) + '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">' : '';
     const cs = Math.max(11, Math.round(size * .42));
     return '<span class="tl" style="width:' + size + 'px;height:' + size + 'px"><span class="tl-i" style="background:' + U.tokColor(t.addr || t.sym) + ';font-size:' + Math.round(size * .42) + 'px">' + letter + img + '</span>' +
       (noChain ? '' : '<span class="tl-c">' + U.chain(t.chain).svg(cs) + '</span>') + '</span>';

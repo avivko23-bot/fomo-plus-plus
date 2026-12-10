@@ -36,7 +36,7 @@
     return '<div class="dd' + (right ? ' r' : '') + '"><button type="button">' + (label ? label + ' ' : '') + '<b>' + curO[1] + '</b>' + U.chev + '</button><div class="dd-menu">' +
       opts.map((o) => '<button type="button" class="' + (String(o[0]) === String(cur) ? 'on' : '') + '" data-h="' + name + '" data-v="' + e(o[0]) + '">' + o[1] + '</button>').join('') + '</div></div>';
   };
-  UI.live = (on, what) => '<span class="livetag" title="' + (on ? 'live data, refreshing' : 'live feed unreachable, showing a recent snapshot') + '"><i class="dot' + (on ? '' : ' off') + '"></i>' + (on ? 'live' : 'snapshot') + (what ? ' · ' + what : '') + '</span>';
+  UI.live = (on, what) => !on ? '' : '<span class="livetag" title="' + (on ? 'live data, refreshing' : 'live feed unreachable, showing a recent snapshot') + '"><i class="dot' + (on ? '' : ' off') + '"></i>' + (on ? 'live' : 'saved') + (what ? ' · ' + what : '') + '</span>';
   UI.snap = (txt) => '<span class="tag snap" title="saved from the public fomo.family leaderboard on ' + U.day(D.asOf) + '">' + (txt || 'snapshot · ' + U.day(D.asOf)) + '</span>';
   UI.sample = (txt) => '<span class="tag demo" title="sample figures until the Fomo+ indexer goes live">' + (txt || 'sample') + '</span>';
 
@@ -255,12 +255,13 @@
     f.amt.addEventListener('input', () => $$('[data-amt]', m).forEach((b) => b.classList.toggle('on', +b.dataset.amt === +f.amt.value)));
     f.addEventListener('submit', (ev) => {
       ev.preventDefault();
-      const c = { trader: id, amt: +f.amt.value, maxDay: +f.maxDay.value, sl: +f.sl.value, tp: +f.tp.value, sells: f.sells.checked, t: Date.now() };
+      const c = Object.assign({}, UI.copyOf(id) || {}, { trader: id, mode: 'fixed', amt: +f.amt.value, maxDay: +f.maxDay.value, sl: +f.sl.value || null, tp: +f.tp.value || null, sells: f.sells.checked, t: Date.now() });
       UI.copies = UI.copies.filter((x) => x.trader !== id).concat(c); U.save('copies', UI.copies);
       UI.closeModal(); UI.toast('copying ' + e(UI.tName(t)) + ' at $' + c.amt + ' a trade', 'ok');
       if (UI.onCopy) UI.onCopy(id);
     });
   };
+  UI.cpSum = (c) => '<b>' + (c.mode === 'pct' ? c.pct + '% of their buy' : '$' + c.amt + ' / buy') + '</b><small>' + [c.maxDay ? 'max $' + c.maxDay + '/day' : '', 'tp ' + (c.tp ? c.tp + '%' : 'off'), 'sl ' + (c.sl ? c.sl + '%' : 'off'), c.first ? 'first buy only' : ''].filter(Boolean).join(' · ') + '</small>';
   UI.copyBtn = (t, cls) => { const on = !!UI.copyOf(t.id); return '<button type="button" class="btn ' + (cls || 'sm') + (on ? ' ghost' : '') + '" data-h="copy" data-v="' + e(t.id) + '">' + (on ? 'copying' : 'copy') + '</button>'; };
 
   // ------------------------------------------------------------------ buy (hands off to a trading terminal)
@@ -378,7 +379,7 @@
       document.body.appendChild(a);
       $('#askBtn').classList.add('hide');
       const b = $('.ask-b', a);
-      b.innerHTML = '<div class="ask-hi"><h3 class="ask-hey">hey.</h3><p>ask who to copy, what the best traders are buying, or anything about a coin or trader on the board. trader stats are a snapshot of the public fomo.family leaderboard.</p></div>' + askLog.map((m) => '<div class="msg ' + m[0] + '">' + m[1] + '</div>').join('');
+      b.innerHTML = '<div class="ask-hi"><h3 class="ask-hey">hey.</h3><p>ask who to copy, what the best traders are buying, or anything about a coin or trader on the board. trader stats come from the public fomo.family leaderboard.</p></div>' + askLog.map((m) => '<div class="msg ' + m[0] + '">' + m[1] + '</div>').join('');
       if (askLog.length) $('.ask-qs', a).classList.add('row-qs');
       a.addEventListener('click', (ev) => {
         if (ev.target.closest('[data-x]')) return UI.closeAsk();
@@ -413,8 +414,8 @@
     const c = D.tokens.find((x) => x.sym.length > 1 && new RegExp('(^|[^a-z0-9])\\$?' + x.sym.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '([^a-z0-9]|$)').test(s));
     const t = D.allTraders().find((x) => (x.name.length > 3 && s.includes(x.name.toLowerCase())) || (x.slug && x.slug.length > 3 && s.includes(x.slug.toLowerCase())));
     if (t) return '<p><b>' + e(UI.tName(t)) + '</b> made <b class="' + U.cls(t.pnl[30]) + '">' + U.usd(t.pnl[30], { sign: true }) + '</b> over 30 days' + (t.roi[30] != null ? ' (' + U.roi(t.roi[30]) + ' roi)' : '') + ', ' + (t.win == null ? '' : t.win + '% of trades green, ') + 'average hold ' + U.hold(t.holdMin) + '.</p>' + trRow(t) + '<p>' + (t.holdMin < 1 ? 'they scalp in seconds. copying that needs fast fills, so keep size tiny.' : t.holdMin > 90 ? 'patient holder, easier to copy since you don’t need to be first in.' : 'mid-length holds, fine to copy at a small fixed size.') + '</p>';
-    if (c) return '<p><b>' + e(c.sym) + '</b> is at ' + U.price(c.price) + ', ' + U.usd(c.mcap) + ' market cap, <span class="' + U.cls(c.ch.h1) + '">' + U.pct(c.ch.h1) + '</span> in the last hour and <span class="' + U.cls(c.ch.h24) + '">' + U.pct(c.ch.h24) + '</span> on the day. ' + U.int(c.buys1h || 0) + ' buys in the last hour, ' + U.usd(c.liq) + ' liquidity.</p>' + cRow(c) +
-      '<p>' + (c.liq < 30000 ? 'liquidity is thin, big orders will move it a lot.' : c.ch.h1 > 50 ? 'it already ran hard this hour, chasing green candles is how people top-tick.' : 'liquidity is reasonable for its size.') + '</p>';
+    if (c) return '<p><b>' + e(c.sym) + '</b> is at ' + U.price(c.price) + ', ' + U.usd(c.mcap) + ' market cap, <span class="' + U.cls(c.ch.h24) + '">' + U.pct(c.ch.h24) + '</span> on the day. ' + U.int(c.buys1h || 0) + ' buys in the last hour, ' + U.usd(c.liq) + ' liquidity.</p>' + cRow(c) +
+      '<p>' + (c.liq < 30000 ? 'liquidity is thin, big orders will move it a lot.' : c.ch.h24 > 200 ? 'it already ran hard today, chasing green candles is how people top-tick.' : 'liquidity is reasonable for its size.') + '</p>';
     if (/hyper|perp|leverage|long|short/.test(s)) {
       const top = D.hl.slice(0, 3);
       return '<p>top hyperliquid traders by 30-day pnl:</p>' + top.map((x) => trRow(x)).join('') + '<p>perps use leverage, so a copy can lose more than a spot buy. if you copy, cap the amount and set a stop.</p>';

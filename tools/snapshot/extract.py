@@ -116,6 +116,13 @@ def home(s):
         T(slug, name=a.get('title'), pfp=pfp(hero.select_one('svg.pfp')), av=av_src(hero.select_one('.hm-hero-av img')), venues=venues_of(hero.select_one('.pf-marks').get('aria-label')),
           pnl30=num(hero.select_one('.hm-hero-pnl b').get_text()), roi30=num(hero.select('.hm-chip b')[0].get_text()), win=num(hero.select('.hm-chip b')[1].get_text()))
         featured = slug.lower()
+        pl = hero.select_one('.hm-hero-curve polyline')  # the 30-day pnl curve fomo.family draws for the featured trader
+        if pl is not None:
+            ys = [float(pt.split(',')[1]) for pt in pl['points'].split()]
+            T(slug, curve30=[round(1 - y / 150, 4) for y in ys])  # 0 = bottom of the box, 1 = top
+        gl = hero.select_one('.hm-hero-glow')
+        m2 = re.search(r'rgba?\([^)]*\)', gl.get('style', '')) if gl is not None else None
+        if m2: T(slug, glow=m2.group(0))
     for sec in s.select('section.hm-sec'):
         name = sec.find('h2').get_text(strip=True); ids = []
         for art in sec.select('article.tc'):
@@ -217,7 +224,11 @@ def coins_page(s):
 
 board, total, coin_order = [], None, []
 args = sys.argv[1:]; at = None
-if args and args[0] == '--at': at = args[1]; args = args[2:]
+tracked = None
+while args and args[0] in ('--at', '--tracked'):
+    if args[0] == '--at': at = args[1]
+    else: tracked = int(args[1].replace(',', ''))
+    args = args[2:]
 at = datetime.datetime.fromisoformat(at.replace('Z', '+00:00')) if at else datetime.datetime.now(datetime.timezone.utc)
 for f in args:
     raw = open(f, encoding='utf-8').read()
@@ -236,7 +247,7 @@ for t in tokens.values():
 for th in theses:
     if th['token'] not in tokens: th['token'] = None
 
-data = {'asOf': at.date().isoformat(), 'asOfTs': int(at.timestamp() * 1000), 'source': 'fomo.family public leaderboard', 'avOrigin': AV_ORIGIN, 'trackedTotal': total,
+data = {'asOf': at.date().isoformat(), 'asOfTs': int(at.timestamp() * 1000), 'source': 'fomo.family public leaderboard', 'avOrigin': AV_ORIGIN, 'trackedTotal': tracked or total,
         'featured': featured, 'board': board, 'traders': list(traders.values()), 'hl': list(hl.values()), 'tokens': [tokens[k] for k in coin_order] + [t for k, t in tokens.items() if k not in coin_order],
         'perps': perps, 'theses': theses, 'buys': buys, 'rails': rails}
 js = ('/* Fomo+ terminal · snapshot of the public fomo.family leaderboard (traders, coins, theses), saved ' + data['asOf'] + '.\n'
