@@ -22,6 +22,14 @@ window.FOMO_DEPOSIT = {
   //    Required for B (without it the page can't tell you who sent what). Optional for A.
   claimEndpoint: '',
 
+  // The account's cash balance on the portfolio page (what deposits credited, minus what copies and buys spent).
+  //    GET  {balanceEndpoint}   header Authorization: Bearer <privy access token>
+  //    →    { "cash": 123.45 }   (usd). Empty shows "—" instead of a number, so nobody sees a balance that isn't real.
+  balanceEndpoint: '',
+
+  // Where "withdraw" sends people. A support or withdrawal form URL. Empty opens the support page.
+  withdrawUrl: '',
+
   // The "how to buy solana" video. A YouTube/Vimeo/Loom EMBED url (…/embed/…) or a direct .mp4. Empty shows a placeholder.
   howToBuySolVideo: '',
 

@@ -334,44 +334,89 @@
   };
 
   // ------------------------------------------------------------------ portfolio
-  async function balance(u) {
-    if (!u.addr) return null;
-    try {
-      if (u.chain === 'solana') {
-        const r = await fetch('https://api.mainnet-beta.solana.com', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'getBalance', params: [u.addr] }) }).then((x) => x.json());
-        return r.result ? (r.result.value / 1e9).toFixed(3) + ' SOL' : null;
-      }
-      if (window.ethereum) { const w = await window.ethereum.request({ method: 'eth_getBalance', params: [u.addr, 'latest'] }); return (parseInt(w, 16) / 1e18).toFixed(4) + ' ETH'; }
-    } catch (_) {}
-    return null;
-  }
+  const GEAR = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>';
+  const PEN = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4zM14 6l4 4"/></svg>';
+  const INFO = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5h.01"/></svg>';
+  const pvEmpty = (t, s, cta) => '<div class="pv-empty"><i></i><b>' + t + '</b><span>' + s + '</span>' + (cta || '') + '</div>';
+  const findBtn = (t) => '<a class="btn sm" href="/terminal/traders" data-link>' + (t || 'find a trader') + '</a>';
+  const WIN = { '24h': '24h', '7d': '7d', '30d': '30d', all: 'all time' };
   P.portfolio = {
     title: 'portfolio', nav: 'portfolio',
     render() {
-      const u = UI.user;
-      if (!u) return '<div class="page"><div class="pf-hero"><div class="pf-hero-in"><div class="pf-ic" style="display:grid;place-items:center"><img src="/logo/mark.svg" alt="" style="width:60%;opacity:.5;border-radius:12px"></div><div><h1>your portfolio</h1><p class="dim" style="margin:0">sign in to see your balance, the traders you copy and your favourite coins.</p></div><div class="pf-r">copy pnl<span class="big">$0.00</span></div></div>' +
-        '<div class="pf-chart">' + U.area([1, 1.1, 1, 1.2, 1.15, 1.3, 1.25, 1.4], { w: 900, h: 130, color: '#3c4068', op: .2, dash: true }) + '</div><div class="pf-stats"><div><span>balance</span><b>—</b></div><div><span>copying</span><b>0 traders</b></div><div><span>favourites</span><b>' + (UI.favList('t').length + UI.favList('c').length) + '</b></div><button type="button" class="btn pri lg" data-h="signin">sign in</button></div></div>' +
-        '<div class="g2 locked"><div class="panel"><h3>copying</h3><div class="ghost-lines"><i style="width:80%"></i><i style="width:60%"></i><i style="width:70%"></i></div></div><div class="panel"><h3>positions</h3><div class="ghost-lines"><i style="width:70%"></i><i style="width:85%"></i><i style="width:50%"></i></div></div></div></div>';
-      const cps = UI.copies.map((c) => ({ c, t: D.trader(c.trader) })).filter((x) => x.t);
-      const ft = UI.favList('t').map(D.trader).filter(Boolean), fc = UI.favList('c').map(D.tokenById).filter(Boolean);
-      return '<div class="page"><div class="pf-hero"><div class="pf-hero-in"><div class="pf-ic">' + U.av(u.addr) + '</div><div style="min-width:0"><h1 class="ell">' + e(UI.uName(u)) + '</h1><div class="row dim" style="font-size:12.5px">' + (u.addr ? U.chain(u.chain).svg(14) + e(U.chain(u.chain).n) + ' · ' + e(u.wallet) + '<button type="button" class="ibtn" data-h="copyText" data-v="' + e(u.addr) + '" title="copy address" style="width:24px;height:24px">' + U.copyIc + '</button>' : e(UI.uVia(u))) + '</div></div><div class="pf-r">wallet balance<span class="big" id="pfBal">…</span></div></div>' +
-        '<div class="pf-chart">' + U.area([1, 1.02, 1.01, 1.03, 1.02, 1.04], { w: 900, h: 130, color: '#5a58e8', op: .2 }) + '</div><div class="pf-stats"><div><span>copying</span><b>' + cps.length + ' trader' + (cps.length === 1 ? '' : 's') + '</b></div><div><span>daily copy budget</span><b>$' + U.int(cps.reduce((a, x) => a + x.c.maxDay, 0)) + '</b></div><div><span>favourites</span><b>' + (ft.length + fc.length) + '</b></div><a class="btn ghost" href="/terminal/traders" data-link>find traders</a><button type="button" class="btn ghost" data-h="acct">account</button></div></div>' +
-        '<div class="g2"><div class="panel"><h3>copying <span class="dim" style="font-size:12px">settings saved in this browser</span></h3>' + (cps.length ? cps.map((x) => '<div class="pl-row">' + who(x.t, 30) + '<div class="r"><b>$' + x.c.amt + ' / trade</b><small>max $' + x.c.maxDay + '/day · sl ' + x.c.sl + '% · tp ' + x.c.tp + '%</small></div><button type="button" class="btn sm ghost" data-h="copy" data-v="' + e(x.t.id) + '">edit</button></div>').join('') : P.empty('not copying anyone yet', '<a class="lnk" href="/terminal/traders" data-link style="text-decoration:underline">browse traders</a> and hit copy.')) + '</div>' +
-        '<div class="panel"><h3>favourite coins</h3>' + (fc.length ? fc.map((c) => '<div class="pl-row">' + coin(c, 28) + '<div class="r"><b>' + U.usd(c.mcap) + '</b><small class="' + U.cls(c.ch.h24) + '">' + U.pct(c.ch.h24) + ' 24h</small></div>' + actsC(c) + '</div>').join('') : P.empty('no favourite coins', 'tap the ☆ on any coin.')) + '</div>' +
-        '<div class="panel"><h3>favourite traders</h3>' + (ft.length ? ft.map((t) => '<div class="pl-row">' + who(t, 30) + '<div class="r"><b class="' + U.cls(t.pnl[30]) + '">' + U.usd(t.pnl[30], { sign: true }) + '</b><small>30d pnl</small></div>' + UI.copyBtn(t) + '</div>').join('') : P.empty('no favourite traders', 'tap the ☆ on any trader.')) + '</div>' +
-        '<div class="panel"><h3>recent moves from your traders</h3><div class="feed" id="pfFeed">' + pfFeed() + '</div></div></div></div>';
+      const u = UI.user, st = S.pv || (S.pv = { win: '24h', pos: 'open', sort: 'size', cp: 'live', act: 'all', skip: false });
+      let joined = '';
+      if (u) { let j = u.joined || U.load('joined:' + u.id, null); if (!j) { j = Date.now(); U.save('joined:' + u.id, j); } joined = new Date(j).toLocaleString('en-US', { month: 'short', year: 'numeric' }).toLowerCase(); }
+      const cps = u ? UI.copies.map((c) => ({ c, t: D.trader(c.trader) })).filter((x) => x.t) : [];
+      const hero = '<section class="pv-hero"><div class="pv-top"><div class="pv-id">' +
+        (u ? '<button type="button" class="pv-av" data-h="editProfile" title="edit profile">' + UI.uAv(u, 88) + '<span class="pv-pen">' + PEN + '</span></button>' : '<span class="pv-av"><img src="/logo/mark.svg" alt="" style="width:56%;opacity:.55;border-radius:12px"></span>') +
+        '<div style="min-width:0"><div class="pv-nm"><h1 class="ell">' + (u ? e(UI.uName(u)) : 'your portfolio') + '</h1>' +
+        (u ? '<a class="pv-ib" href="/terminal/settings" data-link title="settings" aria-label="settings">' + GEAR + '</a><a class="pv-ib" href="/terminal/invite" data-link title="invite friends" aria-label="invite friends">' + GIFT + '</a>' : '') + '</div>' +
+        '<small>' + (u ? 'joined <b>' + joined + '</b>' : 'sign in to see your balance, your copies and your trades.') + '</small></div></div>' +
+        '<div class="pv-pnl"><div class="pv-pr"><span class="pv-d">$0.00</span>' + UI.seg('pvWin', Object.keys(WIN).map((k) => [k, k]), st.win) + '</div><b class="pv-big num">$0.00</b><small>realized pnl · ' + WIN[st.win] + ' <span class="pv-i" title="profit from positions the engine closed for you in this window, after fees. open positions count once they close.">' + INFO + '</span></small></div></div>' +
+        '<div class="pv-curve"><p>nothing sold in this window yet: the curve moves when a position closes.</p></div>' +
+        '<div class="pv-bar"><div><small>cash</small><b class="num" id="pvCash">' + (u ? '—' : '$0.00') + '</b></div><div class="pv-acts">' +
+        (u ? '<button type="button" class="btn ghost" data-h="withdraw">withdraw</button><button type="button" class="btn" data-h="deposit">deposit</button>' : '<button type="button" class="btn" data-h="signin">sign in</button>') + '</div></div></section>';
+      const pos = '<section class="panel pv-p"><div class="pv-h"><h3>your positions <span class="dim">0</span></h3></div><div class="pv-ctl">' + UI.seg('pvPos', [['open', 'open'], ['closed', 'closed']], st.pos) +
+        '<span class="pv-sort"><span class="dim">sort by</span>' + UI.seg('pvSort', [['size', 'size ↓'], ['pnl', 'pnl'], ['date', 'date']], st.sort) + '</span></div>' +
+        (st.pos === 'open' ? pvEmpty('no open position', 'your next copied or bought token opens one.', findBtn()) : pvEmpty('no closed position', 'positions land here once they are sold.', findBtn())) + '</section>';
+      const cpl = st.cp === 'live' && cps.length ? '<div class="pv-cps">' + cps.map((x) => '<div class="pl-row">' + who(x.t, 30) + '<div class="r"><b>$' + x.c.amt + ' / trade</b><small>max $' + x.c.maxDay + '/day · sl ' + x.c.sl + '% · tp ' + x.c.tp + '%</small></div><button type="button" class="btn sm ghost" data-h="copy" data-v="' + e(x.t.id) + '">edit</button></div>').join('') + '</div>'
+        : st.cp === 'live' ? pvEmpty('no copy yet', 'pick a trader, set a size, every buy they make is yours.', findBtn()) : pvEmpty('no closed copy', 'copies you stop show up here with what they made.', '');
+      const cpp = '<section class="panel pv-c"><div class="pv-h"><div><h3>copies <span class="pv-i" title="every trader you copy, with the settings the engine uses for them.">' + INFO + '</span></h3><small class="dim">your copy settings, as the engine runs them.</small></div>' + UI.seg('pvCp', [['live', 'live'], ['closed', 'closed']], st.cp) + '</div>' + cpl + '</section>';
+      const act = '<section class="panel pv-a"><div class="pv-h"><h3>activity <i class="pv-live" aria-hidden="true"></i></h3><div class="pv-ctl r"><label class="pv-sw"><input type="checkbox" id="pvSkip"' + (st.skip ? ' checked' : '') + '><i></i><span>show skipped</span></label>' +
+        UI.seg('pvAct', [['all', 'all'], ['buys', 'buys'], ['sells', 'sells'], ['orders', 'orders']], st.act) + '</div></div>' +
+        '<p class="pv-note">nothing yet: every buy or sell the engine runs for you lands here the second it happens. skipped trades are hidden: turn on « show skipped » to see them.' + (cps.length ? ' the copy engine is switching on soon, your settings are saved.' : '') + '</p><div class="pv-cta">' + findBtn('find a trader to copy').replace('btn sm', 'btn sm ghost') + '</div></section>';
+      return '<div class="page pv">' + hero + '<div class="pv-grid">' + pos + '<div class="pv-rc">' + cpp + act + '</div></div><p class="pv-fine">fomo+ · trading involves risk. not financial advice.</p></div>';
     },
-    mount() {
-      if (UI.user) balance(UI.user).then((b) => { const el = document.getElementById('pfBal'); if (el) el.textContent = b || '—'; });
-      UI.h.fx = (v, el) => el.closest('.fi').classList.toggle('open');
-    },
-    on: { activity() { const f = document.getElementById('pfFeed'); if (f) f.innerHTML = pfFeed(); } }
+    mount(root) {
+      const st = S.pv, re = () => UI.nav(location.pathname, true);
+      ['win', 'pos', 'sort', 'cp', 'act'].forEach((k) => { UI.h['pv' + k[0].toUpperCase() + k.slice(1)] = (v) => { st[k] = v; re(); }; });
+      const sk = root.querySelector('#pvSkip'); if (sk) sk.addEventListener('change', () => { st.skip = sk.checked; });
+      if (UI.user && UI.cash) UI.cash().then((c) => { const el = document.getElementById('pvCash'); if (el && c != null) el.textContent = U.usd(c); });
+      UI.onCopy = re;
+    }
   };
-  function pfFeed() {
-    const mine = new Set(UI.copies.map((c) => c.trader).concat(UI.favList('t')));
-    const l = D.activity.filter((x) => mine.has(x.trader)).slice(0, 8);
-    return l.length ? l.map((x) => evItem(x)).join('') : P.empty('quiet for now', 'moves from traders you copy or favourite appear here.');
-  }
+
+  // ------------------------------------------------------------------ settings
+  const SETS = () => Object.assign({ copying: true, man: { amt: 25, tp: 100, sl: 30 }, ex: { mev: true, impact: 15, rebuy: false, maxPos: 10, cool: 0, exit: 'mirror' } }, U.load('settings', {}));
+  const sw = (id, on, label) => '<label class="pv-sw"><input type="checkbox" id="' + id + '"' + (on ? ' checked' : '') + '><i></i>' + (label ? '<span>' + label + '</span>' : '') + '</label>';
+  const nin = (id, label, v, unit) => '<label class="st-f"><span>' + label + '</span><div class="inp-w"><input class="inp" id="' + id + '" type="number" min="0" step="any" value="' + v + '"><span>' + unit + '</span></div></label>';
+  P.settings = {
+    title: 'settings', nav: 'portfolio',
+    render() {
+      if (!UI.user) return '<div class="page"><div class="st-hd"><a href="/terminal/portfolio" data-link class="backarrow" aria-label="back"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m10 3-5 5 5 5"/></svg></a><h1>settings</h1></div>' + P.empty('sign in to change your settings', '<button type="button" class="btn sm" data-h="signin" style="margin-top:12px">sign in</button>') + '</div>';
+      const c = SETS(), cps = UI.copies.map((x) => ({ c: x, t: D.trader(x.trader) })).filter((x) => x.t);
+      const sec = (k, t, s, body) => '<details class="st-s" data-k="' + k + '"' + (S.stOpen === k ? ' open' : '') + '><summary><div><b>' + t + '</b><span>' + s + '</span></div><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m4 6 4 4 4-4"/></svg></summary><div class="st-b">' + body + '</div></details>';
+      const saved = '<p class="st-n">saved in this browser. the copy engine uses them when it switches on.</p>';
+      return '<div class="page st"><div class="st-hd"><a href="/terminal/portfolio" data-link class="backarrow" aria-label="back"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m10 3-5 5 5 5"/></svg></a><h1>settings</h1></div>' +
+        sec('copying', 'copying', 'turn every copy on or off at once, or edit all your copies together.',
+          '<div class="st-row"><div><b>all copies</b><small>' + (cps.length ? cps.length + ' trader' + (cps.length === 1 ? '' : 's') : 'you are not copying anyone yet') + '</small></div>' + sw('stCopying', c.copying) + '</div>' +
+          (cps.length ? cps.map((x) => '<div class="pl-row">' + who(x.t, 28) + '<div class="r"><b>$' + x.c.amt + ' / trade</b><small>max $' + x.c.maxDay + '/day · sl ' + x.c.sl + '% · tp ' + x.c.tp + '%</small></div><button type="button" class="btn sm ghost" data-h="copy" data-v="' + e(x.t.id) + '">edit</button></div>').join('') : '<a class="btn sm" href="/terminal/traders" data-link>find a trader</a>') + saved) +
+        sec('limits', 'limit orders', 'every order you set: armed, paused, filled, cancelled. cancel or resume.', pvEmpty('no limit orders', 'set one from any coin page and it shows up here.', '')) +
+        sec('tpsl', 'take profit & stop loss', 'what watches each open position, its cost, who opened it, sell or change it.', pvEmpty('no open position', 'each position the engine opens gets its take profit and stop loss here.', '')) +
+        sec('manual', 'manual buys', 'your defaults when you buy on your own: size, take profit, stop loss.',
+          '<div class="st-grid">' + nin('stAmt', 'size per buy', c.man.amt, 'usd') + nin('stTp', 'take profit', c.man.tp, '%') + nin('stSl', 'stop loss', c.man.sl, '%') + '</div>' + saved) +
+        sec('exec', 'execution', 'anti-mev, impact guard, re-buys, max positions, cooldown, exit style.',
+          '<div class="st-row"><div><b>anti-mev</b><small>send buys through protected routes so they are harder to sandwich.</small></div>' + sw('stMev', c.ex.mev) + '</div>' +
+          '<div class="st-row"><div><b>re-buys</b><small>copy a trader when they buy more of a coin you already hold.</small></div>' + sw('stRebuy', c.ex.rebuy) + '</div>' +
+          '<div class="st-grid">' + nin('stImpact', 'impact guard · skip if price impact is over', c.ex.impact, '%') + nin('stMax', 'max open positions', c.ex.maxPos, '') + nin('stCool', 'cooldown between buys of one coin', c.ex.cool, 'min') +
+          '<label class="st-f"><span>exit style</span><select class="inp" id="stExit">' + [['mirror', 'mirror the trader’s sells'], ['tpsl', 'only my take profit and stop loss'], ['both', 'whichever comes first']].map((o) => '<option value="' + o[0] + '"' + (c.ex.exit === o[0] ? ' selected' : '') + '>' + o[1] + '</option>').join('') + '</select></label></div>' + saved) +
+        sec('export', 'export', 'every buy and sell the engine ran for you, as a spreadsheet.', '<div class="st-row"><div><b>trades.csv</b><small>no trades yet. the file has every column ready, and fills up once the engine runs.</small></div><button type="button" class="btn sm ghost" data-h="stCsv">download</button></div>') +
+        sec('cards', 'trade cards', 'the replays of your closed trades: play, share, save.', pvEmpty('no closed trades yet', 'every closed trade gets a card you can share.', '')) + '</div>';
+    },
+    mount(root) {
+      const save = (fn) => { const c = SETS(); fn(c); U.save('settings', c); UI.toast('saved'); };
+      root.querySelectorAll('details.st-s').forEach((d) => d.addEventListener('toggle', () => { if (d.open) { S.stOpen = d.dataset.k; root.querySelectorAll('details.st-s').forEach((o) => { if (o !== d) o.open = false; }); } }));
+      const on = (id, fn) => { const el = root.querySelector('#' + id); if (el) el.addEventListener('change', () => save((c) => fn(c, el.type === 'checkbox' ? el.checked : el.tagName === 'SELECT' ? el.value : Math.max(0, +el.value || 0)))); };
+      on('stCopying', (c, v) => { c.copying = v; }); on('stMev', (c, v) => { c.ex.mev = v; }); on('stRebuy', (c, v) => { c.ex.rebuy = v; });
+      on('stAmt', (c, v) => { c.man.amt = v; }); on('stTp', (c, v) => { c.man.tp = v; }); on('stSl', (c, v) => { c.man.sl = v; });
+      on('stImpact', (c, v) => { c.ex.impact = v; }); on('stMax', (c, v) => { c.ex.maxPos = Math.round(v); }); on('stCool', (c, v) => { c.ex.cool = v; }); on('stExit', (c, v) => { c.ex.exit = v; });
+      UI.h.stCsv = () => {
+        const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['time,side,coin,chain,amount_usd,price,tokens,fee_usd,trader,tx\n'], { type: 'text/csv' }));
+        a.download = 'fomo-plus-trades.csv'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+      };
+      UI.onCopy = () => UI.nav(location.pathname, true);
+    }
+  };
 
   // ------------------------------------------------------------------ $FOMO+ token page
   P.token = {
@@ -505,7 +550,7 @@
     ['what is the fomo+ terminal?', 'a live board of the traders worth watching on fomo, pump.fun and hyperliquid, the coins they’re in, and a one-tap way to copy them at a size you choose.'],
     ['is the data real?', 'coin prices, market caps, volumes, liquidity and perps markets are live from dexscreener and hyperliquid. the trader board, their trades and theses are sample data while the fomo+ indexer is being finished, and are marked “sample”.'],
     ['how does copying work?', 'pick a trader, set an amount per trade, a daily cap, stop loss and take profit. your settings are saved, their moves land in your inbox, and automatic execution switches on with the fomo+ copy engine.'],
-    ['where does my deposit go?', 'into fomo+ secure storage, credited to your account. it’s the balance your copies and buys run on. connecting a wallet to sign in only shares its public address, and fomo+ never asks for your seed phrase.'],
+    ['where does my deposit go?', 'into fomo+ secure storage, credited to your account. it’s the balance your copies and buys run on. fomo+ never asks for your seed phrase.'],
     ['what’s heat?', 'a 0–100 score from a coin’s buys, volume, dexscreener boosts and how many tracked traders hold it. high heat means attention, not safety.'],
     ['keyboard shortcuts?', 'press / or ctrl+k to search anything, esc to close panels.']
   ];
@@ -519,7 +564,7 @@
     ['does it expire?', 'no. the rate is locked on your friend’s account the day they join, and it lasts as long as they trade.'],
     ['when can i claim?', 'from $5, paid in usdc to your wallet. rewards start accruing when the fomo+ copy engine switches on, links you share now already count.'],
     ['when does a friend count?', 'when they start with your link. an account is attached to its referrer when it’s created and never changes after that. you can’t refer yourself.'],
-    ['what’s my code?', 'it comes from your wallet address, so it’s yours for good. sign in and it shows up here with your link.']
+    ['what’s my code?', 'your fomo+ name. you pick it when you sign up, and it’s yours for good. sign in and it shows up here with your link.']
   ];
   const rwCode = (u) => u ? u.name || String(u.addr || u.id || '').replace(/^0x/, '').replace(/^.*:/, '').replace(/[^a-z0-9]/gi, '').slice(u.addr ? 0 : -7).slice(0, 7).toLowerCase() : '';
   const rwLink = (u) => location.origin + '/terminal?ref=' + rwCode(u);
@@ -613,7 +658,18 @@
 
   P.help = { title: 'help', nav: 'help', render() { return '<div class="page"><div class="ph"><h1>help.</h1><p>quick answers. still stuck? <a class="lnk" href="/terminal/support" data-link style="text-decoration:underline">talk to us</a>.</p></div><div class="prose">' + FAQ.map((f, i) => '<details class="faq"' + (i === 0 ? ' open' : '') + '><summary>' + f[0] + '</summary><p>' + f[1] + '</p></details>').join('') + '<p class="dim" style="font-size:12.5px;margin-top:20px">crypto is risky, you can lose money. nothing in the terminal is financial advice.</p></div></div>'; } };
   const rc = (href, ic, t, s, ext) => '<a class="rcard" href="' + href + '"' + (ext ? ' target="_blank" rel="noopener"' : ' data-link') + '><span class="ic">' + ic + '</span><b>' + t + '</b><span>' + s + '</span></a>';
-  P.resources = { title: 'resources', nav: 'resources', render() { return '<div class="page"><div class="ph"><h1>resources.</h1><p>learn the terminal, and the tools it pulls from.</p></div><div class="rgrid">' + rc('/features.html', '✦', 'fomo+ features', 'everything fomo+ does, in one page.', true).replace(' target="_blank" rel="noopener"', '') + rc('/results.html', '★', 'members’ wall', 'results from the fomo+ community.').replace(' data-link', '') + rc('/terminal/help', '?', 'terminal faq', 'how copying, heat and the inbox work.') + rc('https://dexscreener.com', U.zapSvg, 'dexscreener', 'where the live coin data comes from.', true) + rc('https://app.hyperliquid.xyz', '≈', 'hyperliquid', 'the perps venue behind the perps board.', true) + rc('https://pump.fun', '⬭', 'pump.fun', 'the launchpad half the trenches trade on.', true) + '</div></div>'; } };
+  const TIC = { calculator: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M8.5 7h7M8.5 11.5h.01M12 11.5h.01M15.5 11.5h.01M8.5 15h.01M12 15h.01M15.5 15v2.5"/></svg>',
+    'live data': '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l2.5-6 5 12L17 12h4"/></svg>',
+    'in the terminal': '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="15" rx="2.5"/><path d="m7.5 10 3 2.5-3 2.5M13 15h3.5"/></svg>' };
+  P.resources = { title: 'resources', nav: 'resources', render() {
+    const T = window.FOMO_TOOLS || [];
+    const tool = (t) => { const inT = /^\/terminal/.test(t.href); return '<a class="rcard rtool" href="' + e(t.href) + '"' + (inT ? ' data-link' : '') + '><span class="ic">' + (TIC[t.tag] || '✦') + '</span><small class="rtag">' + e(t.tag) + '</small><b>' + e(t.title) + '</b><span>' + e(t.desc) + '</span></a>'; };
+    const sec = (h, s, body) => '<section class="rsec"><div class="rhd"><h2>' + h + '</h2>' + (s ? '<span class="dim">' + s + '</span>' : '') + '</div>' + body + '</section>';
+    return '<div class="page"><div class="ph"><h1>resources.</h1><p>free calculators, live trackers and guides. every tool also has its own page on <a class="lnk" href="/resources" style="text-decoration:underline">fomo+ resources</a>.</p></div>' +
+      sec('free tools', 'no sign in needed', '<div class="rgrid">' + T.filter((t) => !/^\/terminal/.test(t.href)).map(tool).join('') + '</div>') +
+      sec('learn', '', '<div class="rgrid">' + rc('/research', '◎', 'research', 'what actually happens when you copy a trader, measured by venue.', true).replace(' target="_blank" rel="noopener"', '') + rc('/compare', '⇄', 'compare', 'fomo+ next to terminals, bots and wallet trackers, fact by fact.', true).replace(' target="_blank" rel="noopener"', '') + rc('/blog', '✎', 'blog', 'guides on picking traders, sizing trades and funding.', true).replace(' target="_blank" rel="noopener"', '') + rc('/terminal/help', '?', 'terminal faq', 'how copying, heat, deposits and the inbox work.') + rc('/features.html', '✦', 'fomo+ features', 'everything fomo+ does, in one page.', true).replace(' target="_blank" rel="noopener"', '') + rc('/results.html', '★', 'members’ wall', 'results from the fomo+ community.', true).replace(' target="_blank" rel="noopener"', '') + '</div>') +
+      sec('where the data comes from', '', '<div class="rgrid">' + rc('https://dexscreener.com', U.zapSvg, 'dexscreener', 'live coin prices, market caps and liquidity.', true) + rc('https://app.hyperliquid.xyz', '≈', 'hyperliquid', 'the perps venue behind the perps board.', true) + rc('https://pump.fun', '⬭', 'pump.fun', 'the launchpad half the trenches trade on.', true) + '</div>') + '</div>';
+  } };
   P.support = { title: 'support', nav: 'support', render() { return '<div class="page"><div class="ph"><h1>support.</h1><p>something broken or a question we didn’t answer?</p></div><div class="rgrid">' + rc('/terminal/help', '?', 'read the faq', 'most questions are answered here.') + '<button type="button" class="rcard" data-h="ask" style="text-align:left"><span class="ic"><img src="/logo/mark.svg" alt="" style="width:22px;border-radius:6px"></span><b>ask fomo+</b><span>the assistant knows the board and every live coin.</span></button>' + rc('/', '←', 'fomo+ home', 'back to the main fomo+ site.').replace(' data-link', '') + '</div><p class="note" style="margin-top:18px">we will never dm you first or ask for your seed phrase. anyone who does is a scammer.</p></div>'; } };
   P.notFound = { title: 'not found', nav: '', render() { return '<div class="page">' + P.empty('page not found', '<a class="lnk" href="/terminal" data-link style="text-decoration:underline">back to the terminal</a>') + '</div>'; } };
 })();

@@ -247,12 +247,12 @@
       if (step < 0) { m.innerHTML = intro(step + 3); return; }
       if (step === 0) {
         const opt = (v) => '<button type="button" class="pf-o' + (v === pf.pfp ? ' on' : '') + '" data-pfp="' + (typeof v === 'number' ? v : 'up') + '" aria-label="avatar">' + UI.pfpHtml(v, 40) + '</button>';
-        m.innerHTML = '<div class="ob-head">' + dots(3, 6) + '<button type="button" class="mx" data-x aria-label="close">' + U.closeIc + '</button></div><div class="ob-body"><span class="tag ob-tag">step 1 · make it yours</span>' +
+        m.innerHTML = '<div class="ob-head">' + (opts.edit ? '<b class="ob-ht">edit profile</b>' : dots(3, 6)) + '<button type="button" class="mx" data-x aria-label="close">' + U.closeIc + '</button></div><div class="ob-body">' + (opts.edit ? '' : '<span class="tag ob-tag">step 1 · make it yours</span>') +
           '<div class="ob-t"><b>your name and your mark.</b><span>they show on your pnl cards, your invite link, everywhere you show up.</span></div>' +
           '<div class="pf-row"><span class="pf-big">' + UI.pfpHtml(pf.pfp, 84) + '</span><div class="pf-col"><span class="dim">profile picture</span><div class="pf-picks">' + (typeof pf.pfp === 'string' ? opt(pf.pfp) : '') + pf.picks.map(opt).join('') +
           '<label class="pf-up" title="upload your own" aria-label="upload a picture"><input type="file" accept="image/*" hidden data-up><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M8 3v10M3 8h10"/></svg></label><button type="button" class="pf-sh" data-shuffle>shuffle</button></div></div></div>' +
           '<label class="pf-name"><span class="dim">name · your invite code, <b id="pfCode">' + e(pf.name) + '</b></span><input id="pfName" value="' + e(pf.name) + '" maxlength="32" autocomplete="off" spellcheck="false" autocapitalize="off"></label><span class="dim pf-hint" id="pfHint">' + nameHint(pf.name) + '</span></div>' +
-          '<div class="ob-foot"><button type="button" class="btn ghost ob-back" data-back>back</button><button type="button" class="btn lg ob-next" data-pnext>next</button></div>';
+          '<div class="ob-foot">' + (opts.edit ? '<span></span>' : '<button type="button" class="btn ghost ob-back" data-back>back</button>') + '<button type="button" class="btn lg ob-next" data-pnext>' + (opts.edit ? 'save' : 'next') + '</button></div>';
       } else if (step === 1) {
         const fresh = mode() === 'personal' && !U.load('depMade:' + u.id, false);
         if (!fresh) load();
@@ -314,6 +314,7 @@
         if (!/^[a-z0-9_]{3,32}$/.test(pf.name) || taken(pf.name)) { const h = m.querySelector('#pfHint'); h.classList.add('down'); m.querySelector('#pfName').focus(); return; }
         const prof = { name: pf.name, pfp: pf.pfp }; U.save('prof:' + u.id, prof);
         UI.user = Object.assign({}, UI.user, prof); U.save('user', UI.user); UI.renderAccount();
+        if (opts.edit) { UI.closeModal(); UI.toast('profile saved'); if (UI.onAuth) UI.onAuth(); return; }
         step = 1; render(); return;
       }
       if (t.closest('[data-done]')) { UI.closeModal(); return; }
@@ -356,5 +357,18 @@
   };
   UI.deposit = () => UI.onboard(null, { topup: true });
   setTimeout(() => { const q = new URLSearchParams(location.search).get('deposit'); if (q === 'sol' && UI.user) { st.chain = 'solana'; st.coin = 'sol'; UI.deposit(); history.replaceState(null, '', location.pathname); } }, 1200);
+  UI.cash = async () => {
+    const ep = CFG().balanceEndpoint; if (!ep || !UI.user) return null;
+    try { const t = await tokenP(); const r = await fetch(ep, { headers: hdrs(t) }); if (!r.ok) return null; const j = await r.json(); return isFinite(+j.cash) ? +j.cash : null; } catch (_) { return null; }
+  };
+  UI.G.withdraw = () => {
+    const w = CFG().withdrawUrl;
+    if (w) { window.open(w, '_blank', 'noopener'); return; }
+    const m = UI.modal('', 'ob');
+    m.innerHTML = ('<div class="ob-head"><b class="ob-ht">withdraw</b><button type="button" class="mx" data-x aria-label="close">' + U.closeIc + '</button></div><div class="ob-body"><div class="ob-t"><b>withdrawals go through support for now.</b><span>tell us the amount, the coin and the address to send to. we confirm every withdrawal with you before anything moves, and we never ask for a seed phrase or a password.</span></div></div>' +
+      '<div class="ob-foot"><span></span><a class="btn lg ob-next" href="/terminal/support" data-link>contact support</a></div>');
+    m.addEventListener('click', (ev) => { if (ev.target.closest('[data-x]')) UI.closeModal(); if (ev.target.closest('a[data-link]')) UI.closeModal(); });
+  };
+  UI.G.editProfile = () => UI.onboard(null, { step: 0, edit: true });
   UI.G.deposit = () => UI.deposit();
 })();

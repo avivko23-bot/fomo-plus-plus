@@ -8,7 +8,7 @@
     [/^\/terminal\/?$/, 'home'], [/^\/terminal\/traders\/?$/, 'traders'], [/^\/terminal\/coins\/?$/, 'coins'],
     [/^\/terminal\/portfolio\/?$/, 'portfolio'], [/^\/terminal\/inbox\/?$/, 'inbox'], [/^\/terminal\/token\/?$/, 'token'],
     [/^\/terminal\/t\/(.+?)\/?$/, 'trader', ['id']], [/^\/terminal\/c\/([^/]+)\/([^/]+)\/?$/, 'coin', ['chain', 'addr']], [/^\/terminal\/p\/([^/]+)\/?$/, 'perp', ['sym']],
-    [/^\/terminal\/help\/?$/, 'help'], [/^\/terminal\/(login|signin)\/?$/, 'login'], [/^\/terminal\/(invite|rewards)\/?$/, 'invite'], [/^\/terminal\/resources\/?$/, 'resources'], [/^\/terminal\/support\/?$/, 'support']
+    [/^\/terminal\/help\/?$/, 'help'], [/^\/terminal\/(login|signin)\/?$/, 'login'], [/^\/terminal\/(invite|rewards)\/?$/, 'invite'], [/^\/terminal\/resources\/?$/, 'resources'], [/^\/terminal\/support\/?$/, 'support'], [/^\/terminal\/settings\/?$/, 'settings']
   ];
   let cur = null, curParams = {};
   const scrollMem = {};
