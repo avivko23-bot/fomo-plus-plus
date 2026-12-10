@@ -112,7 +112,7 @@
       const fs = D.series(feat, 7);
       const rail = (list, p, lab, line) => '<div class="rail">' + list.map((t, i) => traderTile(t, p, lab ? '#' + (i + 1) : '', line)).join('') + '</div>';
       return '<div class="page">' + mq() + '<div class="cols"><div class="hm-main">' +
-        '<div class="deskask"><button type="button" class="deskask-in" data-h="ask"><img src="/logo/mark.svg" alt="">ask fomo+ who to copy, what’s hot, or about any coin…</button><div class="deskask-qs">' + UI.askQs.slice(0, 4).map((q) => '<button type="button" data-h="ask" data-v="' + e(q) + '">' + e(q) + '</button>').join('') + '</div></div>' +
+        '<div class="deskask"><button type="button" class="deskask-in" data-h="ask"><img src="/logo/mark.svg" alt="">ask fomo+ who to copy, what’s hot, or about any coin…</button><div class="deskask-qs">' + UI.askQs.filter((q) => !/what’s hot right now/.test(q)).slice(0, 3).map((q) => '<button type="button" data-h="ask" data-v="' + e(q) + '">' + e(q) + '</button>').join('') + '</div></div>' +
         '<div class="hero"><div class="hero-glow"></div><div class="hero-curve">' + U.area(fs, { w: 1000, h: 170, color: '#4FE08B', op: .28, dot: true }) + '</div><span class="hero-mark">' + U.marks(feat.venues, 22) + '</span>' +
         '<div class="hero-row"><div class="hero-id"><a class="hero-av" href="' + UI.tHref(feat) + '" data-link>' + U.av(feat.id) + '</a><div style="min-width:0"><span class="hero-k">featured today · a top 5 trader, 7 d ' + UI.sample() + '</span><div class="hero-h"><a href="' + UI.tHref(feat) + '" data-link class="ell">' + e(UI.tName(feat)) + '</a><span class="chev">›</span></div><div class="row hero-acts">' + UI.copyBtn(feat, '') + UI.star('t', feat.id, 16) + '</div></div></div>' +
         '<div class="hero-nums"><span>pnl · 7 days</span><b class="big up num">' + U.usd(feat.pnl[7], { sign: true }) + '</b><div class="row hero-chips"><span class="chip">roi <b class="up">' + (feat.roi[7] == null ? '—' : U.roi(feat.roi[7])) + '</b></span><span class="chip">win rate <b>' + feat.win + '%</b></span></div></div></div></div>' +
@@ -335,6 +335,7 @@
 
   // ------------------------------------------------------------------ portfolio
   async function balance(u) {
+    if (!u.addr) return null;
     try {
       if (u.chain === 'solana') {
         const r = await fetch('https://api.mainnet-beta.solana.com', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'getBalance', params: [u.addr] }) }).then((x) => x.json());
@@ -353,7 +354,7 @@
         '<div class="g2 locked"><div class="panel"><h3>copying</h3><div class="ghost-lines"><i style="width:80%"></i><i style="width:60%"></i><i style="width:70%"></i></div></div><div class="panel"><h3>positions</h3><div class="ghost-lines"><i style="width:70%"></i><i style="width:85%"></i><i style="width:50%"></i></div></div></div></div>';
       const cps = UI.copies.map((c) => ({ c, t: D.trader(c.trader) })).filter((x) => x.t);
       const ft = UI.favList('t').map(D.trader).filter(Boolean), fc = UI.favList('c').map(D.tokenById).filter(Boolean);
-      return '<div class="page"><div class="pf-hero"><div class="pf-hero-in"><div class="pf-ic">' + U.av(u.addr) + '</div><div style="min-width:0"><h1 class="ell">' + e(U.short(u.addr)) + '</h1><div class="row dim" style="font-size:12.5px">' + U.chain(u.chain).svg(14) + e(U.chain(u.chain).n) + ' · ' + e(u.wallet) + '<button type="button" class="ibtn" data-h="copyText" data-v="' + e(u.addr) + '" title="copy address" style="width:24px;height:24px">' + U.copyIc + '</button></div></div><div class="pf-r">wallet balance<span class="big" id="pfBal">…</span></div></div>' +
+      return '<div class="page"><div class="pf-hero"><div class="pf-hero-in"><div class="pf-ic">' + U.av(u.addr) + '</div><div style="min-width:0"><h1 class="ell">' + e(UI.uName(u)) + '</h1><div class="row dim" style="font-size:12.5px">' + (u.addr ? U.chain(u.chain).svg(14) + e(U.chain(u.chain).n) + ' · ' + e(u.wallet) + '<button type="button" class="ibtn" data-h="copyText" data-v="' + e(u.addr) + '" title="copy address" style="width:24px;height:24px">' + U.copyIc + '</button>' : e(UI.uVia(u)) + ' · <button type="button" class="lnk" data-h="pfLink" style="text-decoration:underline">connect a wallet</button>') + '</div></div><div class="pf-r">wallet balance<span class="big" id="pfBal">…</span></div></div>' +
         '<div class="pf-chart">' + U.area([1, 1.02, 1.01, 1.03, 1.02, 1.04], { w: 900, h: 130, color: '#5a58e8', op: .2 }) + '</div><div class="pf-stats"><div><span>copying</span><b>' + cps.length + ' trader' + (cps.length === 1 ? '' : 's') + '</b></div><div><span>daily copy budget</span><b>$' + U.int(cps.reduce((a, x) => a + x.c.maxDay, 0)) + '</b></div><div><span>favourites</span><b>' + (ft.length + fc.length) + '</b></div><a class="btn ghost" href="/terminal/traders" data-link>find traders</a><button type="button" class="btn ghost" data-h="acct">account</button></div></div>' +
         '<div class="g2"><div class="panel"><h3>copying <span class="dim" style="font-size:12px">settings saved in this browser</span></h3>' + (cps.length ? cps.map((x) => '<div class="pl-row">' + who(x.t, 30) + '<div class="r"><b>$' + x.c.amt + ' / trade</b><small>max $' + x.c.maxDay + '/day · sl ' + x.c.sl + '% · tp ' + x.c.tp + '%</small></div><button type="button" class="btn sm ghost" data-h="copy" data-v="' + e(x.t.id) + '">edit</button></div>').join('') : P.empty('not copying anyone yet', '<a class="lnk" href="/terminal/traders" data-link style="text-decoration:underline">browse traders</a> and hit copy.')) + '</div>' +
         '<div class="panel"><h3>favourite coins</h3>' + (fc.length ? fc.map((c) => '<div class="pl-row">' + coin(c, 28) + '<div class="r"><b>' + U.usd(c.mcap) + '</b><small class="' + U.cls(c.ch.h24) + '">' + U.pct(c.ch.h24) + ' 24h</small></div>' + actsC(c) + '</div>').join('') : P.empty('no favourite coins', 'tap the ☆ on any coin.')) + '</div>' +
@@ -361,6 +362,7 @@
         '<div class="panel"><h3>recent moves from your traders</h3><div class="feed" id="pfFeed">' + pfFeed() + '</div></div></div></div>';
     },
     mount() {
+      UI.h.pfLink = () => UI.authLoad().then((A) => A.wallet()).catch(() => UI.toast('sign-in service is unreachable right now', 'bad'));
       if (UI.user) balance(UI.user).then((b) => { const el = document.getElementById('pfBal'); if (el) el.textContent = b || '—'; });
       UI.h.fx = (v, el) => el.closest('.fi').classList.toggle('open');
     },
@@ -520,7 +522,7 @@
     ['when does a friend count?', 'when they start with your link. an account is attached to its referrer when it’s created and never changes after that. you can’t refer yourself.'],
     ['what’s my code?', 'it comes from your wallet address, so it’s yours for good. sign in and it shows up here with your link.']
   ];
-  const rwCode = (u) => u ? u.addr.replace(/^0x/, '').slice(0, 7).toLowerCase() : '';
+  const rwCode = (u) => u ? String(u.addr || u.id || '').replace(/^0x/, '').replace(/^.*:/, '').replace(/[^a-z0-9]/gi, '').slice(u.addr ? 0 : -7).slice(0, 7).toLowerCase() : '';
   const rwLink = (u) => location.origin + '/terminal?ref=' + rwCode(u);
   function rwTree(el) {
     const W = Math.max(320, el.clientWidth), H = 452, r = 9, root = [W / 2, 115];
@@ -531,7 +533,7 @@
     lv.forEach((xs, i) => xs.forEach((x, j) => { const px = i === 0 ? root[0] : lv[i - 1][j >> 1] * W, py = i === 0 ? root[1] : bot[i - 1]; edges.push({ i, j, d: seg(px, py, x * W, bar[i], top[i]) }); }));
     const pools = [[[.5, .8]], [[.25, .42], [.75, .42]], [[.125, .23], [.375, .23], [.625, .23], [.875, .23]]];
     el.innerHTML = '<svg class="rw-links" width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '" aria-hidden="true"><defs><filter id="rwglow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.6"/></filter></defs><g class="ln">' + edges.map((x) => '<path class="l' + (x.i + 1) + '" d="' + x.d + '"/>').join('') + '</g><g class="fx"></g></svg>' +
-      '<div class="rw-you"><span class="rw-pfp">' + (UI.user ? U.av(UI.user.addr, 56, true) : PERS) + '</span><b>you</b></div>' +
+      '<div class="rw-you"><span class="rw-pfp">' + (UI.user ? U.av(UI.uSeed(UI.user), 56, true) : PERS) + '</span><b>you</b></div>' +
       [0, 1, 2].map((i) => '<div class="rw-band b' + (i + 1) + '" style="top:' + (bar[i] - 26) + 'px">' + pools[i].map((p) => '<span class="pool" style="left:' + p[0] * 100 + '%;width:' + p[1] * 100 + '%"></span>').join('') + '<div class="rw-rate"><b class="num">' + Math.round(RW.l[i] * 100) + '%</b><span>' + ['your friends', 'their friends', 'one level below'][i] + '</span></div></div>').join('') +
       lv.map((xs, i) => xs.map((x, j) => '<span class="rw-node" data-k="' + i + '-' + j + '" style="left:' + x * 100 + '%;top:' + (top[i] + 2) + 'px">' + PERS + '</span>').join('')).join('');
     // a comet runs from a random friend up the branch to you, then the next one starts
@@ -594,6 +596,19 @@
       const segH = (k, name) => (v) => { st[k] = +v; root.querySelectorAll('[data-h=' + name + ']').forEach((b) => { b.classList.toggle('on', b.dataset.v === v); b.setAttribute('aria-selected', b.dataset.v === v); }); upd(); };
       UI.h.rwVol = segH('vol', 'rwVol'); UI.h.rwK = segH('k', 'rwK');
       UI.h.rwCopy = () => UI.h.copyText(rwLink(UI.user));
+    }
+  };
+
+  // ------------------------------------------------------------------ login (full page)
+  P.login = {
+    title: 'log in', nav: '',
+    render() { return '<div class="loginpage"><div class="lp-card"><div class="lstep" id="lpBox"></div></div><p class="lp-fine">fomo+ · copy the best traders. crypto is risky, you can lose money.</p></div>'; },
+    mount(root) {
+      const next = new URLSearchParams(location.search).get('next');
+      const dest = next && /^\/terminal(\/|$)/.test(next) ? next : '/terminal';
+      if (UI.user) { UI.nav(dest); return; }
+      U.save('authNext', dest);
+      UI.loginCard(root.querySelector('#lpBox'), () => UI.nav(dest), { page: true, next: dest, onSkip: () => UI.nav('/terminal') });
     }
   };
 
