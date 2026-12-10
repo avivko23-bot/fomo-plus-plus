@@ -32,6 +32,12 @@
   force = true
 
 [[redirects]]
+  from = "/copy-av/*"
+  to = "https://copy.top/api/avatar/:splat"
+  status = 200
+  force = true
+
+[[redirects]]
   from = "/fomo-logo"
   to = "https://fomo.family/api/token/logo"
   status = 200

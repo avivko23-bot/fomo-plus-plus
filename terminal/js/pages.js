@@ -158,6 +158,7 @@
     let l = s.venue === 'hyperliquid' ? D.hl.slice() : D.traders.filter((t) => s.venue === 'all' || t.venues.includes(s.venue));
     if (s.chain !== 'all' && s.venue !== 'hyperliquid') l = l.filter((t) => t.chains.includes(s.chain));
     if (s.q) l = l.filter((t) => (t.name + ' ' + (t.slug || '') + ' ' + (t.handle || '') + ' ' + (t.addr || '')).toLowerCase().includes(s.q));
+    else if (s.venue !== 'hyperliquid') l = l.filter((t) => t.rank >= 0); // the board: everyone on the copy.top traders table, stats and all
     const key = { board: (t) => (t.rank >= 0 ? t.rank : null), pnl: (t) => t.pnl[30], roi: (t) => t.roi[30], win: (t) => t.win, copiers: (t) => t.copiers, upnl: (t) => t.upnl, trades: (t) => t.trades, hold: (t) => t.holdMin, bags: (t) => t.bags, vol: (t) => t.vol, name: (t) => t.name.toLowerCase() }[s.sort] || ((t) => t.pnl[30]);
     const dir = s.sort === 'board' ? -s.dir : s.dir;
     l.sort(nullsLast(key, dir));
@@ -166,7 +167,7 @@
   }
   const th = (k, lab, l, tip) => '<th class="s' + (l ? ' l' : '') + (S.tr.sort === k ? ' on' + (S.tr.dir > 0 ? ' asc' : '') : '') + '" data-h="trSort" data-v="' + k + '"' + (tip ? ' title="' + tip + '"' : '') + '>' + lab + '</th>';
   const style = (t) => (t.holdMin == null ? '' : t.holdMin < 1 ? 'scalper' : t.holdMin < 90 ? 'day trader' : 'holder');
-  const whoSub = (t) => t.kind === 'perps' ? 'hyperliquid' : [t.handle ? '@' + e(t.handle) : '', e((t.chains || []).map((c) => U.chain(c).n).join(', '))].filter(Boolean).join(' · ');
+  const whoSub = (t) => t.kind === 'perps' ? 'hyperliquid' : [t.handle ? '@' + e(t.handle) : '', e((t.chains || []).map((c) => U.chain(c).n).join(' · '))].filter(Boolean).join(' · ');
   const whoT = (t, s) => '<a class="who" href="' + UI.tHref(t) + '" data-link data-hc="t:' + e(t.id) + '">' + U.av(t.id, s || 32) + '<div style="min-width:0"><span class="row" style="gap:5px"><b class="ell">' + e(UI.tName(t)) + '</b>' + U.marks(t.venues, 14) + '</span><span class="sub">' + whoSub(t) + '</span></div></a>';
   function trCard(t) {
     const col = U.avColor(t.id), sty = style(t);
@@ -184,7 +185,7 @@
   function trBody() {
     const s = S.tr;
     if (s.tab === 'new') return nwTable();
-    const l = trList().slice(0, 400), shown = l.slice(0, s.n);
+    const l = trList(), shown = l.slice(0, s.n);
     if (!l.length) return P.empty('no traders match', 'try another venue or chain.');
     const more = l.length > s.n ? '<div class="more-row tr-sent"><button type="button" class="btn ghost" data-h="trMore">show more</button></div>' : '';
     if (s.view === 'cards') return '<div class="tgrid">' + shown.map(trCard).join('') + '</div>' + more;
@@ -192,8 +193,8 @@
     if (perps) return '<div class="tbl-w"><table class="tbl"><thead><tr><th class="l">#</th>' + th('name', 'wallet', true) + th('pnl', 'pnl 30d') + th('roi', 'roi') + '<th></th></tr></thead><tbody>' +
       shown.map((t, i) => '<tr data-href="' + UI.tHref(t) + '"><td class="rk">' + (i + 1) + '</td><td class="l">' + whoT(t) + '</td><td class="num ' + U.cls(t.pnl[30]) + '"><b>' + U.usd(t.pnl[30], { sign: true }) + '</b></td><td class="num ' + U.cls(t.roi[30]) + '">' + fd(t.roi[30] == null ? null : U.roi(t.roi[30])) + '</td><td><div class="act">' + UI.star('t', t.id, 13) + UI.copyBtn(t) + '</div></td></tr>').join('') + '</tbody></table></div>' + more;
     return '<div class="tbl-w"><table class="tbl tr-t"><thead><tr><th class="l">#</th>' + th('name', 'trader', true) + '<th class="l">coins</th>' + th('pnl', 'realized 30d') + th('upnl', 'upnl', false, 'unrealized: their open positions at the last saved price') + th('roi', 'roi') + th('win', 'win rate') + th('hold', 'holds') + th('trades', 'trades') + th('bags', 'bags') + th('vol', 'volume') + th('copiers', 'copiers', false, 'people copying them on copy, fomo’s copy app') + '<th></th></tr></thead><tbody>' +
-      shown.map((t, i) => '<tr data-href="' + UI.tHref(t) + '"><td class="rk">' + (i + 1) + '</td><td class="l">' + whoT(t) + '</td><td class="l">' + coinStack(t) + '</td><td class="num ' + U.cls(t.pnl[30]) + '"><b>' + U.usd(t.pnl[30], { sign: true }) + '</b></td><td class="num ' + U.cls(t.upnl) + '">' + U.usd(t.upnl, { sign: true }) + '</td><td class="num ' + U.cls(t.roi[30]) + '">' + fd(t.roi[30] == null ? null : U.roi(t.roi[30])) + '</td><td class="num">' + fd(t.win == null ? null : t.win + '%') + '</td>' +
-        '<td>' + U.hold(t.holdMin) + '</td><td class="num">' + U.int(t.trades) + '</td><td class="num">' + U.int(t.bags) + '</td><td class="num dim">' + U.usd(t.vol) + '</td><td class="num">' + U.count(t.copiers) + '</td><td><div class="act">' + UI.star('t', t.id, 13) + UI.copyBtn(t) + '</div></td></tr>').join('') + '</tbody></table></div>' + more;
+      shown.map((t, i) => '<tr data-href="' + UI.tHref(t) + '"><td class="rk">' + (i + 1) + '</td><td class="l">' + whoT(t) + '</td><td class="l">' + coinStack(t) + '</td><td class="num ' + U.cls(t.pnl[30]) + '"><b>' + U.usd(t.pnl[30], { sign: true }) + '</b></td><td class="num ' + U.cls(t.upnl) + '">' + U.usd(t.upnl, { sign: true }) + '</td><td class="num ' + U.cls(t.roi[30]) + '">' + (t.roi[30] == null ? '' : U.roi(t.roi[30])) + '</td><td class="num">' + (t.win == null ? '' : t.win + '%') + '</td>' +
+        '<td>' + (t.holdMin == null ? '' : U.hold(t.holdMin)) + '</td><td class="num">' + U.int(t.trades) + '</td><td class="num">' + U.int(t.bags) + '</td><td class="num dim">' + U.usd(t.vol) + '</td><td class="num">' + U.count(t.copiers) + '</td><td><div class="act">' + UI.star('t', t.id, 13) + UI.copyBtn(t) + '</div></td></tr>').join('') + '</tbody></table></div>' + more;
   }
   function nwTable() {
     const tracked = U.load('tracked', []);

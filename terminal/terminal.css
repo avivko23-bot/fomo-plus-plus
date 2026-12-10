@@ -225,6 +225,7 @@ a.src:hover { transform: translateY(-1px); background: #14162e; }
 .av { position: relative; flex: none; border-radius: 30%; overflow: hidden; display: block; }
 .av svg { width: 100%; height: 100%; display: block; }
 .av-r { border-radius: 50%; }
+.tr-t .who .av { border-radius: 50%; }
 .av-p { border-radius: 21.7%; background: #14161d; }
 .av-p img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .av-r img { width: 100%; height: 100%; object-fit: cover; transform: scale(1.08) translateY(3%); }

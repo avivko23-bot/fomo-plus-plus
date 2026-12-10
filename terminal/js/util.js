@@ -61,7 +61,7 @@
     const d = Math.round(h / 24); if (d < 30) return d + 'd';
     return new Date(t).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }).toLowerCase();
   };
-  U.hold = (mins) => (mins == null || isNaN(mins) ? '—' : mins >= 1440 ? (mins / 1440).toFixed(1).replace(/\.0$/, '') + ' d' : mins < 1 ? Math.round(mins * 60) + ' s' : mins < 60 ? Math.round(mins) + ' min' : (mins / 60).toFixed(mins < 600 ? 1 : 0).replace(/\.0$/, '') + ' h');
+  U.hold = (mins) => (mins == null || isNaN(mins) ? '—' : mins >= 1440 ? (mins / 1440).toFixed(1).replace(/\.0$/, '') + ' d' : mins < 1 ? Math.round(mins * 60) + ' s' : mins < 60 ? Math.round(mins) + ' min' : (mins / 60).toFixed(1).replace(/\.0$/, '') + ' h');
   U.short = (a) => (a && a.length > 12 ? a.slice(0, a.startsWith('0x') ? 6 : 4) + '…' + a.slice(-4) : a);
   U.day = (t) => new Date(t).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }).toLowerCase();
 

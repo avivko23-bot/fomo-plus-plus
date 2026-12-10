@@ -24,10 +24,11 @@
 
   // ------------------------------------------------------------------ traders (leaderboard snapshot)
   const INVIS = /[\s​-‏⁠﻿ㅤ]/g;
-  // trader pictures load straight from fomo.family in the visitor's browser (its avatar api answers server-side fetches with
-  // the web app instead of the image, so a proxy alone can't serve them). the netlify proxy stays as the fallback.
-  D.avUrl = (t) => (t && t.av ? 'https://fomo.family/api/avatar/' + encodeURIComponent(t.av) + '?s=lg&v=2' : null);
-  D.avAlt = (t) => (t && t.av ? '/fomo-av/' + encodeURIComponent(t.av) + '?s=lg&v=2' : null);
+  // trader pictures load straight from copy.top (where the leaderboard lives now) in the visitor's browser, then fomo.family,
+  // then the same two through our netlify proxy. a picture that fails everywhere leaves the drawn pfp under it showing.
+  D.avUrl = (t) => (t && t.av ? 'https://copy.top/api/avatar/' + encodeURIComponent(t.av) + '?r=1' : null);
+  D.avAlt = (t) => { if (!t || !t.av) return null; const a = encodeURIComponent(t.av);
+    return ['https://fomo.family/api/avatar/' + a + '?s=lg&v=2', '/copy-av/' + a + '?r=1', '/fomo-av/' + a + '?s=lg&v=2'].join(' '); };
   S.traders.forEach((r) => {
     const venues = r.venues && r.venues.length ? r.venues : [/^pf_/.test(r.av || '') ? 'pumpfun' : 'fomo'];
     const t = {

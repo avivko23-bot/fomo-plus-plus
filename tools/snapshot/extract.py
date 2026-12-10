@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
 """Build terminal/js/snapshot.js from saved copies of the public fomo.family leaderboard pages.
 
-usage: python3 tools/snapshot/extract.py [--at 2026-12-10T05:58:00Z] <home.html> <traders.html> <coins.html> [more traders/coins pages...]
+usage: python3 tools/snapshot/extract.py [--at 2026-12-10T05:58:00Z] [--base terminal/js/snapshot.js] <home.html> <traders.html> <coins.html> [more pages...]
 Every page is optional past the first; pages are told apart by their <h1>. Re-run with fresh saves to refresh.
+--base starts from an existing snapshot and lays the new pages over it: a fresh traders page replaces the board and every
+listed trader's stats and picture, everything the new pages don't cover is kept.
 """
 import json, re, sys, datetime
 from bs4 import BeautifulSoup
@@ -55,7 +57,7 @@ def av_src(img):
     return img['src'].split('?')[0][len('/api/avatar/'):]
 
 traders = {}   # key: lowercase slug
-def T(slug, **kw):
+def T(slug, _force=False, **kw):
     k = slug.lower()
     t = traders.setdefault(k, {'id': k, 'slug': slug})
     for a, v in kw.items():
@@ -63,10 +65,10 @@ def T(slug, **kw):
         if a == 'venues':
             t[a] = sorted(set(t.get(a, [])) | set(v), key=['fomo', 'pumpfun'].index)
         elif a == 'chains':
-            t[a] = list(dict.fromkeys(t.get(a, []) + v))
+            t[a] = list(dict.fromkeys(v if _force else t.get(a, []) + v))
         elif a == 'rails':
             t[a] = list(dict.fromkeys(t.get(a, []) + v))
-        elif a not in t or a in ('pnl30', 'roi30', 'win', 'holdMin'):
+        elif _force or a not in t or a in ('pnl30', 'roi30', 'win', 'holdMin'):
             t[a] = v
     return t
 
@@ -192,8 +194,9 @@ def traders_page(s):
         a = tr.select_one('a.dc-who'); slug = a['href'][3:]
         dim = a.select_one('.dim').get_text(' ', strip=True).split(' · ')
         x = dim[0][1:] if dim[0].startswith('@') else None
-        chains = [CHAIN.get(c.strip(), c.strip()) for c in dim[-1].split(',')] if dim else []
-        T(slug, name=a.select_one('.dc-wn').get_text(strip=True), x=x, chains=chains, pfp=pfp(a.select_one('svg.pfp')), av=av_src(a.select_one('img')),
+        # '@handle · elysium · solana' or '@handle · 4 chains': every part after the handle is a chain
+        chains = [CHAIN.get(c.strip(), c.strip()) for p in (dim[1:] if x else dim) for c in p.split(',') if c.strip()]
+        T(slug, _force=True, name=a.select_one('.dc-wn').get_text(strip=True), x=x, chains=chains, pfp=pfp(a.select_one('svg.pfp')), av=av_src(a.select_one('img')),
           venues=venues_of((a.select_one('.pf-marks') or {}).get('aria-label')), pnl30=num(td[2].get_text()), upnl=num(td[3].get_text()),
           roi30=num(td[4].get_text()), win=num(td[5].get_text()), holdMin=hold_min(td[6].get_text()), trades=num(td[7].get_text()),
           bags=num(td[8].get_text()), vol=num(td[9].get_text()), copyCopiers=num(td[10].get_text()), board=True)
@@ -223,10 +226,19 @@ def coins_page(s):
     return order
 
 board, total, coin_order = [], None, []
+base_board, base_total = [], None
 args = sys.argv[1:]; at = None
 tracked = None
-while args and args[0] in ('--at', '--tracked'):
+while args and args[0] in ('--at', '--tracked', '--base'):
     if args[0] == '--at': at = args[1]
+    elif args[0] == '--base':
+        b = open(args[1], encoding='utf-8').read(); b = json.loads(b[b.index('{'):b.rindex('}') + 1])
+        for t in b['traders']: t.pop('board', None); traders[t['id']] = t
+        for h in b['hl']: hl[h['addr']] = h
+        for t in b['tokens']: tokens[t['chain'] + '/' + t['addr']] = t
+        coin_order = [t['chain'] + '/' + t['addr'] for t in b['tokens']]
+        perps[:] = b['perps']; theses[:] = b['theses']; buys[:] = b['buys']; rails.update(b['rails'])
+        featured = b['featured']; base_board = b['board']; base_total = b.get('trackedTotal')
     else: tracked = int(args[1].replace(',', ''))
     args = args[2:]
 at = datetime.datetime.fromisoformat(at.replace('Z', '+00:00')) if at else datetime.datetime.now(datetime.timezone.utc)
@@ -240,6 +252,8 @@ for f in args:
     elif h1.startswith('coins'):
         coin_order += [x for x in coins_page(s) if x not in coin_order]
 
+if not board: board = base_board
+total = total or base_total
 for k in [k for k, t in tokens.items() if t['sym'] in SKIP_TOKENS]: del tokens[k]
 coin_order = [k for k in coin_order if k in tokens]
 for t in tokens.values():
