@@ -20,7 +20,7 @@ window.FOMO_DEPOSIT = {
 
   //    POST {claimEndpoint}  { chain, coin, amount, tx, address, user }  (+ Authorization: Bearer <privy token>)
   //    Required for B (without it the page can't tell you who sent what). Optional for A.
-  claimEndpoint: '',
+  claimEndpoint: '/api/deposit-claim', // netlify/functions/deposit-claim.mjs
 
   // The account's cash balance on the portfolio page (what deposits credited, minus what copies and buys spent).
   //    GET  {balanceEndpoint}   header Authorization: Bearer <privy access token>

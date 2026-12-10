@@ -118,7 +118,7 @@
   const claim = (body) => {
     const url = CFG().claimEndpoint; if (!url) return Promise.resolve(null);
     return tokenP().then((t) => fetch(url, { method: 'POST', headers: hdrs(t, true), body: JSON.stringify(Object.assign({ user: UI.user ? UI.user.id : null, email: UI.user && UI.user.email || null }, body)) }))
-      .then((r) => { if (!r.ok) throw new Error('deposit service answered ' + r.status); return r.json().catch(() => ({})); });
+      .then((r) => r.ok ? r.json().catch(() => ({})) : r.json().catch(() => ({})).then((j) => { throw new Error(j && j.error || 'deposit service answered ' + r.status); }));
   };
 
   // check a transaction hash on-chain: how much of this coin reached the deposit address in it
