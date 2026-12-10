@@ -138,9 +138,12 @@
   };
   const setUser = (u, quiet) => {
     const had = UI.user && UI.user.id;
+    u = Object.assign({}, u, U.load('prof:' + u.id, {}));
     UI.user = u; U.save('user', u); UI.renderAccount();
     if (!quiet) UI.toast('signed in' + (u.email || u.handle ? ' as ' + e(u.email || u.handle) : u.addr ? ' · ' + e(U.short(u.addr)) : ''), 'ok');
-    if (authWait) { const f = authWait; authWait = null; f(); } else if (!had && UI.onAuth) UI.onAuth();
+    const after = () => { if (authWait) { const f = authWait; authWait = null; f(); } else if (!had && UI.onAuth) UI.onAuth(); };
+    if (!quiet && UI.onboard && !U.load('ob:' + u.id, false)) { setTimeout(() => UI.onboard(after), 250); return; }
+    after();
   };
   window.addEventListener('fomo:auth', (ev) => {
     const d = ev.detail;
@@ -151,7 +154,15 @@
     } else if (d.type === 'logout') { /* handled by UI.logout */ }
     else if (d.type === 'error' && !/closed|cancel/i.test(d.error || '')) UI.toast('sign-in failed: ' + e(String(d.error).slice(0, 90)), 'bad');
   });
-  UI.uName = (u) => u ? (u.addr ? U.short(u.addr) : u.email || u.handle || 'your account') : '';
+  UI.uName = (u) => u ? (u.name || (u.addr ? U.short(u.addr) : u.email || u.handle || 'your account')) : '';
+  // profile picture: an avatar index from /terminal/av, or an uploaded picture (data url)
+  UI.pfpHtml = (v, size) => {
+    const st = 'width:' + size + 'px;height:' + size + 'px;border-radius:50%';
+    if (typeof v === 'string' && /^data:image\//.test(v)) return '<span class="av" style="' + st + '"><img src="' + v + '" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:50%"></span>';
+    const i = (+v || 0) % U.AVBG.length, b = U.AVBG[i];
+    return '<span class="av av-r" style="' + st + ';background:radial-gradient(120% 100% at 50% 0%,' + b[0] + ',' + b[1] + ')"><img src="/terminal/av/' + i + '.webp" alt="" decoding="async"></span>';
+  };
+  UI.uAv = (u, size) => u && u.pfp != null ? UI.pfpHtml(u.pfp, size) : U.av(UI.uSeed(u), size, true);
   UI.uSeed = (u) => u ? (u.addr || u.id || u.email || 'me') : 'me';
   UI.uVia = (u) => !u ? '' : u.addr ? (u.wallet || 'wallet') + ' · ' + U.chain(u.chain).n : 'signed in with ' + (u.method || 'email');
 
@@ -236,11 +247,12 @@
   UI.accountMenu = () => {
     if (!UI.user) return UI.login();
     const u = UI.user;
-    const m = UI.modal('<div style="text-align:center">' + U.av(UI.uSeed(u), 64, true).replace('class="av"', 'class="av" style="margin:4px auto 12px;width:64px;height:64px;border-radius:50%"') + '<h2 class="ell">' + e(UI.uName(u)) + '</h2><p class="lead">' + e(UI.uVia(u)) + '</p></div>' +
-      '<div class="lopts"><button type="button" class="lopt" data-a="pf">portfolio</button><a class="lopt" href="/terminal/invite" data-link data-a="inv">invite friends</a>' + (u.addr ? '<button type="button" class="lopt" data-a="cp">copy address</button>' : '') + '<button type="button" class="lopt" data-a="out" style="color:var(--down)">sign out</button></div>');
+    const m = UI.modal('<div style="text-align:center">' + UI.uAv(u, 64).replace('class="av"', 'class="av" style="margin:4px auto 12px;width:64px;height:64px;border-radius:50%"') + '<h2 class="ell">' + e(UI.uName(u)) + '</h2><p class="lead">' + e(UI.uVia(u)) + '</p></div>' +
+      '<div class="lopts"><button type="button" class="lopt" data-a="dep">deposit</button><button type="button" class="lopt" data-a="pf">portfolio</button><a class="lopt" href="/terminal/invite" data-link data-a="inv">invite friends</a>' + (u.addr ? '<button type="button" class="lopt" data-a="cp">copy address</button>' : '') + '<button type="button" class="lopt" data-a="out" style="color:var(--down)">sign out</button></div>');
     m.addEventListener('click', (ev) => {
       const a = ev.target.closest('[data-a]'); if (!a) return;
       UI.closeModal();
+      if (a.dataset.a === 'dep') setTimeout(UI.deposit, 0);
       if (a.dataset.a === 'pf') UI.go('/terminal/portfolio');
       if (a.dataset.a === 'cp') GLOBAL.copyText(u.addr);
       if (a.dataset.a === 'out') UI.logout();
@@ -248,7 +260,8 @@
   };
   UI.renderAccount = () => {
     const w = $('#sideWallet'), u = UI.user;
-    if (u) w.innerHTML = '<div class="sw-user" data-h="acct" title="' + e(u.addr || u.email || '') + '">' + U.av(UI.uSeed(u), 30, true) + '<div class="sw-meta" style="min-width:0"><div class="ell"><b>' + e(UI.uName(u)) + '</b></div><div class="dim ell" style="font-size:11px">' + e(u.addr ? u.wallet : u.method || 'account') + '</div></div></div>';
+    if (u) w.innerHTML = '<div class="sw-user" data-h="acct" title="' + e(u.addr || u.email || '') + '">' + UI.uAv(u, 30) + '<div class="sw-meta" style="min-width:0"><div class="ell"><b>' + e(UI.uName(u)) + '</b></div><div class="dim ell" style="font-size:11px">' + e(u.addr ? u.wallet : u.method || 'account') + '</div></div></div>' +
+      '<button type="button" class="sw-mini" data-h="deposit" aria-label="deposit"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M8 2.5v8M4.5 7 8 10.5 11.5 7M3 13.5h10"/></svg></button><button type="button" class="sw-btn sw-dep" data-h="deposit">deposit</button>';
     else w.innerHTML = '<p class="sw-txt">sign in to copy traders, save favourites and get alerts.</p><button type="button" class="sw-mini" data-h="signin" aria-label="sign in"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 3H3.5v10H6M10 5l3 3-3 3M13 8H6"/></svg></button><button type="button" class="sw-btn" data-h="signin">sign in</button>';
     $('#navAccountLbl').textContent = u ? 'account' : 'sign in';
     $('#navAccount').title = u ? 'account' : 'sign in';

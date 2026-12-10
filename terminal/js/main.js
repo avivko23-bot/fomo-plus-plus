@@ -8,7 +8,7 @@
     [/^\/terminal\/?$/, 'home'], [/^\/terminal\/traders\/?$/, 'traders'], [/^\/terminal\/coins\/?$/, 'coins'],
     [/^\/terminal\/portfolio\/?$/, 'portfolio'], [/^\/terminal\/inbox\/?$/, 'inbox'], [/^\/terminal\/token\/?$/, 'token'],
     [/^\/terminal\/t\/(.+?)\/?$/, 'trader', ['id']], [/^\/terminal\/c\/([^/]+)\/([^/]+)\/?$/, 'coin', ['chain', 'addr']], [/^\/terminal\/p\/([^/]+)\/?$/, 'perp', ['sym']],
-    [/^\/terminal\/help\/?$/, 'help'], [/^\/terminal\/(login|signin)\/?$/, 'login'], [/^\/terminal\/(invite|rewards)\/?$/, 'invite'], [/^\/terminal\/resources\/?$/, 'resources'], [/^\/terminal\/support\/?$/, 'support']
+    [/^\/terminal\/help\/?$/, 'help'], [/^\/terminal\/(login|signin)\/?$/, 'login'], [/^\/terminal\/card\/?$/, 'card'], [/^\/terminal\/(invite|rewards)\/?$/, 'invite'], [/^\/terminal\/resources\/?$/, 'resources'], [/^\/terminal\/support\/?$/, 'support']
   ];
   let cur = null, curParams = {};
   const scrollMem = {};
@@ -22,7 +22,7 @@
     const [pg, params] = match(location.pathname);
     cur = pg; curParams = params;
     const top = main.scrollTop;
-    document.body.classList.toggle('is-login', pg === P.login);
+    document.body.classList.toggle('is-login', pg === P.login || pg === P.card);
     main.innerHTML = pg.render(params);
     document.title = (pg.title === 'home' ? 'Fomo+ terminal' : pg.title + ' · Fomo+ terminal');
     document.querySelectorAll('.nav-i[data-nav], .top-invite').forEach((a) => a.classList.toggle('on', a.dataset.nav === pg.nav));

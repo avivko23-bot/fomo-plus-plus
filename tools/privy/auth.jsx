@@ -4,7 +4,7 @@
    Only the public App ID lives here. The App Secret is server-side only and must never be bundled. */
 import React, { useEffect, useRef } from 'react';
 import { createRoot } from 'react-dom/client';
-import { PrivyProvider, usePrivy, useLogin, useLoginWithEmail, useLoginWithSms, useLoginWithTelegram, useLoginWithOAuth, useLogout } from '@privy-io/react-auth';
+import { PrivyProvider, usePrivy, useLogin, useLoginWithEmail, useLoginWithSms, useLoginWithTelegram, useLoginWithOAuth, useLogout, useAddFunds } from '@privy-io/react-auth';
 import { toSolanaWalletConnectors } from '@privy-io/react-auth/solana';
 
 const APP_ID = 'cmxgxraby01vf0gl3drd42hie';
@@ -14,7 +14,8 @@ const emit = (type, detail) => window.dispatchEvent(new CustomEvent('fomo:auth',
 function norm(u, method) {
   if (!u) return null;
   const acc = u.linkedAccounts || [];
-  const w = u.wallet || acc.find((a) => a.type === 'wallet');
+  const ext = acc.filter((a) => a.type === 'wallet' && a.walletClientType !== 'privy');
+  const w = ext[0] || null;
   const email = (u.email && u.email.address) || (u.google && u.google.email) || (u.apple && u.apple.email) || (u.discord && u.discord.email) || null;
   const handle = (u.telegram && (u.telegram.username ? '@' + u.telegram.username : u.telegram.firstName)) || (u.discord && u.discord.username) || (u.phone && u.phone.number) || null;
   const via = method || (u.google ? 'google' : u.apple ? 'apple' : u.discord ? 'discord' : u.telegram ? 'telegram' : u.email ? 'email' : u.phone ? 'sms' : w ? 'wallet' : 'privy');
@@ -38,6 +39,7 @@ function Bridge() {
   const tg = useLoginWithTelegram(cb);
   const { login } = useLogin(cb);
   const { logout } = useLogout({ onSuccess: () => emit('logout') });
+  const { addFunds } = useAddFunds();
 
   useEffect(() => {
     Object.assign(api, {
@@ -49,6 +51,8 @@ function Bridge() {
       telegram: () => { method.current = 'telegram'; return tg.login(); },
       wallet: () => { method.current = 'wallet'; login({ loginMethods: ['wallet'], walletChainType: 'ethereum-and-solana' }); },
       logout: () => logout(),
+      // card checkout through Privy's onramp partners, paying into the user's deposit address at fomo+ custody
+      addFunds: ({ address, chain, asset, amount }) => addFunds({ destination: { address, chain, asset }, fiat: { defaultAmount: String(amount || ''), preferredPaymentMethod: 'CREDIT_DEBIT_CARD' } }),
       token: () => getAccessToken()
     });
   });
@@ -67,6 +71,7 @@ const config = {
     walletList: ['phantom', 'metamask', 'solflare'], walletChainType: 'ethereum-and-solana', showWalletLoginFirst: true
   },
   externalWallets: { solana: { connectors: toSolanaWalletConnectors() } },
+  // deposits go to fomo+ company custody, not to Privy wallets, so no embedded wallets are created
   embeddedWallets: { ethereum: { createOnLogin: 'off' }, solana: { createOnLogin: 'off' } }
 };
 

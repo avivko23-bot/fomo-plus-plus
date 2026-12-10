@@ -17,4 +17,5 @@ Privy dashboard checklist (dashboard.privy.io → your app):
 - Telegram: set your bot token in Privy, and in @BotFather run /setdomain for the bot with your site domain.
 - Allowed domains: add the site's origin(s), e.g. https://your-domain and your Netlify URL.
 - Google and Discord: Privy's default credentials work for testing; add your own OAuth clients for production.
-- Embedded wallets are off in the bridge config, so it makes no wallets on login.
+- Embedded wallets: leave them off. Deposits go to fomo+ company custody (see `terminal/js/deposit-config.js`), not to Privy wallets.
+- Account funding: enable the card (fiat) onramp so "pay by card" can open the checkout. It pays into the custody deposit address the modal shows.

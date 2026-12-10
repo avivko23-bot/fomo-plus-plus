@@ -506,7 +506,7 @@
     ['what is the fomo+ terminal?', 'a live board of the traders worth watching on fomo, pump.fun and hyperliquid, the coins they’re in, and a one-tap way to copy them at a size you choose.'],
     ['is the data real?', 'coin prices, market caps, volumes, liquidity and perps markets are live from dexscreener and hyperliquid. the trader board, their trades and theses are sample data while the fomo+ indexer is being finished, and are marked “sample”.'],
     ['how does copying work?', 'pick a trader, set an amount per trade, a daily cap, stop loss and take profit. your settings are saved, their moves land in your inbox, and automatic execution switches on with the fomo+ copy engine.'],
-    ['does fomo+ hold my funds?', 'no. signing in only shares your public wallet address. buys open a trading terminal (axiom or dexscreener) where you sign the transaction yourself.'],
+    ['where does my deposit go?', 'into fomo+ secure storage, credited to your account. it’s the balance your copies and buys run on. connecting a wallet to sign in only shares its public address, and fomo+ never asks for your seed phrase.'],
     ['what’s heat?', 'a 0–100 score from a coin’s buys, volume, dexscreener boosts and how many tracked traders hold it. high heat means attention, not safety.'],
     ['keyboard shortcuts?', 'press / or ctrl+k to search anything, esc to close panels.']
   ];
@@ -522,7 +522,7 @@
     ['when does a friend count?', 'when they start with your link. an account is attached to its referrer when it’s created and never changes after that. you can’t refer yourself.'],
     ['what’s my code?', 'it comes from your wallet address, so it’s yours for good. sign in and it shows up here with your link.']
   ];
-  const rwCode = (u) => u ? String(u.addr || u.id || '').replace(/^0x/, '').replace(/^.*:/, '').replace(/[^a-z0-9]/gi, '').slice(u.addr ? 0 : -7).slice(0, 7).toLowerCase() : '';
+  const rwCode = (u) => u ? u.name || String(u.addr || u.id || '').replace(/^0x/, '').replace(/^.*:/, '').replace(/[^a-z0-9]/gi, '').slice(u.addr ? 0 : -7).slice(0, 7).toLowerCase() : '';
   const rwLink = (u) => location.origin + '/terminal?ref=' + rwCode(u);
   function rwTree(el) {
     const W = Math.max(320, el.clientWidth), H = 452, r = 9, root = [W / 2, 115];
@@ -533,7 +533,7 @@
     lv.forEach((xs, i) => xs.forEach((x, j) => { const px = i === 0 ? root[0] : lv[i - 1][j >> 1] * W, py = i === 0 ? root[1] : bot[i - 1]; edges.push({ i, j, d: seg(px, py, x * W, bar[i], top[i]) }); }));
     const pools = [[[.5, .8]], [[.25, .42], [.75, .42]], [[.125, .23], [.375, .23], [.625, .23], [.875, .23]]];
     el.innerHTML = '<svg class="rw-links" width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '" aria-hidden="true"><defs><filter id="rwglow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.6"/></filter></defs><g class="ln">' + edges.map((x) => '<path class="l' + (x.i + 1) + '" d="' + x.d + '"/>').join('') + '</g><g class="fx"></g></svg>' +
-      '<div class="rw-you"><span class="rw-pfp">' + (UI.user ? U.av(UI.uSeed(UI.user), 56, true) : PERS) + '</span><b>you</b></div>' +
+      '<div class="rw-you"><span class="rw-pfp">' + (UI.user ? UI.uAv(UI.user, 56) : PERS) + '</span><b>you</b></div>' +
       [0, 1, 2].map((i) => '<div class="rw-band b' + (i + 1) + '" style="top:' + (bar[i] - 26) + 'px">' + pools[i].map((p) => '<span class="pool" style="left:' + p[0] * 100 + '%;width:' + p[1] * 100 + '%"></span>').join('') + '<div class="rw-rate"><b class="num">' + Math.round(RW.l[i] * 100) + '%</b><span>' + ['your friends', 'their friends', 'one level below'][i] + '</span></div></div>').join('') +
       lv.map((xs, i) => xs.map((x, j) => '<span class="rw-node" data-k="' + i + '-' + j + '" style="left:' + x * 100 + '%;top:' + (top[i] + 2) + 'px">' + PERS + '</span>').join('')).join('');
     // a comet runs from a random friend up the branch to you, then the next one starts
@@ -611,6 +611,8 @@
       UI.loginCard(root.querySelector('#lpBox'), () => UI.nav(dest), { page: true, next: dest, onSkip: () => UI.nav('/terminal') });
     }
   };
+
+  P.card = UI.cardPage;
 
   P.help = { title: 'help', nav: 'help', render() { return '<div class="page"><div class="ph"><h1>help.</h1><p>quick answers. still stuck? <a class="lnk" href="/terminal/support" data-link style="text-decoration:underline">talk to us</a>.</p></div><div class="prose">' + FAQ.map((f, i) => '<details class="faq"' + (i === 0 ? ' open' : '') + '><summary>' + f[0] + '</summary><p>' + f[1] + '</p></details>').join('') + '<p class="dim" style="font-size:12.5px;margin-top:20px">crypto is risky, you can lose money. nothing in the terminal is financial advice.</p></div></div>'; } };
   const rc = (href, ic, t, s, ext) => '<a class="rcard" href="' + href + '"' + (ext ? ' target="_blank" rel="noopener"' : ' data-link') + '><span class="ic">' + ic + '</span><b>' + t + '</b><span>' + s + '</span></a>';
