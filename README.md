@@ -34,3 +34,17 @@ bump the `?v=` on the `<link>`/`<script>` tags in all four pages with every chan
 The "Open dashboard" button is a plain link (`target="_blank"`) to the Fomo+ dashboard.
 It runs no code on any page and never reads wallets, keys, or storage.
 Point its `href` at the real dashboard URL before launch (placeholder: `https://app.fomoplus.com/`).
+
+## /terminal
+
+`terminal/` is a single-page app served at `/terminal` (Netlify rewrites `/terminal/*` to `terminal/index.html`).
+Vanilla JS, no build: `js/util.js` (formatting, svg charts, avatars), `js/data.js` (data), `js/ui.js` (wallet sign-in,
+copy and buy flows, search, hover cards, the "ask fomo+" assistant), `js/pages.js` (every page), `js/main.js` (router).
+
+- Live: coins from the DexScreener public API (boosts, profiles, token pairs, search) every 30 s, perps and candles
+  from the Hyperliquid info API every 15 s. If either can't be reached, a snapshot of real coins is shown and labelled.
+- Sample: the trader board, their trades, theses and the `$FOMO+` protocol figures are generated from a fixed seed
+  until the Fomo+ indexer is wired in, and are tagged "sample" in the UI. Swap `D.traders` / `D.activity` in
+  `data.js` for the real feed.
+- Sign-in connects Phantom, Solflare, Backpack or MetaMask (public address only). Copies, favourites and the
+  signed-in wallet live in `localStorage` (`fp.*`). Buy hands off to Axiom (Solana) or DexScreener.

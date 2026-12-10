@@ -22,3 +22,9 @@
   for = "/*.js"
   [headers.values]
     Cache-Control = "public, max-age=0, must-revalidate"
+
+# The /terminal app routes in the browser (/terminal/traders, /terminal/c/solana/…), so every path under it serves its shell.
+[[redirects]]
+  from = "/terminal/*"
+  to = "/terminal/index.html"
+  status = 200

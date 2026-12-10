@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Fomo+ terminal · copy the trenches' best traders</title>
+<meta name="description" content="The Fomo+ terminal: see what fomo, pump.fun and hyperliquid traders buy, follow the hottest coins live and copy the traders you trust. Crypto is risky, you can lose money.">
+<meta name="theme-color" content="#0a0b17">
+<meta property="og:title" content="Fomo+ terminal">
+<meta property="og:description" content="See what the best trenchers buy, live, and copy them at the size you set.">
+<link rel="icon" href="/favicon.ico?v=2" sizes="any">
+<link rel="icon" href="/logo/mark.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/logo/apple-touch-icon.png">
+<link rel="preload" href="/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/terminal/terminal.css?v=2">
+</head>
+<body>
+<div id="boot" aria-hidden="true"><div class="boot-in"><img src="/logo/mark.svg" alt=""><i></i></div></div>
+<div class="app" id="app">
+  <div class="sideslot" id="sideslot">
+    <aside class="side" aria-label="menu">
+      <div class="side-top">
+        <a href="/terminal" class="side-logo" data-link aria-label="Fomo+ terminal, home"><img class="mk" src="/logo/mark.svg" alt=""><img class="wm" src="/logo/wordmark.svg" alt=""><span class="beta">beta</span></a>
+        <button type="button" class="side-tg" id="sideToggle" aria-label="expand menu" title="expand menu" aria-expanded="false"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6.5 3 5 5-5 5M3 3v10"/></svg></button>
+      </div>
+      <div class="side-wallet" id="sideWallet"></div>
+      <nav class="side-nav" aria-label="main">
+        <button type="button" class="nav-i" data-act="search" title="search  /"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="7" cy="7" r="5"/><path d="m11 11 3 3"/></svg><span>search</span><kbd>/</kbd></button>
+        <a href="/terminal" class="nav-i" data-link data-nav="home" title="home"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M2 7.5 8 2l6 5.5V14H2z"/></svg><span>home</span></a>
+        <a href="/terminal/traders" class="nav-i" data-link data-nav="traders" title="traders"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><circle cx="8" cy="8" r="6.5"/><path d="M10.5 5.5 9 9l-3.5 1.5L7 7z"/></svg><span>traders</span></a>
+        <a href="/terminal/coins" class="nav-i" data-link data-nav="coins" title="coins"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M9 1.5 3.5 9H8l-1 5.5L12.5 7H8z"/></svg><span>coins</span></a>
+        <a href="/terminal/portfolio" class="nav-i" data-link data-nav="portfolio" title="portfolio"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><rect x="2" y="4.5" width="12" height="9" rx="2"/><path d="M5.5 4.5V3h5v1.5"/></svg><span>portfolio</span></a>
+        <a href="/terminal/inbox" class="nav-i" data-link data-nav="inbox" title="inbox"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><rect x="2" y="3.5" width="12" height="9" rx="2"/><path d="m2 5 6 4 6-4"/></svg><span>inbox</span><b class="nav-badge" id="inboxBadge" hidden></b></a>
+        <a href="/terminal/token" class="nav-i" data-link data-nav="token" title="$FOMO+"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="8" cy="8" r="6.5"/><path d="M9.8 6.2A2.3 2.3 0 0 0 8 5.4c-1.3 0-2.3.6-2.3 1.4S6.7 8 8 8s2.3.5 2.3 1.3S9.3 10.6 8 10.6a2.3 2.3 0 0 1-1.9-.9M8 4.2v1.2M8 10.6v1.2"/></svg><span>$FOMO+</span></a>
+      </nav>
+      <nav class="side-nav side-acc" aria-label="account">
+        <a href="/terminal/help" class="nav-i" data-link data-nav="help" title="help"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="8" cy="8" r="6.5"/><path d="M8 7v4M8 4.8v.2"/></svg><span>help</span></a>
+        <a href="/terminal/resources" class="nav-i" data-link data-nav="resources" title="resources"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M8 4.2C6.6 3.2 4.6 2.8 2 3v9.2c2.6-.2 4.6.2 6 1.2 1.4-1 3.4-1.4 6-1.2V3c-2.6-.2-4.6.2-6 1.2z"/><path d="M8 4.2v9.2"/></svg><span>resources</span></a>
+        <a href="/terminal/support" class="nav-i" data-link data-nav="support" title="support"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M2.5 10V8a5.5 5.5 0 0 1 11 0v2"/><rect x="2" y="9" width="3" height="4.5" rx="1.2"/><rect x="11" y="9" width="3" height="4.5" rx="1.2"/></svg><span>support</span></a>
+        <button type="button" class="nav-i" data-act="account" id="navAccount" title="sign in"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="8" cy="5.5" r="3"/><path d="M2.5 14a5.5 5.5 0 0 1 11 0"/></svg><span id="navAccountLbl">sign in</span></button>
+      </nav>
+      <a href="/" class="side-back" title="back to fomoplus site"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3 5 8l5 5"/></svg><span>fomo+ site</span></a>
+    </aside>
+  </div>
+  <div class="col">
+    <main class="main" id="main" tabindex="-1"></main>
+  </div>
+  <button type="button" class="askbtn" id="askBtn" aria-label="ask fomo+"><img src="/logo/mark.svg" alt="">ask fomo+</button>
+</div>
+<div id="layer"></div>
+<div id="toasts" aria-live="polite"></div>
+<script src="/terminal/js/util.js?v=2"></script>
+<script src="/terminal/js/data.js?v=2"></script>
+<script src="/terminal/js/ui.js?v=2"></script>
+<script src="/terminal/js/pages.js?v=2"></script>
+<script src="/terminal/js/main.js?v=2"></script>
+</body>
+</html>

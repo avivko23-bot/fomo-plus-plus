@@ -1,0 +1,484 @@
+/* Fomo+ terminal · pages. Each page: { title, nav, render(params) → html, mount?(root, params), on?: { tokens, perps, activity } } */
+(function () {
+  'use strict';
+  const e = U.e, P = {};
+  window.P = P;
+  const PERIODS = [['7', '7D'], ['30', '30D'], ['all', 'ALL']];
+  const CHAIN_OPTS = [['all', 'all chains'], ['solana', 'solana'], ['ethereum', 'ethereum'], ['bsc', 'bnb chain'], ['base', 'base'], ['robinhood', 'robinhood']];
+  const S = { // page state kept between visits
+    tr: { tab: 'tracked', venue: 'all', chain: 'all', sort: 'pnl', p: '30', view: U.load('trView', 'cards'), q: '', n: 24, dir: -1 },
+    co: { w: 'h1', chain: 'all', minT: '', mcMin: '', mcMax: '', view: U.load('coView', 'table'), sort: 'attention', dir: -1, n: 40 },
+    ib: { f: 'all' }, tk: { tvl: 'all', fee: '30' }, td: { p: '30' }
+  };
+
+  // ------------------------------------------------------------------ small pieces
+  const sec = (title, sub, more, body, id, extra) => '<section class="sec"' + (id ? ' id="' + id + '"' : '') + '><div class="sec-h"><div class="sec-t"><h2>' + title + '</h2>' + (sub ? '<span class="dim">' + sub + '</span>' : '') + '</div><div class="row">' + (extra || '') + (more ? '<a class="seeall" href="' + more + '" data-link>see all</a>' : '') + '</div></div>' + body + '</section>';
+  const age = (t) => (t ? U.ago(t) : '');
+  const perpLogo = (p, s) => '<span class="tl" style="width:' + s + 'px;height:' + s + 'px"><span class="tl-i" style="background:#0f2a27;font-size:' + Math.round(s * .4) + 'px">' + e(p.sym[0]) + '<img src="' + D.perpLogo(p.sym) + '" alt="" loading="lazy" onerror="this.remove()"></span></span>';
+  const who = (t, s) => '<a class="who" href="' + UI.tHref(t) + '" data-link data-hc="t:' + e(t.id) + '">' + U.av(t.id, s || 32) + '<div style="min-width:0"><b class="ell" style="display:block">' + e(UI.tName(t)) + '</b><span class="sub">' + U.marks(t.venues, 13) + '</span></div></a>';
+  const coin = (c, s) => '<a class="who" href="' + UI.cHref(c) + '" data-link data-hc="c:' + e(c.id) + '">' + U.tl(c, s || 30) + '<div style="min-width:0"><b class="ell" style="display:block;max-width:150px">' + e(c.sym) + '</b><span class="sub">' + e(c.name).slice(0, 22) + (c.created ? ' · ' + age(c.created) : '') + '</span></div></a>';
+  const actsC = (c) => '<div class="acts"><button type="button" class="zap" data-h="buy" data-v="' + e(c.id) + '" title="quick buy" aria-label="quick buy ' + e(c.sym) + '">' + U.zapSvg + '</button><button type="button" class="btn sm" data-h="buy" data-v="' + e(c.id) + '">buy</button></div>';
+  P.empty = (t, s) => '<div class="empty"><b>' + t + '</b>' + (s || '') + '</div>';
+
+  function traderTile(t, p, label) {
+    p = p || 30;
+    return '<div class="tile" data-go="' + UI.tHref(t) + '" data-hc="t:' + e(t.id) + '">' +
+      '<div class="tile-bd">' + U.av(t.id) + '</div><div class="tile-av">' + U.av(t.id) + '</div><div class="tile-bot"></div>' +
+      '<div class="tile-rk">' + (label ? '<span class="dim">' + label + '</span>' : '') + '<span class="ell">' + e(UI.tName(t)) + '</span>' + UI.star('t', t.id, 11) + '</div>' +
+      '<div class="tile-marks">' + U.marks(t.venues) + '</div>' +
+      '<div class="tile-strip"><div style="min-width:0"><span class="sub">' + (p === 'all' ? 'all-time' : p + 'd') + ' pnl</span><span class="big ' + U.cls(t.pnl[p]) + '">' + U.usd(t.pnl[p], { sign: true }) + '</span><span class="sub">' + (t.roi[p] == null ? (t.win == null ? '' : '<b>' + t.win + '%</b> win') : 'roi <b>' + U.roi(t.roi[p]) + '</b>') + ' · hold <b>' + U.hold(t.holdMin) + '</b></span></div>' + UI.copyBtn(t) + '</div></div>';
+  }
+  P.traderTile = traderTile;
+  function tokTile(c, mode) {
+    const col = U.tokColor(c.addr).replace('42%)', '30% / .55)').replace('hsl(', 'hsl(');
+    const ch = c.ch.h1;
+    const right = mode === 'gauge' ? U.gauge(c.attention) : U.spark(c.series, { w: 120, h: 40 });
+    return '<div class="tok" data-go="' + UI.cHref(c) + '" data-hc="c:' + e(c.id) + '"><div class="tok-glow" style="background:' + col + '"></div>' +
+      '<div class="row tok-hd">' + U.tl(c, 30) + '<div style="min-width:0"><b class="ell" style="display:block;max-width:120px">' + e(c.sym) + '</b><span class="dim" style="font-size:11px">' + (c.created ? age(c.created) + ' old' : U.chain(c.chain).n) + '</span></div>' + UI.star('c', c.id, 13) + '</div>' +
+      '<div class="row tok-mid"><div><div class="tok-mv num">' + U.usd(c.mcap) + '<small>mcap</small></div><div class="num ' + U.cls(ch) + '" style="font-size:12.5px;font-weight:650">' + U.pct(ch) + ' <span class="dim" style="font-weight:500">1h</span></div></div>' + right + '</div>' +
+      '<div class="row tok-ft"><div class="sub"><b>' + c.leaders + '</b> leaders in · <b>' + U.int(c.buys1h || 0) + '</b> buys/h</div>' + actsC(c) + '</div>' +
+      (mode === 'dip' ? '<div class="tok-under">leaders still holding · since entry <b>' + U.pct(c.sinceEntry) + '</b></div>' : '') + '</div>';
+  }
+  P.tokTile = tokTile;
+  function perpCard(p) {
+    return '<div class="mj" data-go="' + UI.pHref(p) + '"><div class="row">' + perpLogo(p, 28) + '<b>' + e(p.sym) + '</b><span class="tag">' + p.lev + '×</span><span class="num ' + U.cls(p.ch) + '" style="margin-left:auto;font-weight:650">' + U.pct(p.ch) + '</span></div>' +
+      '<div class="mj-px num">' + U.price(p.price) + '</div><div class="sub">24h vol <b style="color:var(--text)">' + U.usd(p.vol) + '</b> · oi ' + U.usd(p.oi) + '</div></div>';
+  }
+  function thesisCard(th, open) {
+    const t = D.trader(th.trader), c = D.tokenById(th.token); if (!t || !c) return '';
+    const long = th.text.length > 150 && !open;
+    return '<article class="th' + (th.featured ? ' feat' : '') + '">' + (th.featured ? '<span class="th-k">★ thesis of the week</span>' : '') +
+      '<div class="row th-h">' + '<a href="' + UI.tHref(t) + '" data-link data-hc="t:' + e(t.id) + '">' + U.av(t.id, 30, true) + '</a><div class="row th-who"><a href="' + UI.tHref(t) + '" data-link><b>' + e(UI.tName(t)) + '</b></a><span class="pftag">' + U.vi(th.venue) + U.VENUES[th.venue].n + '</span><span class="dim th-when">' + U.ago(th.t) + '</span></div>' +
+      '<a class="row th-tok" href="' + UI.cHref(c) + '" data-link data-hc="c:' + e(c.id) + '">' + U.tl(c, 20, true) + '<b>' + e(c.sym) + '</b></a></div>' +
+      '<p class="th-q"><i>“</i><span' + (long ? ' class="clamp"' : '') + '>' + e(th.text) + '</span></p>' +
+      '<div class="row th-strip"><span>bag <b>' + U.usd(th.bag) + '</b></span><span>entry <b>' + U.usd(th.entryMcap) + '</b> mcap</span><span class="num ' + U.cls(th.pnlPct) + '">' + U.pct(th.pnlPct) + '</span></div></article>';
+  }
+
+  // interactive chart: area or bars, with hover tooltip
+  P.chart = (el, data, o) => {
+    o = o || {};
+    const W = 600, H = o.h || 230, pad = 10, vals = data.map((d) => d.v), color = o.color || '#5EE49A';
+    let svg;
+    if (o.bars) {
+      const max = Math.max(...vals) || 1, bw = W / vals.length;
+      svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none">' + vals.map((v, i) => { const h = Math.max(2, (v / max) * (H - pad)); return '<rect x="' + (i * bw + bw * .15).toFixed(1) + '" y="' + (H - h).toFixed(1) + '" width="' + (bw * .7).toFixed(1) + '" height="' + h.toFixed(1) + '" rx="' + Math.min(3, bw * .3).toFixed(1) + '" fill="' + color + '" opacity=".85"/>'; }).join('') + '</svg>';
+    } else svg = U.area(vals, { w: W, h: H, color, dot: true, op: .32, pad });
+    el.innerHTML = svg + '<i class="chart-ln"></i><i class="chart-pt" style="background:' + color + '"></i><div class="chart-tip"></div>';
+    const tip = el.querySelector('.chart-tip'), ln = el.querySelector('.chart-ln'), pt = el.querySelector('.chart-pt');
+    const min = Math.min(...vals), max = Math.max(...vals), span = max - min || 1;
+    const move = (cx) => {
+      const r = el.getBoundingClientRect(); const x = U.clamp(cx - r.left, 0, r.width);
+      const i = o.bars ? U.clamp(Math.floor(x / r.width * vals.length), 0, vals.length - 1) : Math.round(x / r.width * (vals.length - 1));
+      const px = o.bars ? (i + .5) / vals.length * r.width : i / (vals.length - 1) * r.width;
+      const py = o.bars ? r.height - (vals[i] / max) * (r.height - pad * r.height / H) : (pad + (1 - (vals[i] - min) / span) * (H - pad * 2)) / H * r.height;
+      tip.style.display = ln.style.display = pt.style.display = 'block';
+      tip.style.left = U.clamp(px, 50, r.width - 50) + 'px'; tip.style.top = Math.max(30, py) + 'px';
+      ln.style.left = px + 'px'; pt.style.left = px + 'px'; pt.style.top = py + 'px';
+      tip.innerHTML = '<b>' + (o.fmt || U.usd)(vals[i]) + '</b><small>' + (o.date || U.day)(data[i].t) + '</small>';
+    };
+    el.onmousemove = (ev) => move(ev.clientX);
+    el.ontouchmove = (ev) => move(ev.touches[0].clientX);
+    el.onmouseleave = () => { tip.style.display = ln.style.display = pt.style.display = 'none'; };
+  };
+  const xLabels = (data, n, fmt) => { n = n || 5; const out = []; for (let i = 0; i < n; i++) { const d = data[Math.round(i / (n - 1) * (data.length - 1))]; out.push('<span>' + (fmt || U.day)(d.t) + '</span>'); } return '<div class="chart-x">' + out.join('') + '</div>'; };
+
+  // ------------------------------------------------------------------ home
+  const pill = (ev, fresh) => {
+    const t = D.trader(ev.trader), c = D.tokenById(ev.token); if (!t || !c) return '';
+    return '<a class="pill' + (fresh ? ' new' : '') + '" href="' + UI.cHref(c) + '" data-link data-hc="c:' + e(c.id) + '">' + U.av(t.id, 28, true) + '<b>' + e(UI.tName(t)) + '</b><span class="tag ' + ev.side + '">' + (ev.side === 'buy' ? 'bought' : 'sold') + '</span>' + U.tl(c, 22, true) + '<b>' + e(c.sym) + '</b><span class="num ' + (ev.side === 'buy' ? 'up' : 'down') + '">' + U.usd(ev.usd) + '</span><span class="dim">' + U.ago(ev.t) + '</span></a>';
+  };
+  const mq = () => { const h = D.activity.slice(0, 24).map((x) => pill(x)).join(''); return '<div class="mq" aria-label="live trades"><div class="mq-track" style="animation-duration:' + (D.activity.slice(0, 24).length * 4.5) + 's">' + h + h + '</div></div>'; };
+  const homeRails = {
+    hot: () => D.tokens.slice().sort((a, b) => b.attention - a.attention).slice(0, 12).map((c) => tokTile(c, 'gauge')).join(''),
+    perps: () => D.perps.slice(0, 10).map(perpCard).join(''),
+    paid: () => { const l = D.tokens.filter((c) => c.paid || c.boosts).sort((a, b) => (b.boosts || 0) - (a.boosts || 0)).slice(0, 12); return l.map((c) => tokTile(c)).join('') || P.empty('no fresh paid profiles'); },
+    trending: () => D.tokens.slice().sort((a, b) => b.vol.h24 - a.vol.h24).slice(0, 12).map((c) => tokTile(c)).join(''),
+    dip: () => { const l = D.tokens.filter((c) => c.ch.h1 < -3 && c.leaders >= 3).sort((a, b) => a.ch.h1 - b.ch.h1).slice(0, 10); return l.length ? l.map((c) => tokTile(c, 'dip')).join('') : '<div class="empty" style="grid-column:1/-1"><b>no dips right now</b>nothing the leaders hold is down more than 3% this hour.</div>'; },
+    favs: () => D.tokens.slice().sort((a, b) => b.favAdds - a.favAdds).slice(0, 10).map((c) => tokTile(c)).join('')
+  };
+  P.home = {
+    title: 'home', nav: 'home',
+    render() {
+      const tr = D.traders;
+      const feat = tr.slice().sort((a, b) => b.pnl[7] - a.pnl[7])[0];
+      const fs = D.series(feat, 7);
+      const rail = (list, p, lab) => '<div class="rail">' + list.map((t, i) => traderTile(t, p, lab ? '#' + (i + 1) : '')).join('') + '</div>';
+      return '<div class="page">' + mq() + '<div class="cols"><div class="hm-main">' +
+        '<div class="deskask"><button type="button" class="deskask-in" data-h="ask"><img src="/logo/mark.svg" alt="">ask fomo+ who to copy, what’s hot, or about any coin…</button><div class="deskask-qs">' + UI.askQs.slice(0, 4).map((q) => '<button type="button" data-h="ask" data-v="' + e(q) + '">' + e(q) + '</button>').join('') + '</div></div>' +
+        '<div class="hero"><div class="hero-glow"></div><div class="hero-curve">' + U.area(fs, { w: 900, h: 160, color: '#5EE49A', op: .25, dot: true }) + '</div>' +
+        '<div class="hero-row"><div class="hero-id"><a class="hero-av" href="' + UI.tHref(feat) + '" data-link>' + U.av(feat.id) + '</a><div style="min-width:0"><span class="hero-k">trader of the week ' + UI.sample() + '</span><div class="hero-h"><a href="' + UI.tHref(feat) + '" data-link class="ell">' + e(UI.tName(feat)) + '</a>' + U.marks(feat.venues, 22) + '</div><div class="row hero-acts">' + UI.copyBtn(feat, 'pri') + UI.star('t', feat.id, 16) + '</div></div></div>' +
+        '<div class="hero-nums"><span>7-day pnl</span><b class="big up num">' + U.usd(feat.pnl[7], { sign: true }) + '</b><div class="row hero-chips"><span class="chip">win <b>' + feat.win + '%</b></span><span class="chip">hold <b>' + U.hold(feat.holdMin) + '</b></span><span class="chip">copiers <b>' + U.count(feat.copiers) + '</b></span></div></div></div></div>' +
+        sec('top earners', 'biggest pnl this week', '/terminal/traders', rail(tr.slice().sort((a, b) => b.pnl[7] - a.pnl[7]).slice(0, 12), 7, true), '', UI.sample()) +
+        sec('hot coins', 'heat = buys, volume and leader wallets', '/terminal/coins', '<div class="rail" id="r-hot">' + homeRails.hot() + '</div>', '', UI.live(D.live.tokens)) +
+        sec('top on hyperliquid', 'perps traders by 30d pnl', '/terminal/traders?venue=hyperliquid', rail(D.hl.slice(0, 12), 30), '', UI.sample()) +
+        sec('perps', 'hyperliquid markets by volume', '/terminal/coins', '<div class="rail" id="r-perps">' + homeRails.perps() + '</div>', '', UI.live(D.live.perps)) +
+        sec('patient & clean', 'hold for hours, win often, easy to copy', '/terminal/traders', rail(tr.filter((t) => t.holdMin > 60 && t.win >= 58 && t.pnl[30] > 0).sort((a, b) => b.win - a.win).slice(0, 12), 30)) +
+        sec('just paid dexscreener', 'fresh boosts & profiles', '/terminal/coins', '<div class="rail" id="r-paid">' + homeRails.paid() + '</div>') +
+        sec('most copied', 'where the copiers are', '/terminal/traders', rail(tr.slice().sort((a, b) => b.copiers - a.copiers).slice(0, 12), 30)) +
+        sec('trending coins', 'by 24h volume', '/terminal/coins', '<div class="rail" id="r-trending">' + homeRails.trending() + '</div>') +
+        sec('biggest roi', 'return on what they put in, 30d', '/terminal/traders', rail(tr.filter((t) => t.roi[30] != null).sort((a, b) => b.roi[30] - a.roi[30]).slice(0, 12), 30)) +
+        sec('dip alert', 'leaders’ coins down this hour', '', '<div class="rail" id="r-dip">' + homeRails.dip() + '</div>') +
+        sec('most added to favourites', 'this week', '', '<div class="rail" id="r-favs">' + homeRails.favs() + '</div>') +
+        '</div><aside class="aside"><div class="sec-h"><div class="sec-t"><h2>latest theses</h2></div>' + UI.sample() + '</div><div class="aside-scroll" id="theses">' + D.theses.slice(0, 8).map((x) => thesisCard(x)).join('') + '<button type="button" class="btn ghost" data-h="moreTh">more theses</button></div></aside></div></div>';
+    },
+    mount(root) {
+      UI.h.moreTh = (v, el) => { el.insertAdjacentHTML('beforebegin', D.theses.slice(8).map((x) => thesisCard(x)).join('')); el.remove(); };
+      root.addEventListener('click', (ev) => { const q = ev.target.closest('.th-q span.clamp'); if (q) q.classList.remove('clamp'); });
+    },
+    on: {
+      tokens() { ['hot', 'paid', 'trending', 'dip', 'favs'].forEach((k) => { const el = document.getElementById('r-' + k); if (el) el.innerHTML = homeRails[k](); }); },
+      perps() { const el = document.getElementById('r-perps'); if (el) el.innerHTML = homeRails.perps(); },
+      activity(ev) { const tr = document.querySelector('.mq-track'); if (!tr) return; const h = pill(ev, true); const half = tr.children.length / 2; tr.insertAdjacentHTML('afterbegin', h); tr.children[half + 1].insertAdjacentHTML('beforebegin', h); if (tr.children.length > 60) { tr.children[half].remove(); tr.lastElementChild.remove(); } }
+    }
+  };
+
+  // ------------------------------------------------------------------ traders
+  function trList() {
+    const s = S.tr, p = s.p;
+    let l = s.venue === 'hyperliquid' ? D.hl.slice() : D.traders.filter((t) => s.venue === 'all' || t.venues.includes(s.venue));
+    if (s.chain !== 'all' && s.venue !== 'hyperliquid') l = l.filter((t) => t.chains.includes(s.chain));
+    if (s.q) l = l.filter((t) => t.name.toLowerCase().includes(s.q) || (t.wallet || t.addr || '').toLowerCase().includes(s.q));
+    const key = { pnl: (t) => t.pnl[p], roi: (t) => t.roi[p] == null ? -1e9 : t.roi[p], win: (t) => t.win || 0, copiers: (t) => t.copiers, upnl: (t) => t.upnl, trades: (t) => t.trades, hold: (t) => t.holdMin, vol: (t) => t.vol || t.equity || 0, name: (t) => t.name.toLowerCase() }[s.sort] || ((t) => t.pnl[p]);
+    l.sort((a, b) => { const x = key(a), y = key(b); return (x < y ? -1 : x > y ? 1 : 0) * s.dir; });
+    return l;
+  }
+  const th = (k, lab, l) => '<th class="s' + (l ? ' l' : '') + (S.tr.sort === k ? ' on' + (S.tr.dir > 0 ? ' asc' : '') : '') + '" data-h="trSort" data-v="' + k + '">' + lab + '</th>';
+  function trCard(t, p) {
+    const col = U.avColor(t.id);
+    return '<div class="tcard" data-go="' + UI.tHref(t) + '"><div class="tcard-glow" style="background:radial-gradient(80% 90% at 20% 0%,' + col[0] + ',transparent 70%)"></div>' +
+      '<div class="tcard-h">' + U.av(t.id, 52, true) + '<div class="tcard-n"><a href="' + UI.tHref(t) + '" data-link data-hc="t:' + e(t.id) + '"><span class="ell">' + e(UI.tName(t)) + '</span>' + U.marks(t.venues, 15) + '</a><div class="tags">' + (t.kind === 'perps' ? '<span class="tag">' + t.style + '</span>' + t.tags.map((x) => '<span class="tag">' + x + '</span>').join('') : '<span class="tag">' + (t.holdMin < 1 ? 'scalper' : t.holdMin < 90 ? 'day trader' : 'holder') + '</span>' + (t.verified ? '<span class="tag thesis">verified</span>' : '')) + '</div></div>' +
+      '<div class="tcard-p"><span class="big num ' + U.cls(t.pnl[p]) + '">' + U.usd(t.pnl[p], { sign: true }) + '</span><small class="' + U.cls(t.roi[p]) + '">' + (t.roi[p] == null ? '' : U.roi(t.roi[p]) + ' roi') + '</small></div></div>' +
+      '<div class="tcard-ch">' + U.area(D.series(t, p === 'all' ? 'all' : +p), { w: 300, h: 112, color: t.pnl[p] >= 0 ? '#5EE49A' : '#FB7D7D', op: .22 }) + '</div>' +
+      '<div class="tcard-st"><div class="st"><span>win rate</span><b>' + (t.win == null ? '—' : t.win + '%') + '</b></div><div class="st"><span>' + (t.kind === 'perps' ? 'equity' : 'avg hold') + '</span><b>' + (t.kind === 'perps' ? U.usd(t.equity) : U.hold(t.holdMin)) + '</b></div><div class="st"><span>' + (t.kind === 'perps' ? 'upnl' : 'trades') + '</span><b class="' + (t.kind === 'perps' ? U.cls(t.upnl) : '') + '">' + (t.kind === 'perps' ? U.usd(t.upnl, { sign: true }) : U.int(t.trades)) + '</b></div></div>' +
+      '<div class="tcard-ft"><span class="dim" style="font-size:12px">' + U.count(t.copiers) + ' copiers</span><div class="row">' + UI.star('t', t.id, 14) + UI.copyBtn(t) + '</div></div></div>';
+  }
+  function trBody() {
+    const s = S.tr, p = s.p;
+    if (s.tab === 'new') return nwTable();
+    const l = trList(), shown = l.slice(0, s.n);
+    if (!l.length) return P.empty('no traders match', 'try another venue or chain.');
+    const more = l.length > s.n ? '<div class="more-row"><button type="button" class="btn ghost" data-h="trMore">show more · ' + (l.length - s.n) + ' left</button></div>' : '';
+    if (s.view === 'cards') return '<div class="tgrid">' + shown.map((t) => trCard(t, p)).join('') + '</div>' + more;
+    const perps = s.venue === 'hyperliquid';
+    return '<div class="tbl-w"><table class="tbl"><thead><tr><th class="l">#</th>' + th('name', 'trader', true) + th('pnl', 'pnl') + th('roi', 'roi') + th('win', 'win rate') + (perps ? th('vol', 'equity') + '<th class="l">style</th>' : th('hold', 'avg hold') + th('trades', 'trades')) + th('upnl', 'unrealised') + th('copiers', 'copiers') + '<th>' + (p === 'all' ? 'all time' : p + 'd') + '</th><th></th></tr></thead><tbody>' +
+      shown.map((t, i) => '<tr data-href="' + UI.tHref(t) + '"><td class="rk">' + (i + 1) + '</td><td class="l">' + who(t) + '</td><td class="num ' + U.cls(t.pnl[p]) + '"><b>' + U.usd(t.pnl[p], { sign: true }) + '</b></td><td class="num ' + U.cls(t.roi[p]) + '">' + (t.roi[p] == null ? '<span class="fade">—</span>' : U.roi(t.roi[p])) + '</td><td class="num">' + (t.win == null ? '<span class="fade">—</span>' : t.win + '%') + '</td>' +
+        (perps ? '<td class="num">' + U.usd(t.equity) + '</td><td class="l">' + t.style + (t.tags.length ? ' <span class="dim">· ' + t.tags.join(', ') + '</span>' : '') + '</td>' : '<td>' + U.hold(t.holdMin) + '</td><td class="num">' + U.int(t.trades) + '</td>') +
+        '<td class="num ' + U.cls(t.upnl) + '">' + U.usd(t.upnl, { sign: true }) + '</td><td class="num">' + U.count(t.copiers) + '</td><td style="width:110px">' + U.spark(D.series(t, p === 'all' ? 'all' : +p), { w: 100, h: 28, cls: 'tok-spark', fill: false }) + '</td><td><div class="act">' + UI.star('t', t.id, 13) + UI.copyBtn(t) + '</div></td></tr>').join('') + '</tbody></table></div>' + more;
+  }
+  function nwTable() {
+    const tracked = U.load('tracked', []);
+    const l = D.newWallets.filter((w) => S.tr.chain === 'all' || w.chain === S.tr.chain);
+    return '<p class="note">fresh wallets with big closed profits in the last 11 days. some are insiders or dev wallets, check the funding source before you copy. ' + UI.sample() + '</p><div class="tbl-w"><table class="tbl"><thead><tr><th class="l">#</th><th class="l">wallet</th><th>closed pnl</th><th>win rate</th><th>trades</th><th>on</th><th class="l">funded by</th><th>first seen</th><th></th></tr></thead><tbody>' +
+      l.map((w, i) => '<tr><td class="rk">' + (i + 1) + '</td><td class="l"><div class="who">' + U.av(w.addr, 30) + '<div><b>' + U.short(w.addr) + '</b> ' + (w.dev ? '<span class="tag dev">dev</span>' : '') + '<div class="sub row" style="gap:4px">' + U.chain(w.chain).svg(12) + U.chain(w.chain).n + '</div></div></div></td><td class="num up"><b>' + U.usd(w.closed, { sign: true }) + '</b></td><td class="num">' + w.win + '%</td><td class="num">' + U.int(w.trades) + '</td><td class="num">' + w.onTokens + ' coin' + (w.onTokens > 1 ? 's' : '') + '</td><td class="l">' + (w.funded ? '<span class="dim">' + U.short(w.funded.by) + ' · ' + w.funded.ago + 'd</span>' : '<span class="fade">—</span>') + '</td><td class="dim">' + U.ago(w.seen) + ' ago</td><td><div class="act"><button type="button" class="ibtn" data-h="copyText" data-v="' + w.addr + '" title="copy address">' + U.copyIc + '</button><button type="button" class="btn sm' + (tracked.includes(w.addr) ? ' ghost' : '') + '" data-h="track" data-v="' + w.addr + '">' + (tracked.includes(w.addr) ? 'tracking' : 'track') + '</button></div></td></tr>').join('') + '</tbody></table></div>';
+  }
+  P.traders = {
+    title: 'traders', nav: 'traders',
+    render() {
+      const s = S.tr, q = new URLSearchParams(location.search);
+      if (q.get('venue')) s.venue = q.get('venue');
+      const cnt = { all: D.traders.length, fomo: D.traders.filter((t) => t.venues.includes('fomo')).length, pumpfun: D.traders.filter((t) => t.venues.includes('pumpfun')).length, hyperliquid: D.hl.length };
+      return '<div class="page"><div class="ph ph-row"><div><h1>traders <small>' + (s.tab === 'new' ? D.newWallets.length + ' new wallets' : (cnt.all + cnt.hyperliquid) + ' tracked') + '</small></h1><p>every wallet ranked by what it actually made. tap one to see its trades, hit copy to mirror it. ' + UI.sample('sample board') + '</p></div>' + UI.seg('trTab', [['tracked', 'tracked'], ['new', 'new wallets']], s.tab) + '</div>' +
+        '<div class="bar" id="trBar">' + trBar(cnt) + '</div><div id="trBody">' + trBody() + '</div></div>';
+    },
+    mount(root) {
+      const s = S.tr, redraw = (bar) => { if (bar) root.querySelector('#trBar').innerHTML = trBar(); root.querySelector('#trBody').innerHTML = trBody(); };
+      Object.assign(UI.h, {
+        trTab(v) { s.tab = v; UI.go('/terminal/traders'); },
+        trVenue(v) { s.venue = v; s.n = 24; history.replaceState(null, '', '/terminal/traders' + (v === 'hyperliquid' ? '?venue=hyperliquid' : '')); redraw(1); },
+        trChain(v) { s.chain = v; s.n = 24; redraw(1); },
+        trP(v) { s.p = v; redraw(1); },
+        trView(v) { s.view = v; U.save('trView', v); redraw(1); },
+        trSortDD(v) { s.sort = v; s.dir = -1; redraw(1); },
+        trSort(v) { if (s.sort === v) s.dir = -s.dir; else { s.sort = v; s.dir = v === 'name' ? 1 : -1; } redraw(1); },
+        trMore() { s.n += 24; redraw(); },
+        track(v, el) { let tr = U.load('tracked', []); const on = !tr.includes(v); tr = on ? tr.concat(v) : tr.filter((x) => x !== v); U.save('tracked', tr); el.textContent = on ? 'tracking' : 'track'; el.classList.toggle('ghost', on); UI.toast(on ? 'tracking ' + U.short(v) + ', its moves land in your inbox' : 'stopped tracking', on ? 'ok' : ''); }
+      });
+      root.addEventListener('input', (ev) => { if (ev.target.id === 'trQ') { s.q = ev.target.value.trim().toLowerCase(); s.n = 24; root.querySelector('#trBody').innerHTML = trBody(); } });
+    }
+  };
+  function trBar(cnt) {
+    const s = S.tr;
+    cnt = cnt || { all: D.traders.length, fomo: D.traders.filter((t) => t.venues.includes('fomo')).length, pumpfun: D.traders.filter((t) => t.venues.includes('pumpfun')).length, hyperliquid: D.hl.length };
+    if (s.tab === 'new') return UI.dd('trChain', '', CHAIN_OPTS, s.chain);
+    return UI.seg('trVenue', [['all', 'all <span class="cnt">' + cnt.all + '</span>'], ['fomo', U.vi('fomo') + 'fomo <span class="cnt">' + cnt.fomo + '</span>'], ['pumpfun', U.vi('pumpfun') + 'pump.fun <span class="cnt">' + cnt.pumpfun + '</span>'], ['hyperliquid', U.vi('hyperliquid') + 'hyperliquid <span class="cnt">' + cnt.hyperliquid + '</span>']], s.venue) +
+      (s.venue === 'hyperliquid' ? '' : UI.dd('trChain', '', CHAIN_OPTS, s.chain)) +
+      UI.dd('trSortDD', 'sort', [['pnl', 'pnl'], ['roi', 'roi'], ['win', 'win rate'], ['copiers', 'copiers'], ['upnl', 'unrealised'], ['trades', 'trades']], s.sort) +
+      '<label class="fld"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="7" cy="7" r="5"/><path d="m11 11 3 3"/></svg><input id="trQ" placeholder="name / wallet" value="' + e(s.q) + '" style="width:120px;background:none;border:0"></label>' +
+      '<span class="sp"></span>' + UI.seg('trP', PERIODS, s.p) + UI.seg('trView', [['cards', 'cards'], ['table', 'table']], s.view);
+  }
+
+  // ------------------------------------------------------------------ coins
+  function coList() {
+    const s = S.co;
+    let l = D.tokens.filter((c) => (s.chain === 'all' || c.chain === s.chain) && (!s.minT || c.leaders >= +s.minT) && (!s.mcMin || c.mcap >= +s.mcMin * 1e3) && (!s.mcMax || c.mcap <= +s.mcMax * 1e3));
+    const key = { attention: (c) => c.attention, mcap: (c) => c.mcap, ch: (c) => c.ch[s.w], vol: (c) => s.w === 'h24' ? c.vol.h24 : s.w === 'h6' ? (c.vol.h6 || c.vol.h24 / 4) : (c.vol.h1 || c.vol.h24 / 24), liq: (c) => c.liq, buys: (c) => c.buys1h || 0, leaders: (c) => c.leaders, since: (c) => c.sinceEntry, theses: (c) => c.theses, price: (c) => c.price, age: (c) => -(c.created || 0), sym: (c) => c.sym.toLowerCase() }[s.sort];
+    l.sort((a, b) => { const x = key(a), y = key(b); return (x < y ? -1 : x > y ? 1 : 0) * s.dir; });
+    return l;
+  }
+  const cth = (k, lab, l) => '<th class="s' + (l ? ' l' : '') + (S.co.sort === k ? ' on' + (S.co.dir > 0 ? ' asc' : '') : '') + '" data-h="coSort" data-v="' + k + '">' + lab + '</th>';
+  function coBody() {
+    const s = S.co, l = coList(), shown = l.slice(0, s.n), wl = { h1: '1h', h6: '6h', h24: '24h' }[s.w];
+    if (!l.length) return P.empty('no coins match', 'loosen the filters.');
+    const more = l.length > s.n ? '<div class="more-row"><button type="button" class="btn ghost" data-h="coMore">show more · ' + (l.length - s.n) + ' left</button></div>' : '';
+    if (s.view === 'cards') return '<div class="ctile-grid">' + shown.map((c) => tokTile(c, 'gauge')).join('') + '</div>' + more;
+    return '<div class="tbl-w"><table class="tbl"><thead><tr><th class="l">#</th>' + cth('sym', 'coin', true) + cth('attention', 'heat') + cth('mcap', 'mcap') + cth('price', 'price') + cth('ch', wl) + '<th>' + wl + ' chart</th>' + cth('vol', 'vol ' + wl) + cth('liq', 'liquidity') + cth('buys', 'buys 1h') + cth('leaders', 'leaders in') + cth('since', 'since entry') + cth('age', 'age') + '<th></th></tr></thead><tbody>' +
+      shown.map((c, i) => '<tr data-href="' + UI.cHref(c) + '"><td class="rk">' + (i + 1) + '</td><td class="l"><div class="row">' + UI.star('c', c.id, 13) + coin(c) + '</div></td><td>' + U.gauge(c.attention, 44) + '</td><td class="num"><b>' + U.usd(c.mcap) + '</b></td><td class="num">' + U.price(c.price) + '</td><td class="num ' + U.cls(c.ch[s.w]) + '">' + U.pct(c.ch[s.w]) + '</td><td style="width:96px">' + U.spark(c.series.slice(s.w === 'h1' ? -9 : s.w === 'h6' ? -15 : 0), { w: 90, h: 26, fill: false }) + '</td><td class="num">' + U.usd(key4vol(c)) + '</td><td class="num">' + U.usd(c.liq) + '</td><td class="num">' + U.int(c.buys1h || 0) + '</td>' +
+        '<td class="lead"><div class="row" style="justify-content:flex-end"><div class="stack">' + c.topTraders.slice(0, 3).map((id) => U.av(id, 20, true)).join('') + '</div><b>' + c.leaders + '</b></div></td><td class="num ' + U.cls(c.sinceEntry) + '">' + U.pct(c.sinceEntry) + '</td><td class="dim">' + (c.created ? age(c.created) : '—') + '</td><td>' + actsC(c) + '</td></tr>').join('') + '</tbody></table></div>' + more;
+    function key4vol(c) { return s.w === 'h24' ? c.vol.h24 : s.w === 'h6' ? (c.vol.h6 || c.vol.h24 / 4) : (c.vol.h1 || c.vol.h24 / 24); }
+  }
+  function coBar() {
+    const s = S.co;
+    return UI.seg('coW', [['h1', '1h'], ['h6', '6h'], ['h24', '24h']], s.w) + UI.dd('coChain', '', CHAIN_OPTS, s.chain) +
+      '<label class="fld">traders ≥<input data-f="minT" type="number" min="0" placeholder="any" value="' + e(s.minT) + '"></label>' +
+      '<label class="fld">mcap<input data-f="mcMin" type="number" min="0" placeholder="min" value="' + e(s.mcMin) + '"><i>k</i>–<input data-f="mcMax" type="number" min="0" placeholder="max" value="' + e(s.mcMax) + '"><i>k</i></label>' +
+      UI.dd('coSortDD', 'sort', [['attention', 'heat'], ['mcap', 'market cap'], ['ch', 'change'], ['vol', 'volume'], ['buys', 'buys'], ['leaders', 'leaders in'], ['age', 'newest']], s.sort) +
+      '<span class="sp"></span>' + UI.live(D.live.tokens, 'dexscreener') + UI.seg('coView', [['table', 'table'], ['cards', 'cards']], s.view);
+  }
+  P.coins = {
+    title: 'coins', nav: 'coins',
+    render() {
+      return '<div class="page"><div class="ph ph-row"><div><h1>coins <small id="coN">' + D.tokens.length + ' live</small></h1><p>live from dexscreener, ranked by heat. leader counts show how many tracked traders hold each coin ' + UI.sample('sample') + '</p></div></div>' +
+        '<div class="sec-h"><div class="sec-t"><h2>perps</h2><span class="dim">hyperliquid</span></div>' + UI.live(D.live.perps) + '</div><div class="prail" id="coPerps">' + D.perps.slice(0, 12).map(perpCard).join('') + '</div>' +
+        '<div class="bar" id="coBar">' + coBar() + '</div><div id="coBody">' + coBody() + '</div></div>';
+    },
+    mount(root) {
+      const s = S.co, redraw = (bar) => { if (bar) root.querySelector('#coBar').innerHTML = coBar(); root.querySelector('#coBody').innerHTML = coBody(); };
+      Object.assign(UI.h, {
+        coW(v) { s.w = v; redraw(1); }, coChain(v) { s.chain = v; redraw(1); }, coView(v) { s.view = v; U.save('coView', v); redraw(1); },
+        coSortDD(v) { s.sort = v; s.dir = -1; redraw(1); }, coSort(v) { if (s.sort === v) s.dir = -s.dir; else { s.sort = v; s.dir = v === 'sym' ? 1 : -1; } redraw(1); }, coMore() { s.n += 40; redraw(); }
+      });
+      root.addEventListener('input', (ev) => { const f = ev.target.dataset.f; if (f) { s[f] = ev.target.value; redraw(); } });
+    },
+    on: {
+      tokens() { const b = document.getElementById('coBody'); if (b && !document.querySelector('.dd.open')) b.innerHTML = coBody(); const n = document.getElementById('coN'); if (n) n.textContent = D.tokens.length + (D.live.tokens ? ' live' : ' (snapshot)'); },
+      perps() { const el = document.getElementById('coPerps'); if (el) el.innerHTML = D.perps.slice(0, 12).map(perpCard).join(''); }
+    }
+  };
+
+  // ------------------------------------------------------------------ inbox
+  const evItem = (ev, fresh) => {
+    const t = D.trader(ev.trader), c = D.tokenById(ev.token); if (!t || !c) return '';
+    const since = (c.mcap / ev.mcap - 1) * 100;
+    return '<div class="fi ' + ev.side + (fresh ? ' new' : '') + '"><div class="fi-h">' + who(t, 32) + '<span class="tag ' + ev.side + '">' + (ev.side === 'buy' ? 'bought' : 'sold') + '</span><div class="fi-r"><span class="fi-t">' + U.ago(ev.t) + '</span><button type="button" class="fi-tg" data-h="fx" aria-label="details">' + U.chev + '</button></div></div>' +
+      '<div class="fi-b"><b class="num ' + (ev.side === 'buy' ? 'up' : 'down') + '">' + U.usd(ev.usd) + '</b> of <a class="row sym" href="' + UI.cHref(c) + '" data-link data-hc="c:' + e(c.id) + '">' + U.tl(c, 20, true) + e(c.sym) + '</a><span class="meta">at ' + U.usd(ev.mcap) + ' mcap · now ' + U.usd(c.mcap) + ' <span class="' + U.cls(since) + '">' + U.pct(since) + '</span></span><span class="sp" style="flex:1"></span>' + (ev.side === 'buy' ? actsC(c) : '') + '</div>' +
+      '<div class="fi-x"><div class="st"><span>their 30d pnl</span><b class="' + U.cls(t.pnl[30]) + '">' + U.usd(t.pnl[30], { sign: true }) + '</b></div><div class="st"><span>win rate</span><b>' + (t.win || '—') + '%</b></div><div class="st"><span>avg hold</span><b>' + U.hold(t.holdMin) + '</b></div><div class="st"><span>' + e(c.sym) + ' liquidity</span><b>' + U.usd(c.liq) + '</b></div><div class="row" style="margin-left:auto">' + UI.star('t', t.id, 14) + UI.copyBtn(t) + '</div></div></div>';
+  };
+  const thItem = (x) => {
+    const t = D.trader(x.trader), c = D.tokenById(x.token); if (!t || !c) return '';
+    return '<div class="fi thesis"><div class="fi-h">' + who(t, 32) + '<span class="tag thesis">thesis</span><div class="fi-r"><span class="fi-t">' + U.ago(x.t) + '</span></div></div><div class="fi-b"><span class="meta">on</span><a class="row sym" href="' + UI.cHref(c) + '" data-link>' + U.tl(c, 20, true) + e(c.sym) + '</a><span class="meta">bag ' + U.usd(x.bag) + ' · <span class="' + U.cls(x.pnlPct) + '">' + U.pct(x.pnlPct) + '</span></span></div><div class="fi-q" style="margin-left:42px">' + e(x.text) + '</div></div>';
+  };
+  function ibFeed() {
+    const f = S.ib.f, mine = new Set(UI.copies.map((c) => c.trader).concat(UI.favList('t')));
+    let items = [];
+    if (f !== 'thesis') D.activity.filter((x) => (f === 'all' || f === x.side || (f === 'following' && mine.has(x.trader)))).forEach((x) => items.push({ t: x.t, h: evItem(x) }));
+    if (f === 'all' || f === 'thesis') D.theses.forEach((x) => items.push({ t: x.t, h: thItem(x) }));
+    items.sort((a, b) => b.t - a.t);
+    if (!items.length) return P.empty(f === 'following' ? 'nothing from your traders yet' : 'nothing here yet', f === 'following' ? 'favourite or copy traders and their moves show up here.' : '');
+    return items.slice(0, 120).map((x) => x.h).join('');
+  }
+  P.inbox = {
+    title: 'inbox', nav: 'inbox',
+    render() {
+      U.save('inboxSeen', Date.now()); window.M && M.badge();
+      return '<div class="page" style="max-width:980px"><div class="ph ph-row"><div><h1>inbox</h1><p>every buy, sell and thesis from the traders on the board, as it happens. ' + UI.sample('sample trades on live coins') + '</p></div>' + UI.live(true, 'streaming') + '</div>' +
+        (UI.user ? '' : '<div class="lockbar"><span class="lk"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="7" width="10" height="7" rx="2"/><path d="M5 7V5a3 3 0 0 1 6 0v2"/></svg></span><div><b>sign in to filter by the traders you follow</b><span>and keep your copies and favourites across visits.</span></div><button type="button" class="btn" data-h="signin">sign in</button></div>') +
+        '<div class="bar">' + UI.seg('ibF', [['all', 'all'], ['buy', 'buys'], ['sell', 'sells'], ['thesis', 'theses'], ['following', 'following']], S.ib.f) + '</div><div class="feed" id="feed">' + ibFeed() + '</div></div>';
+    },
+    mount(root) {
+      UI.h.ibF = (v) => { S.ib.f = v; root.querySelectorAll('[data-h=ibF]').forEach((b) => b.classList.toggle('on', b.dataset.v === v)); root.querySelector('#feed').innerHTML = ibFeed(); };
+      UI.h.fx = (v, el) => el.closest('.fi').classList.toggle('open');
+    },
+    on: {
+      activity(ev) {
+        U.save('inboxSeen', Date.now());
+        const f = S.ib.f, mine = new Set(UI.copies.map((c) => c.trader).concat(UI.favList('t')));
+        if (f === 'thesis' || (f !== 'all' && f !== 'following' && f !== ev.side) || (f === 'following' && !mine.has(ev.trader))) return;
+        const feed = document.getElementById('feed'); if (!feed) return;
+        if (feed.querySelector('.empty')) feed.innerHTML = '';
+        feed.insertAdjacentHTML('afterbegin', evItem(ev, true));
+        while (feed.children.length > 150) feed.lastElementChild.remove();
+      }
+    }
+  };
+
+  // ------------------------------------------------------------------ portfolio
+  async function balance(u) {
+    try {
+      if (u.chain === 'solana') {
+        const r = await fetch('https://api.mainnet-beta.solana.com', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'getBalance', params: [u.addr] }) }).then((x) => x.json());
+        return r.result ? (r.result.value / 1e9).toFixed(3) + ' SOL' : null;
+      }
+      if (window.ethereum) { const w = await window.ethereum.request({ method: 'eth_getBalance', params: [u.addr, 'latest'] }); return (parseInt(w, 16) / 1e18).toFixed(4) + ' ETH'; }
+    } catch (_) {}
+    return null;
+  }
+  P.portfolio = {
+    title: 'portfolio', nav: 'portfolio',
+    render() {
+      const u = UI.user;
+      if (!u) return '<div class="page"><div class="pf-hero"><div class="pf-hero-in"><div class="pf-ic" style="display:grid;place-items:center"><img src="/logo/mark.svg" alt="" style="width:60%;opacity:.5;border-radius:12px"></div><div><h1>your portfolio</h1><p class="dim" style="margin:0">sign in to see your balance, the traders you copy and your favourite coins.</p></div><div class="pf-r">copy pnl<span class="big">$0.00</span></div></div>' +
+        '<div class="pf-chart">' + U.area([1, 1.1, 1, 1.2, 1.15, 1.3, 1.25, 1.4], { w: 900, h: 130, color: '#3c4068', op: .2, dash: true }) + '</div><div class="pf-stats"><div><span>balance</span><b>—</b></div><div><span>copying</span><b>0 traders</b></div><div><span>favourites</span><b>' + (UI.favList('t').length + UI.favList('c').length) + '</b></div><button type="button" class="btn pri lg" data-h="signin">sign in</button></div></div>' +
+        '<div class="g2 locked"><div class="panel"><h3>copying</h3><div class="ghost-lines"><i style="width:80%"></i><i style="width:60%"></i><i style="width:70%"></i></div></div><div class="panel"><h3>positions</h3><div class="ghost-lines"><i style="width:70%"></i><i style="width:85%"></i><i style="width:50%"></i></div></div></div></div>';
+      const cps = UI.copies.map((c) => ({ c, t: D.trader(c.trader) })).filter((x) => x.t);
+      const ft = UI.favList('t').map(D.trader).filter(Boolean), fc = UI.favList('c').map(D.tokenById).filter(Boolean);
+      return '<div class="page"><div class="pf-hero"><div class="pf-hero-in"><div class="pf-ic">' + U.av(u.addr) + '</div><div style="min-width:0"><h1 class="ell">' + e(U.short(u.addr)) + '</h1><div class="row dim" style="font-size:12.5px">' + U.chain(u.chain).svg(14) + e(U.chain(u.chain).n) + ' · ' + e(u.wallet) + '<button type="button" class="ibtn" data-h="copyText" data-v="' + e(u.addr) + '" title="copy address" style="width:24px;height:24px">' + U.copyIc + '</button></div></div><div class="pf-r">wallet balance<span class="big" id="pfBal">…</span></div></div>' +
+        '<div class="pf-chart">' + U.area([1, 1.02, 1.01, 1.03, 1.02, 1.04], { w: 900, h: 130, color: '#5a58e8', op: .2 }) + '</div><div class="pf-stats"><div><span>copying</span><b>' + cps.length + ' trader' + (cps.length === 1 ? '' : 's') + '</b></div><div><span>daily copy budget</span><b>$' + U.int(cps.reduce((a, x) => a + x.c.maxDay, 0)) + '</b></div><div><span>favourites</span><b>' + (ft.length + fc.length) + '</b></div><a class="btn ghost" href="/terminal/traders" data-link>find traders</a><button type="button" class="btn ghost" data-h="acct">account</button></div></div>' +
+        '<div class="g2"><div class="panel"><h3>copying <span class="dim" style="font-size:12px">settings saved in this browser</span></h3>' + (cps.length ? cps.map((x) => '<div class="pl-row">' + who(x.t, 30) + '<div class="r"><b>$' + x.c.amt + ' / trade</b><small>max $' + x.c.maxDay + '/day · sl ' + x.c.sl + '% · tp ' + x.c.tp + '%</small></div><button type="button" class="btn sm ghost" data-h="copy" data-v="' + e(x.t.id) + '">edit</button></div>').join('') : P.empty('not copying anyone yet', '<a class="lnk" href="/terminal/traders" data-link style="text-decoration:underline">browse traders</a> and hit copy.')) + '</div>' +
+        '<div class="panel"><h3>favourite coins</h3>' + (fc.length ? fc.map((c) => '<div class="pl-row">' + coin(c, 28) + '<div class="r"><b>' + U.usd(c.mcap) + '</b><small class="' + U.cls(c.ch.h24) + '">' + U.pct(c.ch.h24) + ' 24h</small></div>' + actsC(c) + '</div>').join('') : P.empty('no favourite coins', 'tap the ☆ on any coin.')) + '</div>' +
+        '<div class="panel"><h3>favourite traders</h3>' + (ft.length ? ft.map((t) => '<div class="pl-row">' + who(t, 30) + '<div class="r"><b class="' + U.cls(t.pnl[30]) + '">' + U.usd(t.pnl[30], { sign: true }) + '</b><small>30d pnl</small></div>' + UI.copyBtn(t) + '</div>').join('') : P.empty('no favourite traders', 'tap the ☆ on any trader.')) + '</div>' +
+        '<div class="panel"><h3>recent moves from your traders</h3><div class="feed" id="pfFeed">' + pfFeed() + '</div></div></div></div>';
+    },
+    mount() {
+      if (UI.user) balance(UI.user).then((b) => { const el = document.getElementById('pfBal'); if (el) el.textContent = b || '—'; });
+      UI.h.fx = (v, el) => el.closest('.fi').classList.toggle('open');
+    },
+    on: { activity() { const f = document.getElementById('pfFeed'); if (f) f.innerHTML = pfFeed(); } }
+  };
+  function pfFeed() {
+    const mine = new Set(UI.copies.map((c) => c.trader).concat(UI.favList('t')));
+    const l = D.activity.filter((x) => mine.has(x.trader)).slice(0, 8);
+    return l.length ? l.map((x) => evItem(x)).join('') : P.empty('quiet for now', 'moves from traders you copy or favourite appear here.');
+  }
+
+  // ------------------------------------------------------------------ $FOMO+ token page
+  P.token = {
+    title: '$FOMO+', nav: 'token',
+    render() {
+      const pr = D.protocol, tvlNow = pr.tvl[pr.tvl.length - 1].v;
+      return '<div class="page"><div class="tk-top"><div class="nm"><img src="/logo/mark.svg" alt="">$FOMO+</div><div class="kv"><span>price</span><b class="num">' + U.price(pr.price) + '</b></div><div class="kv"><span>mcap</span><b class="num">' + U.usd(pr.mcap) + '</b></div><div class="kv"><span>24h</span><b class="num up">' + U.pct(pr.ch24) + '</b></div><div class="kv"><span>supply burned</span><b class="num">' + pr.burned + '%</b></div><span class="sp"></span>' + UI.sample('preview · sample figures') + '<div class="ca"><code>contract published at launch</code><button type="button" data-h="tkNotify">notify me</button></div></div>' +
+        '<div class="tkg"><div class="card"><div class="card-h"><h3>total value locked</h3>' + UI.seg('tkTvl', [['30', '30D'], ['90', '90D'], ['all', 'ALL']], S.tk.tvl) + '</div><div class="bigv num">' + U.usd(tvlNow) + '</div><div class="subv"><b>' + U.int(pr.depositors) + '</b> depositors · <b class="up">+' + U.usd(pr.dep7) + '</b> this week</div><div class="chart" id="tvlC"></div><div id="tvlX"></div></div>' +
+        '<div class="card"><div class="card-h"><h3>daily protocol fees</h3>' + UI.seg('tkFee', [['7', '7D'], ['14', '14D'], ['30', '30D'], ['all', 'ALL']], S.tk.fee) + '</div><div class="bigv num" id="feeV" style="color:var(--accent-3)"></div><div class="subv" id="feeS"></div><div class="chart" id="feeC"></div><div id="feeX"></div></div></div>' +
+        '<div class="g4"><div class="stat"><div class="stat-h">token fees</div><span class="big num">' + U.usd(pr.tokenFees) + '</span><div class="sub">from trading on fomo+ coins</div></div><div class="stat"><div class="stat-h">buyback</div><span class="big num">' + U.usd(pr.buyback) + '</span><div class="sub">spent buying $FOMO+ on market</div></div><div class="stat"><div class="stat-h">burned</div><span class="big num">' + U.compact(pr.burnedAmt) + '</span><div class="sub"><b>' + pr.burned + '%</b> of supply, forever</div></div><div class="stat"><div class="stat-h">referrals paid</div><span class="big num">' + U.usd(pr.referral) + '</span><div class="sub">to people who brought friends</div></div></div>' +
+        '<div class="tkg2"><div class="card"><div class="card-h"><h3>tvl by chain</h3></div><div class="chainbars" style="padding-top:16px">' + pr.chains.map((c) => '<div class="cb"><span><i style="background:' + c[1] + '"></i>' + c[0] + '</span><span class="tr"><span style="width:' + c[2] + '%;background:linear-gradient(90deg,' + c[1] + ',' + c[1] + '99)"></span></span><span class="v num">' + c[2] + '%</span></div>').join('') + '</div></div>' +
+        '<div class="card"><div class="card-h"><h3>how $FOMO+ works</h3></div><div style="padding:14px 0 6px"><div class="ce txt"><span class="ic" style="background:rgba(94,228,154,.14);color:var(--up)">' + U.zapSvg + '</span><div><b>fees → buyback</b><span>a share of every copy-trade fee buys $FOMO+</span></div></div><div class="ce txt"><span class="ic" style="background:rgba(251,125,125,.14);color:var(--down)">🔥</span><div><b>buyback → burn</b><span>bought tokens are burned, supply only goes down</span></div></div><div class="ce txt"><span class="ic" style="background:rgba(var(--accent-rgb),.2)"><img src="/logo/mark.svg" alt="" style="width:24px;border-radius:6px"></span><div><b>hold → perks</b><span>lower fees and early access for holders</span></div><a class="btn sm" href="/features.html" style="margin-left:auto">learn more</a></div></div></div></div>' +
+        '<p class="note" style="margin-top:16px">$FOMO+ isn’t trading yet. every figure on this page is a sample showing how the dashboard will look; nothing here is an offer or a price. crypto is risky.</p></div>';
+    },
+    mount(root) {
+      const pr = D.protocol;
+      const drawTvl = () => { const n = S.tk.tvl === 'all' ? pr.tvl.length : +S.tk.tvl; const d = pr.tvl.slice(-n); P.chart(root.querySelector('#tvlC'), d, { color: '#5EE49A' }); root.querySelector('#tvlX').innerHTML = xLabels(d); };
+      const drawFee = () => {
+        const n = S.tk.fee === 'all' ? pr.fees.length : +S.tk.fee; const d = pr.fees.slice(-n), sum = d.reduce((a, x) => a + x.v, 0);
+        root.querySelector('#feeV').textContent = U.usd(sum); root.querySelector('#feeS').innerHTML = 'over ' + (S.tk.fee === 'all' ? pr.fees.length + ' days' : n + ' days') + ' · avg <b>' + U.usd(sum / n) + '</b> a day';
+        P.chart(root.querySelector('#feeC'), d, { bars: true, color: '#8b89ff' }); root.querySelector('#feeX').innerHTML = xLabels(d);
+      };
+      drawTvl(); drawFee();
+      UI.h.tkTvl = (v) => { S.tk.tvl = v; root.querySelectorAll('[data-h=tkTvl]').forEach((b) => b.classList.toggle('on', b.dataset.v === v)); drawTvl(); };
+      UI.h.tkFee = (v) => { S.tk.fee = v; root.querySelectorAll('[data-h=tkFee]').forEach((b) => b.classList.toggle('on', b.dataset.v === v)); drawFee(); };
+      UI.h.tkNotify = () => { U.save('tkNotify', true); UI.toast('noted, you’ll see it in your inbox the moment $FOMO+ launches', 'ok'); };
+    }
+  };
+
+  // ------------------------------------------------------------------ trader detail
+  function tradeHistory(t) {
+    const r = U.rng('hist' + t.id), out = D.activity.filter((x) => x.trader === t.id).map((x) => Object.assign({ live: true }, x));
+    const pool = D.tokens.slice(0, 30);
+    for (let i = 0; i < 14 && pool.length; i++) {
+      const c = pool[Math.floor(r() * pool.length)];
+      out.push({ t: Date.now() - (i + 1) * U.range(r, 1, 9) * 36e5, token: c.id, side: r() < .6 ? 'buy' : 'sell', usd: Math.round(U.range(r, 80, 3000)), mcap: c.mcap * U.range(r, .4, 1.5), trader: t.id });
+    }
+    return out.sort((a, b) => b.t - a.t);
+  }
+  P.trader = {
+    title: 'trader', nav: 'traders',
+    render(p) {
+      const t = D.trader(p.id);
+      if (!t) return '<div class="page"><a class="back" href="/terminal/traders" data-link>← traders</a>' + P.empty('trader not found', 'they may have left the board.') + '</div>';
+      this.title = UI.tName(t);
+      const hist = tradeHistory(t), holds = D.tokens.filter((c) => c.topTraders.includes(t.id)).slice(0, 8);
+      const ths = D.theses.filter((x) => x.trader === t.id);
+      const addr = t.wallet || t.addr;
+      return '<div class="page"><a class="back" href="/terminal/traders" data-link>← traders</a><div class="dt-h">' + U.av(t.id, 72, true) + '<div style="min-width:0"><h1><span class="ell">' + e(UI.tName(t)) + '</span>' + U.marks(t.venues, 20) + '</h1><div class="sub"><span>' + (t.kind === 'perps' ? t.style + ' perps trader' : (t.holdMin < 1 ? 'scalper' : t.holdMin < 90 ? 'day trader' : 'holder')) + '</span><span class="row" style="gap:4px">' + t.chains.map((c) => U.chain(c).svg(14)).join('') + '</span><span class="row" style="gap:4px;cursor:pointer" data-h="copyText" data-v="' + e(addr) + '">' + U.short(addr) + ' ' + U.copyIc + '</span>' + UI.sample() + '</div></div><span class="sp"></span>' + UI.star('t', t.id, 18, 'ibtn') + '<a class="btn ghost" href="' + (t.kind === 'perps' ? 'https://app.hyperliquid.xyz/explorer/address/' + addr : (t.chains[0] === 'solana' ? 'https://solscan.io/account/' + addr : 'https://etherscan.io/address/' + addr)) + '" target="_blank" rel="noopener">explorer</a>' + UI.copyBtn(t, 'pri lg') + '</div>' +
+        '<div class="kvs">' + [['30d pnl', '<span class="' + U.cls(t.pnl[30]) + '">' + U.usd(t.pnl[30], { sign: true }) + '</span>'], ['all-time pnl', '<span class="' + U.cls(t.pnl.all) + '">' + U.usd(t.pnl.all, { sign: true }) + '</span>'], ['roi 30d', t.roi[30] == null ? '—' : U.roi(t.roi[30])], ['win rate', t.win == null ? '—' : t.win + '%'], [t.kind === 'perps' ? 'equity' : 'avg hold', t.kind === 'perps' ? U.usd(t.equity) : U.hold(t.holdMin)], ['trades', U.int(t.trades)], ['unrealised', '<span class="' + U.cls(t.upnl) + '">' + U.usd(t.upnl, { sign: true }) + '</span>'], ['copiers', U.count(t.copiers)]].map((x) => '<div class="st"><span>' + x[0] + '</span><b class="num">' + x[1] + '</b></div>').join('') + '</div>' +
+        '<div class="dt-g"><div><div class="card dt-chart"><div class="card-h"><h3>pnl</h3>' + UI.seg('tdP', PERIODS, S.td.p) + '</div><div class="chart" id="tdC"></div><div id="tdX"></div></div>' +
+        '<div class="card"><div class="card-h"><h3>recent trades</h3></div><div class="list" style="padding:8px 0">' + hist.slice(0, 16).map((x) => { const c = D.tokenById(x.token); if (!c) return ''; return '<div class="pl-row"><span class="tag ' + x.side + '">' + x.side + '</span>' + coin(c, 26) + '<div class="r"><b class="num">' + U.usd(x.usd) + '</b><small>at ' + U.usd(x.mcap) + ' mcap · ' + U.ago(x.t) + '</small></div></div>'; }).join('') + '</div></div></div>' +
+        '<div>' + (t.bio ? '<div class="sidebox"><h3>about</h3><p style="margin:0;color:#d7d9f4">' + e(t.bio) + '</p></div>' : '') +
+        '<div class="sidebox"><h3>copy ' + e(UI.tName(t)) + '</h3>' + (UI.copyOf(t.id) ? '<p class="dim" style="margin:0 0 10px">you copy at <b style="color:var(--text)">$' + UI.copyOf(t.id).amt + '</b> a trade.</p>' : '<p class="dim" style="margin:0 0 10px">mirror every buy at a size you set, with a daily cap and stop loss.</p>') + UI.copyBtn(t, 'pri lg" style="width:100%') + '</div>' +
+        '<div class="sidebox"><h3>holding now</h3>' + (holds.length ? holds.map((c) => '<div class="pl-row">' + coin(c, 26) + '<div class="r"><b>' + U.usd(c.mcap) + '</b><small class="' + U.cls(c.ch.h24) + '">' + U.pct(c.ch.h24) + '</small></div></div>').join('') : '<p class="dim" style="margin:0">no open bags.</p>') + '</div>' +
+        (ths.length ? '<div class="sidebox"><h3>theses</h3>' + ths.map((x) => thesisCard(x, true)).join('') + '</div>' : '') + '</div></div></div>';
+    },
+    mount(root, p) {
+      const t = D.trader(p.id); if (!t) return;
+      const draw = () => { const per = S.td.p === 'all' ? 'all' : +S.td.p, vals = D.series(t, per), span = (per === 'all' ? 120 : per) * 864e5; const d = vals.map((v, i) => ({ t: Date.now() - span + span * i / (vals.length - 1), v })); P.chart(root.querySelector('#tdC'), d, { color: t.pnl[S.td.p] >= 0 ? '#5EE49A' : '#FB7D7D', fmt: (v) => U.usd(v, { sign: true }) }); root.querySelector('#tdX').innerHTML = xLabels(d); };
+      draw();
+      UI.h.tdP = (v) => { S.td.p = v; root.querySelectorAll('[data-h=tdP]').forEach((b) => b.classList.toggle('on', b.dataset.v === v)); draw(); };
+      UI.onCopy = () => UI.go(location.pathname);
+    }
+  };
+
+  // ------------------------------------------------------------------ coin detail
+  function coinKvs(c) {
+    return [['price', U.price(c.price)], ['market cap', U.usd(c.mcap)], ['liquidity', U.usd(c.liq)], ['24h volume', U.usd(c.vol.h24)], ['1h change', '<span class="' + U.cls(c.ch.h1) + '">' + U.pct(c.ch.h1) + '</span>'], ['24h change', '<span class="' + U.cls(c.ch.h24) + '">' + U.pct(c.ch.h24) + '</span>'], ['1h buys / sells', U.int(c.buys1h || 0) + ' / ' + U.int(c.sells1h || 0)], ['age', c.created ? age(c.created) : '—']].map((x) => '<div class="st"><span>' + x[0] + '</span><b class="num">' + x[1] + '</b></div>').join('');
+  }
+  P.coin = {
+    title: 'coin', nav: 'coins',
+    render(p) {
+      const c = D.token(p.chain, p.addr);
+      if (!c) return '<div class="page"><a class="back" href="/terminal/coins" data-link>← coins</a><div id="cLoad">' + P.empty('loading coin…', 'fetching from dexscreener') + '</div></div>';
+      this.title = c.sym;
+      const leaders = c.topTraders.map(D.trader).filter(Boolean), ths = D.theses.filter((x) => x.token === c.id);
+      const links = (c.links || []).slice(0, 4);
+      return '<div class="page"><a class="back" href="/terminal/coins" data-link>← coins</a><div class="dt-h">' + U.tl(c, 64) + '<div style="min-width:0"><h1>' + e(c.sym) + ' <span class="dim" style="font-size:16px;font-weight:500">' + e(c.name) + '</span></h1><div class="sub"><span class="row" style="gap:5px">' + U.chain(c.chain).svg(14) + U.chain(c.chain).n + '</span><span class="row" style="gap:4px;cursor:pointer" data-h="copyText" data-v="' + e(c.addr) + '">' + U.short(c.addr) + ' ' + U.copyIc + '</span>' + links.map((l) => '<a class="lnk" href="' + e(l.url) + '" target="_blank" rel="noopener nofollow">' + e(l.type || 'link') + '</a>').join('') + UI.live(D.live.tokens) + '</div></div><span class="sp"></span>' + UI.star('c', c.id, 18, 'ibtn') + '<a class="btn ghost" href="' + e(c.url || 'https://dexscreener.com/' + c.chain + '/' + c.addr) + '" target="_blank" rel="noopener">dexscreener</a><button type="button" class="btn pri lg" data-h="buy" data-v="' + e(c.id) + '">buy ' + e(c.sym) + '</button></div>' +
+        '<div class="kvs" id="cKvs">' + coinKvs(c) + '</div><div class="dt-g"><div>' +
+        (c.pair ? '<iframe class="embed" src="https://dexscreener.com/' + e(c.chain) + '/' + e(c.pair) + '?embed=1&theme=dark&trades=0&info=0" title="' + e(c.sym) + ' chart" loading="lazy" allow="clipboard-write"></iframe>' : '<div class="card dt-chart"><div class="card-h"><h3>price · 24h</h3></div><div class="chart" id="cC"></div><div class="chart-x"><span>24h ago</span><span>6h</span><span>1h</span><span>now</span></div></div>') +
+        (ths.length ? '<div class="sec" style="margin-top:14px"><div class="sec-h"><div class="sec-t"><h2>theses</h2></div>' + UI.sample() + '</div><div style="display:grid;gap:10px">' + ths.map((x) => thesisCard(x, true)).join('') + '</div></div>' : '') + '</div>' +
+        '<div><div class="sidebox"><h3>leaders in ' + e(c.sym) + ' ' + UI.sample() + '</h3><div class="row" style="justify-content:space-between;margin-bottom:8px"><span class="dim">leaders holding</span><b>' + c.leaders + '</b></div><div class="row" style="justify-content:space-between;margin-bottom:10px"><span class="dim">avg since their entry</span><b class="' + U.cls(c.sinceEntry) + '">' + U.pct(c.sinceEntry) + '</b></div>' + leaders.map((t) => '<div class="pl-row">' + who(t, 28) + '<div class="r"><b class="' + U.cls(t.pnl[30]) + '">' + U.usd(t.pnl[30], { sign: true }) + '</b><small>30d</small></div></div>').join('') + '</div>' +
+        '<div class="sidebox"><h3>heat</h3><div class="row" style="gap:16px">' + U.gauge(c.attention, 90) + '<p class="dim" style="margin:0;font-size:12.5px">' + U.int(c.buys1h || 0) + ' buys in the last hour, ' + U.usd(c.vol.h24) + ' traded today' + (c.boosts ? ', ' + c.boosts + ' dexscreener boosts' : '') + '.</p></div></div>' +
+        (c.desc ? '<div class="sidebox"><h3>about</h3><p style="margin:0;color:#c5c8e8;font-size:13px;line-height:1.55">' + e(c.desc) + '</p></div>' : '') + '</div></div></div>';
+    },
+    mount(root, p) {
+      const c = D.token(p.chain, p.addr);
+      if (!c) { D.fetchToken(p.chain, p.addr).then(() => UI.go(location.pathname, true)).catch(() => { const el = root.querySelector('#cLoad'); if (el) el.innerHTML = P.empty('coin not found', 'dexscreener has no pairs for this address.'); }); return; }
+      const ch = root.querySelector('#cC');
+      if (ch) { const span = 864e5; P.chart(ch, c.series.map((v, i) => ({ t: Date.now() - span + span * i / (c.series.length - 1), v })), { color: c.ch.h24 >= 0 ? '#5EE49A' : '#FB7D7D', fmt: U.price, date: (t) => new Date(t).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }).toLowerCase() }); }
+      this._p = p;
+    },
+    on: { tokens() { const p = P.coin._p; if (!p) return; const c = D.token(p.chain, p.addr), k = document.getElementById('cKvs'); if (c && k) k.innerHTML = coinKvs(c); } }
+  };
+
+  // ------------------------------------------------------------------ perp detail (live candles from hyperliquid)
+  P.perp = {
+    title: 'perp', nav: 'coins',
+    render(p) {
+      const x = D.perps.find((q) => q.sym === p.sym);
+      if (!x) return '<div class="page"><a class="back" href="/terminal/coins" data-link>← coins</a>' + P.empty('market not found') + '</div>';
+      this.title = x.sym + '-USD';
+      const trs = D.hl.filter((t) => t.coins.includes(x.sym)).slice(0, 6);
+      return '<div class="page"><a class="back" href="/terminal/coins" data-link>← coins</a><div class="dt-h">' + perpLogo(x, 60) + '<div><h1>' + e(x.sym) + '-USD <span class="tag">' + x.lev + '× max</span></h1><div class="sub">' + U.vi('hyperliquid', 16) + ' hyperliquid perpetual ' + UI.live(D.live.perps) + '</div></div><span class="sp"></span><a class="btn pri lg" href="https://app.hyperliquid.xyz/trade/' + encodeURIComponent(x.sym) + '" target="_blank" rel="noopener">trade on hyperliquid ' + U.arrowR + '</a></div>' +
+        '<div class="kvs" id="pKvs">' + perpKvs(x) + '</div><div class="dt-g"><div class="card dt-chart"><div class="card-h"><h3>price · 7d</h3><span class="dim" id="pSrc"></span></div><div class="chart" id="pC"></div><div id="pX"></div></div>' +
+        '<div><div class="sidebox"><h3>top traders on ' + e(x.sym) + ' ' + UI.sample() + '</h3>' + (trs.length ? trs.map((t) => '<div class="pl-row">' + who(t, 28) + '<div class="r"><b class="' + U.cls(t.pnl[30]) + '">' + U.usd(t.pnl[30], { sign: true }) + '</b><small>' + t.style + '</small></div></div>').join('') : '<p class="dim" style="margin:0">no tracked traders on this market.</p>') + '</div><div class="sidebox"><h3>heads up</h3><p class="dim" style="margin:0;font-size:12.5px;line-height:1.55">perps are leveraged. at ' + x.lev + '× a ' + (100 / x.lev).toFixed(1) + '% move against you can wipe the position.</p></div></div></div></div>';
+    },
+    async mount(root, p) {
+      const x = D.perps.find((q) => q.sym === p.sym); if (!x) return;
+      this._p = p;
+      let d;
+      try {
+        const res = await fetch('https://api.hyperliquid.xyz/info', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ type: 'candleSnapshot', req: { coin: x.sym, interval: '1h', startTime: Date.now() - 7 * 864e5 } }) }).then((r) => r.json());
+        d = res.map((k) => ({ t: k.t, v: +k.c })); if (d.length < 5) throw 0;
+        const s = root.querySelector('#pSrc'); if (s) s.textContent = 'live hourly candles';
+      } catch (_) {
+        const w = U.walk('perp' + x.sym, 84, x.ch / 100 * 3, .012, null); d = w.map((v, i) => ({ t: Date.now() - (84 - i) * 2 * 36e5, v: x.price / (1 + x.ch / 100 * 3) * (1 + v) }));
+        const s = root.querySelector('#pSrc'); if (s) s.textContent = 'approximate, live candles unavailable';
+      }
+      const el = root.querySelector('#pC'); if (!el) return;
+      P.chart(el, d, { color: d[d.length - 1].v >= d[0].v ? '#5EE49A' : '#FB7D7D', fmt: U.price, date: (t) => new Date(t).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric' }).toLowerCase() });
+      root.querySelector('#pX').innerHTML = xLabels(d);
+    },
+    on: { perps() { const p = P.perp._p; if (!p) return; const x = D.perps.find((q) => q.sym === p.sym), k = document.getElementById('pKvs'); if (x && k) k.innerHTML = perpKvs(x); } }
+  };
+  function perpKvs(x) { return [['mark price', U.price(x.price)], ['24h change', '<span class="' + U.cls(x.ch) + '">' + U.pct(x.ch) + '</span>'], ['24h volume', U.usd(x.vol)], ['open interest', U.usd(x.oi)], ['funding / h', (x.funding * 100).toFixed(4) + '%'], ['max leverage', x.lev + '×']].map((q) => '<div class="st"><span>' + q[0] + '</span><b class="num">' + q[1] + '</b></div>').join(''); }
+
+  // ------------------------------------------------------------------ help / resources / support
+  const FAQ = [
+    ['what is the fomo+ terminal?', 'a live board of the traders worth watching on fomo, pump.fun and hyperliquid, the coins they’re in, and a one-tap way to copy them at a size you choose.'],
+    ['is the data real?', 'coin prices, market caps, volumes, liquidity and perps markets are live from dexscreener and hyperliquid. the trader board, their trades and theses are sample data while the fomo+ indexer is being finished, and are marked “sample”.'],
+    ['how does copying work?', 'pick a trader, set an amount per trade, a daily cap, stop loss and take profit. your settings are saved, their moves land in your inbox, and automatic execution switches on with the fomo+ copy engine.'],
+    ['does fomo+ hold my funds?', 'no. signing in only shares your public wallet address. buys open a trading terminal (axiom or dexscreener) where you sign the transaction yourself.'],
+    ['what’s heat?', 'a 0–100 score from a coin’s buys, volume, dexscreener boosts and how many tracked traders hold it. high heat means attention, not safety.'],
+    ['keyboard shortcuts?', 'press / or ctrl+k to search anything, esc to close panels.']
+  ];
+  P.help = { title: 'help', nav: 'help', render() { return '<div class="page"><div class="ph"><h1>help</h1><p>quick answers. still stuck? <a class="lnk" href="/terminal/support" data-link style="text-decoration:underline">talk to us</a>.</p></div><div class="prose">' + FAQ.map((f, i) => '<details class="faq"' + (i === 0 ? ' open' : '') + '><summary>' + f[0] + '</summary><p>' + f[1] + '</p></details>').join('') + '<p class="dim" style="font-size:12.5px;margin-top:20px">crypto is risky, you can lose money. nothing in the terminal is financial advice.</p></div></div>'; } };
+  const rc = (href, ic, t, s, ext) => '<a class="rcard" href="' + href + '"' + (ext ? ' target="_blank" rel="noopener"' : ' data-link') + '><span class="ic">' + ic + '</span><b>' + t + '</b><span>' + s + '</span></a>';
+  P.resources = { title: 'resources', nav: 'resources', render() { return '<div class="page"><div class="ph"><h1>resources</h1><p>learn the terminal, and the tools it pulls from.</p></div><div class="rgrid">' + rc('/features.html', '✦', 'fomo+ features', 'everything fomo+ does, in one page.', true).replace(' target="_blank" rel="noopener"', '') + rc('/results.html', '★', 'members’ wall', 'results from the fomo+ community.').replace(' data-link', '') + rc('/terminal/help', '?', 'terminal faq', 'how copying, heat and the inbox work.') + rc('https://dexscreener.com', U.zapSvg, 'dexscreener', 'where the live coin data comes from.', true) + rc('https://app.hyperliquid.xyz', '≈', 'hyperliquid', 'the perps venue behind the perps board.', true) + rc('https://pump.fun', '⬭', 'pump.fun', 'the launchpad half the trenches trade on.', true) + '</div></div>'; } };
+  P.support = { title: 'support', nav: 'support', render() { return '<div class="page"><div class="ph"><h1>support</h1><p>something broken or a question we didn’t answer?</p></div><div class="rgrid">' + rc('/terminal/help', '?', 'read the faq', 'most questions are answered here.') + '<button type="button" class="rcard" data-h="ask" style="text-align:left"><span class="ic"><img src="/logo/mark.svg" alt="" style="width:22px;border-radius:6px"></span><b>ask fomo+</b><span>the assistant knows the board and every live coin.</span></button>' + rc('/', '←', 'fomo+ home', 'back to the main fomo+ site.').replace(' data-link', '') + '</div><p class="note" style="margin-top:18px">we will never dm you first or ask for your seed phrase. anyone who does is a scammer.</p></div>'; } };
+  P.notFound = { title: 'not found', nav: '', render() { return '<div class="page">' + P.empty('page not found', '<a class="lnk" href="/terminal" data-link style="text-decoration:underline">back to the terminal</a>') + '</div>'; } };
+})();
