@@ -20,38 +20,46 @@
   const actsC = (c) => '<div class="acts"><button type="button" class="zap" data-h="buy" data-v="' + e(c.id) + '" title="quick buy" aria-label="quick buy ' + e(c.sym) + '">' + U.zapSvg + '</button><button type="button" class="btn sm" data-h="buy" data-v="' + e(c.id) + '">buy</button></div>';
   P.empty = (t, s) => '<div class="empty"><b>' + t + '</b>' + (s || '') + '</div>';
 
-  function traderTile(t, p, label) {
+  function traderTile(t, p, label, line) {
     p = p || 30;
-    return '<div class="tile" data-go="' + UI.tHref(t) + '" data-hc="t:' + e(t.id) + '">' +
-      '<div class="tile-bd">' + U.av(t.id) + '</div><div class="tile-av">' + U.av(t.id) + '</div><div class="tile-bot"></div>' +
-      '<div class="tile-rk">' + (label ? '<span class="dim">' + label + '</span>' : '') + '<span class="ell">' + e(UI.tName(t)) + '</span>' + UI.star('t', t.id, 11) + '</div>' +
+    const c = U.avColor(t.id), pn = t.pnl[p];
+    const sub = line === 'hold' ? 'holds <b>' + U.hold(t.holdMin) + '</b>' + (t.roi[p] != null ? ' · roi <b>' + U.roi(t.roi[p]) + '</b>' : '')
+      : line === 'copiers' ? '<b>' + U.count(t.copiers) + '</b> copiers' + (t.roi[p] != null ? ' · roi <b>' + U.roi(t.roi[p]) + '</b>' : '')
+      : (t.roi[p] != null ? 'roi <b>' + U.roi(t.roi[p]) + '</b> · ' : (t.win != null ? 'win <b>' + t.win + '%</b> · ' : '')) + (p === 'all' ? 'all time' : p + 'd');
+    return '<div class="tile" data-go="' + UI.tHref(t) + '" data-hc="t:' + e(t.id) + '" style="--c0:' + c[0] + ';--c1:' + c[1] + '">' +
+      '<div class="tile-av">' + U.av(t.id) + '</div>' +
+      '<div class="tile-rk">' + (label ? '<span class="dim">' + label + '</span>' : '') + '<span class="ell">' + e(UI.tName(t)) + '</span>' + UI.star('t', t.id, 12) + '</div>' +
       '<div class="tile-marks">' + U.marks(t.venues) + '</div>' +
-      '<div class="tile-strip"><div style="min-width:0"><span class="sub">' + (p === 'all' ? 'all-time' : p + 'd') + ' pnl</span><span class="big ' + U.cls(t.pnl[p]) + '">' + U.usd(t.pnl[p], { sign: true }) + '</span><span class="sub">' + (t.roi[p] == null ? (t.win == null ? '' : '<b>' + t.win + '%</b> win') : 'roi <b>' + U.roi(t.roi[p]) + '</b>') + ' · hold <b>' + U.hold(t.holdMin) + '</b></span></div>' + UI.copyBtn(t) + '</div></div>';
+      '<div class="tile-strip"><div style="min-width:0"><span class="big num ' + U.cls(pn) + '">' + U.usd(pn, { sign: true }) + '</span><span class="sub">' + sub + '</span></div>' + UI.copyBtn(t) + '</div></div>';
   }
   P.traderTile = traderTile;
+  const heatWord = (a) => (a >= 80 ? 'very hot' : a >= 60 ? 'hot' : a >= 40 ? 'warm' : 'mild');
   function tokTile(c, mode) {
-    const col = U.tokColor(c.addr).replace('42%)', '30% / .55)').replace('hsl(', 'hsl(');
-    const ch = c.ch.h1;
-    const right = mode === 'gauge' ? U.gauge(c.attention) : U.spark(c.series, { w: 120, h: 40 });
-    return '<div class="tok" data-go="' + UI.cHref(c) + '" data-hc="c:' + e(c.id) + '"><div class="tok-glow" style="background:' + col + '"></div>' +
-      '<div class="row tok-hd">' + U.tl(c, 30) + '<div style="min-width:0"><b class="ell" style="display:block;max-width:120px">' + e(c.sym) + '</b><span class="dim" style="font-size:11px">' + (c.created ? age(c.created) + ' old' : U.chain(c.chain).n) + '</span></div>' + UI.star('c', c.id, 13) + '</div>' +
-      '<div class="row tok-mid"><div><div class="tok-mv num">' + U.usd(c.mcap) + '<small>mcap</small></div><div class="num ' + U.cls(ch) + '" style="font-size:12.5px;font-weight:650">' + U.pct(ch) + ' <span class="dim" style="font-weight:500">1h</span></div></div>' + right + '</div>' +
-      '<div class="row tok-ft"><div class="sub"><b>' + c.leaders + '</b> leaders in · <b>' + U.int(c.buys1h || 0) + '</b> buys/h</div>' + actsC(c) + '</div>' +
-      (mode === 'dip' ? '<div class="tok-under">leaders still holding · since entry <b>' + U.pct(c.sinceEntry) + '</b></div>' : '') + '</div>';
+    const ch = c.ch.h1, glow = U.tokColor(c.addr).replace('42%)', '45% / .35)');
+    let right = '', meta = '', foot = 'mcap <b>' + U.usd(c.mcap) + '</b>';
+    if (mode === 'gauge') { right = U.gauge(c.attention, 70); meta = '<div class="tok-meta"><b>' + heatWord(c.attention) + '</b> · ' + c.bought24 + ' bought · ' + c.theses + ' theses</div>'; }
+    else if (mode === 'paid') right = '<div class="tok-side"><span>vol <b>' + U.usd(c.vol.h24) + '</b></span><span>' + (c.boosts ? '<b>' + c.boosts + '</b> boosts' : 'paid <b>' + (c.created ? U.ago(c.created) : 'today') + '</b>') + '</span></div>';
+    else if (mode === 'fav') { foot += ' · <b>' + c.favAdds + '</b> add' + (c.favAdds === 1 ? '' : 's'); }
+    else right = U.spark(c.series, { w: 160, h: 50 });
+    if (mode === 'dip') meta = '<div class="tok-meta">leaders still holding · since entry <b class="' + U.cls(c.sinceEntry) + '">' + U.pct(c.sinceEntry) + '</b></div>';
+    return '<div class="tok" data-go="' + UI.cHref(c) + '" data-hc="c:' + e(c.id) + '"><div class="tok-glow" style="background:' + glow + '"></div>' +
+      '<div class="tok-hd">' + U.tl(c, 34) + '<b class="ell">' + e(c.sym) + '</b>' + UI.star('c', c.id, 14) + '</div>' +
+      '<div class="tok-mid"><div class="tok-ch num ' + U.cls(ch) + '">' + U.pct(ch) + '<small>1h</small></div>' + right + '</div>' + meta +
+      '<div class="tok-ft"><span class="sub">' + foot + '</span>' + actsC(c) + '</div></div>';
   }
   P.tokTile = tokTile;
   function perpCard(p) {
-    return '<div class="mj" data-go="' + UI.pHref(p) + '"><div class="row">' + perpLogo(p, 28) + '<b>' + e(p.sym) + '</b><span class="tag">' + p.lev + '×</span><span class="num ' + U.cls(p.ch) + '" style="margin-left:auto;font-weight:650">' + U.pct(p.ch) + '</span></div>' +
-      '<div class="mj-px num">' + U.price(p.price) + '</div><div class="sub">24h vol <b style="color:var(--text)">' + U.usd(p.vol) + '</b> · oi ' + U.usd(p.oi) + '</div></div>';
+    return '<div class="mj" data-go="' + UI.pHref(p) + '"><div class="row mj-h">' + perpLogo(p, 32) + '<b>' + e(p.sym) + '</b><span class="tag">perps</span></div>' +
+      '<div class="mj-px num"><b>' + U.price(p.price) + '</b><span class="' + U.cls(p.ch) + '">' + U.pct(p.ch) + '</span></div><div class="sub">up to ' + p.lev + '× · ' + U.usd(p.vol) + ' traded 24h</div></div>';
   }
   function thesisCard(th, open) {
     const t = D.trader(th.trader), c = D.tokenById(th.token); if (!t || !c) return '';
-    const long = th.text.length > 150 && !open;
-    return '<article class="th' + (th.featured ? ' feat' : '') + '">' + (th.featured ? '<span class="th-k">★ thesis of the week</span>' : '') +
-      '<div class="row th-h">' + '<a href="' + UI.tHref(t) + '" data-link data-hc="t:' + e(t.id) + '">' + U.av(t.id, 30, true) + '</a><div class="row th-who"><a href="' + UI.tHref(t) + '" data-link><b>' + e(UI.tName(t)) + '</b></a><span class="pftag">' + U.vi(th.venue) + U.VENUES[th.venue].n + '</span><span class="dim th-when">' + U.ago(th.t) + '</span></div>' +
-      '<a class="row th-tok" href="' + UI.cHref(c) + '" data-link data-hc="c:' + e(c.id) + '">' + U.tl(c, 20, true) + '<b>' + e(c.sym) + '</b></a></div>' +
+    const long = th.text.length > 220 && !open, pnl = th.bag * th.pnlPct / 100, nowM = th.entryMcap * (1 + th.pnlPct / 100);
+    return '<article class="th' + (th.featured ? ' feat' : '') + '">' + (th.featured ? '<span class="th-k">featured</span>' : '') +
+      '<div class="th-h"><a href="' + UI.tHref(t) + '" data-link data-hc="t:' + e(t.id) + '" class="avw">' + U.av(t.id, 36, true) + '<span class="avb">' + U.vi(th.venue) + '</span></a><div class="th-who"><a href="' + UI.tHref(t) + '" data-link><b>' + e(UI.tName(t)) + '</b></a><span class="th-when">' + (th.featured ? U.day(th.t) : U.ago(th.t) + ' ago') + '</span><span class="pftag">' + U.vi(th.venue) + U.VENUES[th.venue].n + '</span></div>' +
+      '<a class="th-tok" href="' + UI.cHref(c) + '" data-link data-hc="c:' + e(c.id) + '">' + U.tl(c, 22, true) + '<b>' + e(c.sym) + '</b></a></div>' +
       '<p class="th-q"><i>“</i><span' + (long ? ' class="clamp"' : '') + '>' + e(th.text) + '</span></p>' +
-      '<div class="row th-strip"><span>bag <b>' + U.usd(th.bag) + '</b></span><span>entry <b>' + U.usd(th.entryMcap) + '</b> mcap</span><span class="num ' + U.cls(th.pnlPct) + '">' + U.pct(th.pnlPct) + '</span></div></article>';
+      '<div class="th-strip"><span class="pnl num ' + U.cls(pnl) + '">' + U.usd(pnl, { sign: true }) + ' <small>(' + U.pct(th.pnlPct) + ')</small><em>at post</em></span><span>entry <b>' + U.usd(th.entryMcap) + '</b> → <b>' + U.usd(nowM) + '</b></span></div></article>';
   }
 
   // interactive chart: area or bars, with hover tooltip
@@ -85,16 +93,16 @@
   // ------------------------------------------------------------------ home
   const pill = (ev, fresh) => {
     const t = D.trader(ev.trader), c = D.tokenById(ev.token); if (!t || !c) return '';
-    return '<a class="pill' + (fresh ? ' new' : '') + '" href="' + UI.cHref(c) + '" data-link data-hc="c:' + e(c.id) + '">' + U.av(t.id, 28, true) + '<b>' + e(UI.tName(t)) + '</b><span class="tag ' + ev.side + '">' + (ev.side === 'buy' ? 'bought' : 'sold') + '</span>' + U.tl(c, 22, true) + '<b>' + e(c.sym) + '</b><span class="num ' + (ev.side === 'buy' ? 'up' : 'down') + '">' + U.usd(ev.usd) + '</span><span class="dim">' + U.ago(ev.t) + '</span></a>';
+    return '<a class="pill' + (fresh ? ' new' : '') + '" href="' + UI.cHref(c) + '" data-link data-hc="c:' + e(c.id) + '" title="' + e(UI.tName(t)) + (ev.side === 'buy' ? ' bought ' : ' sold ') + e(c.sym) + '">' + U.tl(c, 30) + '<b>' + e(c.sym) + '</b><span class="num ' + (ev.side === 'buy' ? 'up' : 'down') + '">' + U.usd(ev.usd) + '</span>' + U.av(t.id, 22, true) + '<span class="dim">' + U.ago(ev.t) + '</span></a>';
   };
   const mq = () => { const h = D.activity.slice(0, 24).map((x) => pill(x)).join(''); return '<div class="mq" aria-label="live trades"><div class="mq-track" style="animation-duration:' + (D.activity.slice(0, 24).length * 4.5) + 's">' + h + h + '</div></div>'; };
   const homeRails = {
     hot: () => D.tokens.slice().sort((a, b) => b.attention - a.attention).slice(0, 12).map((c) => tokTile(c, 'gauge')).join(''),
     perps: () => D.perps.slice(0, 10).map(perpCard).join(''),
-    paid: () => { const l = D.tokens.filter((c) => c.paid || c.boosts).sort((a, b) => (b.boosts || 0) - (a.boosts || 0)).slice(0, 12); return l.map((c) => tokTile(c)).join('') || P.empty('no fresh paid profiles'); },
+    paid: () => { const l = D.tokens.filter((c) => c.paid || c.boosts).sort((a, b) => (b.boosts || 0) - (a.boosts || 0)).slice(0, 12); return l.map((c) => tokTile(c, 'paid')).join('') || P.empty('no fresh paid profiles'); },
     trending: () => D.tokens.slice().sort((a, b) => b.vol.h24 - a.vol.h24).slice(0, 12).map((c) => tokTile(c)).join(''),
     dip: () => { const l = D.tokens.filter((c) => c.ch.h1 < -3 && c.leaders >= 3).sort((a, b) => a.ch.h1 - b.ch.h1).slice(0, 10); return l.length ? l.map((c) => tokTile(c, 'dip')).join('') : '<div class="empty" style="grid-column:1/-1"><b>no dips right now</b>nothing the leaders hold is down more than 3% this hour.</div>'; },
-    favs: () => D.tokens.slice().sort((a, b) => b.favAdds - a.favAdds).slice(0, 10).map((c) => tokTile(c)).join('')
+    favs: () => D.tokens.slice().sort((a, b) => b.favAdds - a.favAdds).slice(0, 10).map((c) => tokTile(c, 'fav')).join('')
   };
   P.home = {
     title: 'home', nav: 'home',
@@ -102,23 +110,23 @@
       const tr = D.traders;
       const feat = tr.slice().sort((a, b) => b.pnl[7] - a.pnl[7])[0];
       const fs = D.series(feat, 7);
-      const rail = (list, p, lab) => '<div class="rail">' + list.map((t, i) => traderTile(t, p, lab ? '#' + (i + 1) : '')).join('') + '</div>';
+      const rail = (list, p, lab, line) => '<div class="rail">' + list.map((t, i) => traderTile(t, p, lab ? '#' + (i + 1) : '', line)).join('') + '</div>';
       return '<div class="page">' + mq() + '<div class="cols"><div class="hm-main">' +
         '<div class="deskask"><button type="button" class="deskask-in" data-h="ask"><img src="/logo/mark.svg" alt="">ask fomo+ who to copy, what’s hot, or about any coin…</button><div class="deskask-qs">' + UI.askQs.slice(0, 4).map((q) => '<button type="button" data-h="ask" data-v="' + e(q) + '">' + e(q) + '</button>').join('') + '</div></div>' +
-        '<div class="hero"><div class="hero-glow"></div><div class="hero-curve">' + U.area(fs, { w: 900, h: 160, color: '#5EE49A', op: .25, dot: true }) + '</div>' +
-        '<div class="hero-row"><div class="hero-id"><a class="hero-av" href="' + UI.tHref(feat) + '" data-link>' + U.av(feat.id) + '</a><div style="min-width:0"><span class="hero-k">trader of the week ' + UI.sample() + '</span><div class="hero-h"><a href="' + UI.tHref(feat) + '" data-link class="ell">' + e(UI.tName(feat)) + '</a>' + U.marks(feat.venues, 22) + '</div><div class="row hero-acts">' + UI.copyBtn(feat, 'pri') + UI.star('t', feat.id, 16) + '</div></div></div>' +
-        '<div class="hero-nums"><span>7-day pnl</span><b class="big up num">' + U.usd(feat.pnl[7], { sign: true }) + '</b><div class="row hero-chips"><span class="chip">win <b>' + feat.win + '%</b></span><span class="chip">hold <b>' + U.hold(feat.holdMin) + '</b></span><span class="chip">copiers <b>' + U.count(feat.copiers) + '</b></span></div></div></div></div>' +
-        sec('top earners', 'biggest pnl this week', '/terminal/traders', rail(tr.slice().sort((a, b) => b.pnl[7] - a.pnl[7]).slice(0, 12), 7, true), '', UI.sample()) +
-        sec('hot coins', 'heat = buys, volume and leader wallets', '/terminal/coins', '<div class="rail" id="r-hot">' + homeRails.hot() + '</div>', '', UI.live(D.live.tokens)) +
-        sec('top on hyperliquid', 'perps traders by 30d pnl', '/terminal/traders?venue=hyperliquid', rail(D.hl.slice(0, 12), 30), '', UI.sample()) +
-        sec('perps', 'hyperliquid markets by volume', '/terminal/coins', '<div class="rail" id="r-perps">' + homeRails.perps() + '</div>', '', UI.live(D.live.perps)) +
-        sec('patient & clean', 'hold for hours, win often, easy to copy', '/terminal/traders', rail(tr.filter((t) => t.holdMin > 60 && t.win >= 58 && t.pnl[30] > 0).sort((a, b) => b.win - a.win).slice(0, 12), 30)) +
-        sec('just paid dexscreener', 'fresh boosts & profiles', '/terminal/coins', '<div class="rail" id="r-paid">' + homeRails.paid() + '</div>') +
-        sec('most copied', 'where the copiers are', '/terminal/traders', rail(tr.slice().sort((a, b) => b.copiers - a.copiers).slice(0, 12), 30)) +
-        sec('trending coins', 'by 24h volume', '/terminal/coins', '<div class="rail" id="r-trending">' + homeRails.trending() + '</div>') +
-        sec('biggest roi', 'return on what they put in, 30d', '/terminal/traders', rail(tr.filter((t) => t.roi[30] != null).sort((a, b) => b.roi[30] - a.roi[30]).slice(0, 12), 30)) +
-        sec('dip alert', 'leaders’ coins down this hour', '', '<div class="rail" id="r-dip">' + homeRails.dip() + '</div>') +
-        sec('most added to favourites', 'this week', '', '<div class="rail" id="r-favs">' + homeRails.favs() + '</div>') +
+        '<div class="hero"><div class="hero-glow"></div><div class="hero-curve">' + U.area(fs, { w: 1000, h: 170, color: '#4FE08B', op: .28, dot: true }) + '</div><span class="hero-mark">' + U.marks(feat.venues, 22) + '</span>' +
+        '<div class="hero-row"><div class="hero-id"><a class="hero-av" href="' + UI.tHref(feat) + '" data-link>' + U.av(feat.id) + '</a><div style="min-width:0"><span class="hero-k">featured today · a top 5 trader, 7 d ' + UI.sample() + '</span><div class="hero-h"><a href="' + UI.tHref(feat) + '" data-link class="ell">' + e(UI.tName(feat)) + '</a><span class="chev">›</span></div><div class="row hero-acts">' + UI.copyBtn(feat, '') + UI.star('t', feat.id, 16) + '</div></div></div>' +
+        '<div class="hero-nums"><span>pnl · 7 days</span><b class="big up num">' + U.usd(feat.pnl[7], { sign: true }) + '</b><div class="row hero-chips"><span class="chip">roi <b class="up">' + (feat.roi[7] == null ? '—' : U.roi(feat.roi[7])) + '</b></span><span class="chip">win rate <b>' + feat.win + '%</b></span></div></div></div></div>' +
+        sec('top earners', '7 days', '/terminal/traders', rail(tr.slice().sort((a, b) => b.pnl[7] - a.pnl[7]).slice(0, 12), 7), '', UI.sample()) +
+        sec('hot coins', 'traders buying, theses and x talking, 24 h', '/terminal/coins', '<div class="rail" id="r-hot">' + homeRails.hot() + '</div>', '', UI.live(D.live.tokens)) +
+        sec('top on hyperliquid', 'perps traders, pnl over 30 days · long or short, with a multiplier', '/terminal/traders?venue=hyperliquid', rail(D.hl.slice(0, 12), 30), '', UI.sample()) +
+        sec('perps', 'bitcoin, ethereum, solana… long or short with a multiplier, on hyperliquid', '/terminal/coins', '<div class="rail" id="r-perps">' + homeRails.perps() + '</div>', '', UI.live(D.live.perps)) +
+        sec('patient & clean', 'hold hours, not minutes', '/terminal/traders', rail(tr.filter((t) => t.holdMin > 60 && t.win >= 58 && t.pnl[30] > 0).sort((a, b) => b.win - a.win).slice(0, 12), 30, false, 'hold')) +
+        sec('just paid dexscreener', 'paid in the last 24 h, ranked by volume', '/terminal/coins', '<div class="rail" id="r-paid">' + homeRails.paid() + '</div>') +
+        sec('most copied', 'people copying them on fomo+, right now', '/terminal/traders', rail(tr.slice().sort((a, b) => b.copiers - a.copiers).slice(0, 12), 30, false, 'copiers')) +
+        sec('trending coins', 'what the leaders are buying, 1h · % since the leaders’ entry', '/terminal/coins', '<div class="rail" id="r-trending">' + homeRails.trending() + '</div>') +
+        sec('biggest roi', 'trades closed, last 30 days', '/terminal/traders', rail(tr.filter((t) => t.roi[30] != null).sort((a, b) => b.roi[30] - a.roi[30]).slice(0, 12), 30)) +
+        sec('dip alert', 'leaders buying coins still under $5m market cap, 24 h', '', '<div class="rail" id="r-dip">' + homeRails.dip() + '</div>') +
+        sec('most added to favourites', 'starred in the last 24 h', '', '<div class="rail" id="r-favs">' + homeRails.favs() + '</div>') +
         '</div><aside class="aside"><div class="sec-h"><div class="sec-t"><h2>latest theses</h2></div>' + UI.sample() + '</div><div class="aside-scroll" id="theses">' + D.theses.slice(0, 8).map((x) => thesisCard(x)).join('') + '<button type="button" class="btn ghost" data-h="moreTh">more theses</button></div></aside></div></div>';
     },
     mount(root) {
@@ -148,9 +156,9 @@
     return '<div class="tcard" data-go="' + UI.tHref(t) + '"><div class="tcard-glow" style="background:radial-gradient(80% 90% at 20% 0%,' + col[0] + ',transparent 70%)"></div>' +
       '<div class="tcard-h">' + U.av(t.id, 52, true) + '<div class="tcard-n"><a href="' + UI.tHref(t) + '" data-link data-hc="t:' + e(t.id) + '"><span class="ell">' + e(UI.tName(t)) + '</span>' + U.marks(t.venues, 15) + '</a><div class="tags">' + (t.kind === 'perps' ? '<span class="tag">' + t.style + '</span>' + t.tags.map((x) => '<span class="tag">' + x + '</span>').join('') : '<span class="tag">' + (t.holdMin < 1 ? 'scalper' : t.holdMin < 90 ? 'day trader' : 'holder') + '</span>' + (t.verified ? '<span class="tag thesis">verified</span>' : '')) + '</div></div>' +
       '<div class="tcard-p"><span class="big num ' + U.cls(t.pnl[p]) + '">' + U.usd(t.pnl[p], { sign: true }) + '</span><small class="' + U.cls(t.roi[p]) + '">' + (t.roi[p] == null ? '' : U.roi(t.roi[p]) + ' roi') + '</small></div></div>' +
-      '<div class="tcard-ch">' + U.area(D.series(t, p === 'all' ? 'all' : +p), { w: 300, h: 112, color: t.pnl[p] >= 0 ? '#5EE49A' : '#FB7D7D', op: .22 }) + '</div>' +
+      '<div class="tcard-ch">' + U.area(D.series(t, p === 'all' ? 'all' : +p), { w: 300, h: 112, color: t.pnl[p] >= 0 ? '#4fe08b' : '#f4646f', op: .26, sw: 2.2, hdot: true }) + '</div>' +
       '<div class="tcard-st"><div class="st"><span>win rate</span><b>' + (t.win == null ? '—' : t.win + '%') + '</b></div><div class="st"><span>' + (t.kind === 'perps' ? 'equity' : 'avg hold') + '</span><b>' + (t.kind === 'perps' ? U.usd(t.equity) : U.hold(t.holdMin)) + '</b></div><div class="st"><span>' + (t.kind === 'perps' ? 'upnl' : 'trades') + '</span><b class="' + (t.kind === 'perps' ? U.cls(t.upnl) : '') + '">' + (t.kind === 'perps' ? U.usd(t.upnl, { sign: true }) : U.int(t.trades)) + '</b></div></div>' +
-      '<div class="tcard-ft"><span class="dim" style="font-size:12px">' + U.count(t.copiers) + ' copiers</span><div class="row">' + UI.star('t', t.id, 14) + UI.copyBtn(t) + '</div></div></div>';
+      '<div class="tcard-ft"><span class="tcard-cp">' + U.count(t.copiers) + ' copiers</span><div class="row">' + UI.star('t', t.id, 14) + UI.copyBtn(t) + '</div></div></div>';
   }
   function trBody() {
     const s = S.tr, p = s.p;
@@ -177,7 +185,7 @@
       const s = S.tr, q = new URLSearchParams(location.search);
       if (q.get('venue')) s.venue = q.get('venue');
       const cnt = { all: D.traders.length, fomo: D.traders.filter((t) => t.venues.includes('fomo')).length, pumpfun: D.traders.filter((t) => t.venues.includes('pumpfun')).length, hyperliquid: D.hl.length };
-      return '<div class="page"><div class="ph ph-row"><div><h1>traders <small>' + (s.tab === 'new' ? D.newWallets.length + ' new wallets' : (cnt.all + cnt.hyperliquid) + ' tracked') + '</small></h1><p>every wallet ranked by what it actually made. tap one to see its trades, hit copy to mirror it. ' + UI.sample('sample board') + '</p></div>' + UI.seg('trTab', [['tracked', 'tracked'], ['new', 'new wallets']], s.tab) + '</div>' +
+      return '<div class="page"><div class="ph ph-row"><div><h1>traders. <small>' + (s.tab === 'new' ? D.newWallets.length + ' new wallets' : (cnt.all + cnt.hyperliquid) + ' tracked') + '</small></h1><p>who we track, what they really make, who moves with them. ' + UI.sample('sample board') + '</p></div>' + UI.seg('trTab', [['tracked', 'tracked'], ['new', 'new wallets']], s.tab) + '</div>' +
         '<div class="bar" id="trBar">' + trBar(cnt) + '</div><div id="trBody">' + trBody() + '</div></div>';
     },
     mount(root) {
@@ -237,7 +245,7 @@
   P.coins = {
     title: 'coins', nav: 'coins',
     render() {
-      return '<div class="page"><div class="ph ph-row"><div><h1>coins <small id="coN">' + D.tokens.length + ' live</small></h1><p>live from dexscreener, ranked by heat. leader counts show how many tracked traders hold each coin ' + UI.sample('sample') + '</p></div></div>' +
+      return '<div class="page"><div class="ph ph-row"><div><h1>coins. <small id="coN">' + D.tokens.length + ' live</small></h1><p>what the leaders buy. find the next gem. ' + UI.sample('sample') + '</p></div></div>' +
         '<div class="sec-h"><div class="sec-t"><h2>perps</h2><span class="dim">hyperliquid</span></div>' + UI.live(D.live.perps) + '</div><div class="prail" id="coPerps">' + D.perps.slice(0, 12).map(perpCard).join('') + '</div>' +
         '<div class="bar" id="coBar">' + coBar() + '</div><div id="coBody">' + coBody() + '</div></div>';
     },
@@ -256,22 +264,46 @@
   };
 
   // ------------------------------------------------------------------ inbox
+  const avb = (t, s) => '<a class="avb" href="' + UI.tHref(t) + '" data-link data-hc="t:' + e(t.id) + '">' + U.av(t.id, s) + '<i>' + U.vi(t.venues[0], 13) + '</i></a>';
+  const symRow = (c, tail) => '<a class="row sym" href="' + UI.cHref(c) + '" data-link data-hc="c:' + e(c.id) + '">' + U.tl(c, 22, true) + '<u>' + e(c.sym) + '</u></a>' + UI.star('c', c.id, 13) +
+    '<button type="button" class="ic" data-h="copyText" data-v="' + e(c.addr) + '" title="copy contract" aria-label="copy contract"><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="5" width="9" height="9" rx="2"/><path d="M11 5V3.5A1.5 1.5 0 0 0 9.5 2h-6A1.5 1.5 0 0 0 2 3.5v6A1.5 1.5 0 0 0 3.5 11H5"/></svg></button>' +
+    '<a class="ic" href="https://x.com/search?q=%24' + encodeURIComponent(c.sym) + '&f=live" target="_blank" rel="noopener" title="search on x" aria-label="search ' + e(c.sym) + ' on x"><svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M18.9 2H22l-6.8 7.8L23 22h-6.2l-4.9-6.4L6.3 22H3.2l7.3-8.3L1 2h6.3l4.4 5.9L18.9 2Zm-1.1 18h1.7L6.3 3.9H4.5L17.8 20Z"/></svg></a>' + (tail || '');
+  const fiR = (c, t, tg) => '<div class="fi-r">' + (c ? '<button type="button" class="zap" data-h="buy" data-v="' + e(c.id) + '" aria-label="quick buy ' + e(c.sym) + '">' + U.zapSvg + '</button><button type="button" class="btn sm" data-h="buy" data-v="' + e(c.id) + '">buy ' + e(c.sym) + '</button>' : '') + '<span class="fi-t">' + U.ago(t) + '</span>' + (tg ? '<button type="button" class="fi-tg" data-h="fx" aria-label="details">' + U.chev + '</button>' : '') + '</div>';
   const evItem = (ev, fresh) => {
     const t = D.trader(ev.trader), c = D.tokenById(ev.token); if (!t || !c) return '';
     const since = (c.mcap / ev.mcap - 1) * 100;
-    return '<div class="fi ' + ev.side + (fresh ? ' new' : '') + '"><div class="fi-h">' + who(t, 32) + '<span class="tag ' + ev.side + '">' + (ev.side === 'buy' ? 'bought' : 'sold') + '</span><div class="fi-r"><span class="fi-t">' + U.ago(ev.t) + '</span><button type="button" class="fi-tg" data-h="fx" aria-label="details">' + U.chev + '</button></div></div>' +
-      '<div class="fi-b"><b class="num ' + (ev.side === 'buy' ? 'up' : 'down') + '">' + U.usd(ev.usd) + '</b> of <a class="row sym" href="' + UI.cHref(c) + '" data-link data-hc="c:' + e(c.id) + '">' + U.tl(c, 20, true) + e(c.sym) + '</a><span class="meta">at ' + U.usd(ev.mcap) + ' mcap · now ' + U.usd(c.mcap) + ' <span class="' + U.cls(since) + '">' + U.pct(since) + '</span></span><span class="sp" style="flex:1"></span>' + (ev.side === 'buy' ? actsC(c) : '') + '</div>' +
+    return '<div class="fi ' + ev.side + (fresh ? ' new' : '') + '"><div class="fi-h">' + avb(t, 38) + '<div class="fi-n"><div class="row"><a class="fi-name" href="' + UI.tHref(t) + '" data-link data-hc="t:' + e(t.id) + '">' + e(UI.tName(t)) + '</a><span class="tag ' + ev.side + '">' + ev.side + '</span></div>' +
+      '<div class="fi-b">' + symRow(c, '<b class="num ' + (ev.side === 'buy' ? '' : 'down') + '">' + U.usd(ev.usd) + '</b><span class="meta">at ' + U.usd(ev.mcap) + ' <small>MC</small> · now <span class="' + U.cls(since) + '">' + U.pct(since) + '</span></span>') + '</div></div>' + fiR(ev.side === 'buy' ? c : null, ev.t, true) + '</div>' +
       '<div class="fi-x"><div class="st"><span>their 30d pnl</span><b class="' + U.cls(t.pnl[30]) + '">' + U.usd(t.pnl[30], { sign: true }) + '</b></div><div class="st"><span>win rate</span><b>' + (t.win || '—') + '%</b></div><div class="st"><span>avg hold</span><b>' + U.hold(t.holdMin) + '</b></div><div class="st"><span>' + e(c.sym) + ' liquidity</span><b>' + U.usd(c.liq) + '</b></div><div class="row" style="margin-left:auto">' + UI.star('t', t.id, 14) + UI.copyBtn(t) + '</div></div></div>';
   };
   const thItem = (x) => {
     const t = D.trader(x.trader), c = D.tokenById(x.token); if (!t || !c) return '';
-    return '<div class="fi thesis"><div class="fi-h">' + who(t, 32) + '<span class="tag thesis">thesis</span><div class="fi-r"><span class="fi-t">' + U.ago(x.t) + '</span></div></div><div class="fi-b"><span class="meta">on</span><a class="row sym" href="' + UI.cHref(c) + '" data-link>' + U.tl(c, 20, true) + e(c.sym) + '</a><span class="meta">bag ' + U.usd(x.bag) + ' · <span class="' + U.cls(x.pnlPct) + '">' + U.pct(x.pnlPct) + '</span></span></div><div class="fi-q" style="margin-left:42px">' + e(x.text) + '</div></div>';
+    return '<div class="fi thesis"><div class="fi-h">' + avb(t, 38) + '<div class="fi-n"><div class="row"><a class="fi-name" href="' + UI.tHref(t) + '" data-link>' + e(UI.tName(t)) + '</a><span class="tag thesis">thesis</span></div>' +
+      '<div class="fi-q">' + e(x.text) + '</div><div class="fi-b">' + symRow(c, '<span class="meta">posted a thesis · bag</span><b class="num">' + U.usd(x.bag) + '</b><span class="meta">·</span><b class="num">' + U.usd(c.mcap) + '</b><span class="meta"><small>MC</small> <span class="' + U.cls(x.pnlPct) + '">' + U.pct(x.pnlPct) + '</span></span>') + '</div></div>' + fiR(c, x.t, false) + '</div></div>';
   };
+  const dipItem = (c, t, ts) => {
+    const entry = c.price / (1 + c.sinceEntry / 100), dip = -c.sinceEntry;
+    return '<div class="fi dip"><div class="fi-h"><span class="fi-bell"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 11V7a4 4 0 0 1 8 0v4l1.2 1.5H2.8L4 11Z"/><path d="M6.5 14a1.6 1.6 0 0 0 3 0"/></svg></span><b class="fi-name sm">dip watch</b><div class="fi-r"><span class="fi-t">' + U.ago(ts) + '</span></div></div>' +
+      '<div class="fi-lines"><div>🎯 <b>' + e(c.sym) + '</b> dipped <b>' + Math.round(dip) + '%</b> under ' + e(UI.tName(t)) + '’s entry</div><br><div>🏷️ their entry <b>' + U.price(entry) + '</b></div><div>📉 price now <b>' + U.price(c.price) + '</b></div><div>📊 mcap <b>' + U.usd(c.mcap) + '</b></div><div>✊ they still hold <b>yes</b></div>' +
+      '<a class="open" href="' + UI.cHref(c) + '" data-link>open ' + e(c.sym) + '</a></div></div>';
+  };
+  const confItem = (c, ts) => {
+    const tr = c.topTraders.map(D.trader).filter(Boolean), n = Math.max(c.leaders, tr.length), more = n - Math.min(5, tr.length);
+    return '<div class="fi conf"><div class="fi-h"><div class="fi-stack">' + tr.slice(0, 5).map((t) => avb(t, 34)).join('') + (more > 0 ? '<span class="more">+' + more + '</span>' : '') + '</div><div class="fi-n"><div class="row"><b class="fi-name">top traders</b><span class="tag conf">confluence</span></div>' +
+      '<div class="fi-b"><b>' + n + ' traders</b><span class="meta">bought</span>' + symRow(c, '<span class="meta">at</span><b class="num">' + U.usd(c.mcap / (1 + Math.max(c.sinceEntry, -50) / 100)) + '</b><span class="meta"><small>MC</small></span>') + '</div></div>' + fiR(c, ts, false) + '</div></div>';
+  };
+  function alerts() {
+    const out = [], now = Date.now();
+    D.tokens.filter((c) => c.sinceEntry < -22 && c.topTraders && c.topTraders.length).slice(0, 4).forEach((c, i) => { const t = D.trader(c.topTraders[0]); if (t) out.push({ t: now - (25 + i * 410 + U.hash(c.id) % 300) * 1e3, k: 'dip', h: dipItem(c, t, now - (25 + i * 410 + U.hash(c.id) % 300) * 1e3) }); });
+    D.tokens.filter((c) => c.leaders >= 6 && c.topTraders && c.topTraders.length >= 3).slice(0, 5).forEach((c, i) => { const ts = now - (8 + i * 17 + U.hash('cf' + c.id) % 15) * 6e4; out.push({ t: ts, k: 'conf', h: confItem(c, ts) }); });
+    return out;
+  }
   function ibFeed() {
     const f = S.ib.f, mine = new Set(UI.copies.map((c) => c.trader).concat(UI.favList('t')));
     let items = [];
-    if (f !== 'thesis') D.activity.filter((x) => (f === 'all' || f === x.side || (f === 'following' && mine.has(x.trader)))).forEach((x) => items.push({ t: x.t, h: evItem(x) }));
+    if (f === 'all' || f === 'buy' || f === 'sell' || f === 'following') D.activity.filter((x) => (f === 'all' || f === x.side || (f === 'following' && mine.has(x.trader)))).forEach((x) => items.push({ t: x.t, h: evItem(x) }));
     if (f === 'all' || f === 'thesis') D.theses.forEach((x) => items.push({ t: x.t, h: thItem(x) }));
+    if (f === 'all' || f === 'alerts') items = items.concat(alerts());
     items.sort((a, b) => b.t - a.t);
     if (!items.length) return P.empty(f === 'following' ? 'nothing from your traders yet' : 'nothing here yet', f === 'following' ? 'favourite or copy traders and their moves show up here.' : '');
     return items.slice(0, 120).map((x) => x.h).join('');
@@ -280,9 +312,9 @@
     title: 'inbox', nav: 'inbox',
     render() {
       U.save('inboxSeen', Date.now()); window.M && M.badge();
-      return '<div class="page" style="max-width:980px"><div class="ph ph-row"><div><h1>inbox</h1><p>every buy, sell and thesis from the traders on the board, as it happens. ' + UI.sample('sample trades on live coins') + '</p></div>' + UI.live(true, 'streaming') + '</div>' +
+      return '<div class="page"><div class="ph ph-row"><div><h1>inbox.</h1><p>every buy, sell, thesis and dip from the traders on the board, as it happens. ' + UI.sample('sample trades on live coins') + '</p></div>' + UI.live(true, 'streaming') + '</div>' +
         (UI.user ? '' : '<div class="lockbar"><span class="lk"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="7" width="10" height="7" rx="2"/><path d="M5 7V5a3 3 0 0 1 6 0v2"/></svg></span><div><b>sign in to filter by the traders you follow</b><span>and keep your copies and favourites across visits.</span></div><button type="button" class="btn" data-h="signin">sign in</button></div>') +
-        '<div class="bar">' + UI.seg('ibF', [['all', 'all'], ['buy', 'buys'], ['sell', 'sells'], ['thesis', 'theses'], ['following', 'following']], S.ib.f) + '</div><div class="feed" id="feed">' + ibFeed() + '</div></div>';
+        '<div class="bar">' + UI.seg('ibF', [['all', 'all'], ['buy', 'buys'], ['sell', 'sells'], ['thesis', 'theses'], ['alerts', 'dips & confluence'], ['following', 'following']], S.ib.f) + '</div><div class="feed" id="feed">' + ibFeed() + '</div></div>';
     },
     mount(root) {
       UI.h.ibF = (v) => { S.ib.f = v; root.querySelectorAll('[data-h=ibF]').forEach((b) => b.classList.toggle('on', b.dataset.v === v)); root.querySelector('#feed').innerHTML = ibFeed(); };
@@ -292,7 +324,7 @@
       activity(ev) {
         U.save('inboxSeen', Date.now());
         const f = S.ib.f, mine = new Set(UI.copies.map((c) => c.trader).concat(UI.favList('t')));
-        if (f === 'thesis' || (f !== 'all' && f !== 'following' && f !== ev.side) || (f === 'following' && !mine.has(ev.trader))) return;
+        if (f === 'thesis' || f === 'alerts' || (f !== 'all' && f !== 'following' && f !== ev.side) || (f === 'following' && !mine.has(ev.trader))) return;
         const feed = document.getElementById('feed'); if (!feed) return;
         if (feed.querySelector('.empty')) feed.innerHTML = '';
         feed.insertAdjacentHTML('afterbegin', evItem(ev, true));
@@ -476,9 +508,9 @@
     ['what’s heat?', 'a 0–100 score from a coin’s buys, volume, dexscreener boosts and how many tracked traders hold it. high heat means attention, not safety.'],
     ['keyboard shortcuts?', 'press / or ctrl+k to search anything, esc to close panels.']
   ];
-  P.help = { title: 'help', nav: 'help', render() { return '<div class="page"><div class="ph"><h1>help</h1><p>quick answers. still stuck? <a class="lnk" href="/terminal/support" data-link style="text-decoration:underline">talk to us</a>.</p></div><div class="prose">' + FAQ.map((f, i) => '<details class="faq"' + (i === 0 ? ' open' : '') + '><summary>' + f[0] + '</summary><p>' + f[1] + '</p></details>').join('') + '<p class="dim" style="font-size:12.5px;margin-top:20px">crypto is risky, you can lose money. nothing in the terminal is financial advice.</p></div></div>'; } };
+  P.help = { title: 'help', nav: 'help', render() { return '<div class="page"><div class="ph"><h1>help.</h1><p>quick answers. still stuck? <a class="lnk" href="/terminal/support" data-link style="text-decoration:underline">talk to us</a>.</p></div><div class="prose">' + FAQ.map((f, i) => '<details class="faq"' + (i === 0 ? ' open' : '') + '><summary>' + f[0] + '</summary><p>' + f[1] + '</p></details>').join('') + '<p class="dim" style="font-size:12.5px;margin-top:20px">crypto is risky, you can lose money. nothing in the terminal is financial advice.</p></div></div>'; } };
   const rc = (href, ic, t, s, ext) => '<a class="rcard" href="' + href + '"' + (ext ? ' target="_blank" rel="noopener"' : ' data-link') + '><span class="ic">' + ic + '</span><b>' + t + '</b><span>' + s + '</span></a>';
-  P.resources = { title: 'resources', nav: 'resources', render() { return '<div class="page"><div class="ph"><h1>resources</h1><p>learn the terminal, and the tools it pulls from.</p></div><div class="rgrid">' + rc('/features.html', '✦', 'fomo+ features', 'everything fomo+ does, in one page.', true).replace(' target="_blank" rel="noopener"', '') + rc('/results.html', '★', 'members’ wall', 'results from the fomo+ community.').replace(' data-link', '') + rc('/terminal/help', '?', 'terminal faq', 'how copying, heat and the inbox work.') + rc('https://dexscreener.com', U.zapSvg, 'dexscreener', 'where the live coin data comes from.', true) + rc('https://app.hyperliquid.xyz', '≈', 'hyperliquid', 'the perps venue behind the perps board.', true) + rc('https://pump.fun', '⬭', 'pump.fun', 'the launchpad half the trenches trade on.', true) + '</div></div>'; } };
-  P.support = { title: 'support', nav: 'support', render() { return '<div class="page"><div class="ph"><h1>support</h1><p>something broken or a question we didn’t answer?</p></div><div class="rgrid">' + rc('/terminal/help', '?', 'read the faq', 'most questions are answered here.') + '<button type="button" class="rcard" data-h="ask" style="text-align:left"><span class="ic"><img src="/logo/mark.svg" alt="" style="width:22px;border-radius:6px"></span><b>ask fomo+</b><span>the assistant knows the board and every live coin.</span></button>' + rc('/', '←', 'fomo+ home', 'back to the main fomo+ site.').replace(' data-link', '') + '</div><p class="note" style="margin-top:18px">we will never dm you first or ask for your seed phrase. anyone who does is a scammer.</p></div>'; } };
+  P.resources = { title: 'resources', nav: 'resources', render() { return '<div class="page"><div class="ph"><h1>resources.</h1><p>learn the terminal, and the tools it pulls from.</p></div><div class="rgrid">' + rc('/features.html', '✦', 'fomo+ features', 'everything fomo+ does, in one page.', true).replace(' target="_blank" rel="noopener"', '') + rc('/results.html', '★', 'members’ wall', 'results from the fomo+ community.').replace(' data-link', '') + rc('/terminal/help', '?', 'terminal faq', 'how copying, heat and the inbox work.') + rc('https://dexscreener.com', U.zapSvg, 'dexscreener', 'where the live coin data comes from.', true) + rc('https://app.hyperliquid.xyz', '≈', 'hyperliquid', 'the perps venue behind the perps board.', true) + rc('https://pump.fun', '⬭', 'pump.fun', 'the launchpad half the trenches trade on.', true) + '</div></div>'; } };
+  P.support = { title: 'support', nav: 'support', render() { return '<div class="page"><div class="ph"><h1>support.</h1><p>something broken or a question we didn’t answer?</p></div><div class="rgrid">' + rc('/terminal/help', '?', 'read the faq', 'most questions are answered here.') + '<button type="button" class="rcard" data-h="ask" style="text-align:left"><span class="ic"><img src="/logo/mark.svg" alt="" style="width:22px;border-radius:6px"></span><b>ask fomo+</b><span>the assistant knows the board and every live coin.</span></button>' + rc('/', '←', 'fomo+ home', 'back to the main fomo+ site.').replace(' data-link', '') + '</div><p class="note" style="margin-top:18px">we will never dm you first or ask for your seed phrase. anyone who does is a scammer.</p></div>'; } };
   P.notFound = { title: 'not found', nav: '', render() { return '<div class="page">' + P.empty('page not found', '<a class="lnk" href="/terminal" data-link style="text-decoration:underline">back to the terminal</a>') + '</div>'; } };
 })();

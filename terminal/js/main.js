@@ -51,7 +51,7 @@
   // shell
   const setOpen = (o) => { app.classList.toggle('open', o); document.getElementById('sideToggle').setAttribute('aria-expanded', o); U.save('side', o); };
   document.getElementById('sideToggle').addEventListener('click', () => setOpen(!app.classList.contains('open')));
-  setOpen(U.load('side', innerWidth > 1400));
+  setOpen(U.load('side', false));
   document.querySelector('[data-act=search]').addEventListener('click', () => UI.search());
   document.getElementById('navAccount').addEventListener('click', () => UI.accountMenu());
   document.getElementById('askBtn').addEventListener('click', () => UI.ask());

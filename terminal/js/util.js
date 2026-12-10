@@ -110,13 +110,14 @@
     return '<svg viewBox="0 0 ' + w + ' ' + h + '" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="' + id + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + c + '" stop-opacity="' + (opt.op || .3) + '"/><stop offset="1" stop-color="' + c + '" stop-opacity="0"/></linearGradient></defs>' +
       '<path d="' + d + 'L' + w + ',' + h + 'L0,' + h + 'Z" fill="url(#' + id + ')"/>' +
       '<path d="' + d + '" fill="none" stroke="' + c + '" stroke-width="' + (opt.sw || 2) + '" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"' + (opt.dash ? ' stroke-dasharray="2 5"' : '') + '/>' +
-      (opt.dot ? '<circle cx="' + last[0] + '" cy="' + last[1] + '" r="4" fill="' + c + '" vector-effect="non-scaling-stroke"><animate attributeName="opacity" values="1;.4;1" dur="2s" repeatCount="indefinite"/></circle>' : '') + '</svg>';
+      (opt.dot ? '<circle cx="' + last[0] + '" cy="' + last[1] + '" r="4" fill="' + c + '" vector-effect="non-scaling-stroke"><animate attributeName="opacity" values="1;.4;1" dur="2s" repeatCount="indefinite"/></circle>' : '') + '</svg>' +
+      (opt.hdot ? '<i class="cdot" style="left:' + (last[0] / w * 100).toFixed(2) + '%;top:' + (last[1] / h * 100).toFixed(2) + '%;--dc:' + c + '"></i>' : '');
   };
   U.gauge = (v, size) => {
     const id = U.uid('gg'), w = size || 62, hh = Math.round(w * .6);
     return '<span class="gauge' + (v >= 60 ? ' glow' : '') + '" style="width:' + w + 'px;height:' + hh + 'px"><svg viewBox="0 0 64 38"><defs><linearGradient id="' + id + '" gradientUnits="userSpaceOnUse" x1="6" y1="0" x2="58" y2="0"><stop offset="0" stop-color="#5A58E8"/><stop offset="1" stop-color="#C4C2FF"/></linearGradient></defs>' +
-      '<path d="M6 33 A26 26 0 0 1 58 33" fill="none" stroke="rgba(150,160,255,.13)" stroke-width="5.5" stroke-linecap="round"/>' +
-      '<path d="M6 33 A26 26 0 0 1 58 33" fill="none" stroke="url(#' + id + ')" stroke-width="5.5" stroke-linecap="round" pathLength="100" stroke-dasharray="' + v + ' 100"/></svg><b class="num" style="font-size:' + Math.round(w * .3) + 'px">' + v + '</b></span>';
+      '<path d="M6 33 A26 26 0 0 1 58 33" fill="none" stroke="rgba(150,160,255,.14)" stroke-width="6" stroke-linecap="round"/>' +
+      '<path d="M6 33 A26 26 0 0 1 58 33" fill="none" stroke="url(#' + id + ')" stroke-width="6" stroke-linecap="round" pathLength="100" stroke-dasharray="' + v + ' 100"/></svg><b class="num" style="font-size:' + Math.round(w * .3) + 'px">' + v + '</b></span>';
   };
   // random-walk series with a target drift, for trader curves
   U.walk = (seed, n, drift, vol, shape) => {
@@ -147,8 +148,17 @@
     return '<svg viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="' + id + '" gradientTransform="rotate(' + ang + ' .5 .5)"><stop offset="0" stop-color="' + p[0] + '"/><stop offset="1" stop-color="' + p[1] + '"/></linearGradient></defs>' +
       '<rect width="100" height="100" fill="url(#' + id + ')"/>' + glow + '<g transform="rotate(' + rot + ' 50 50) translate(50 50) scale(.86) translate(-41.5 -50)"><path d="' + EYES + '" fill="' + p[2] + '" fill-rule="evenodd"/></g></svg>';
   };
-  U.avColor = (seed) => PAL[Math.floor(U.rng('av' + seed)() * PAL.length)];
-  U.av = (seed, size, round) => '<span class="av"' + (size ? ' style="width:' + size + 'px;height:' + size + 'px' + (round ? ';border-radius:50%' : '') + '"' : '') + '>' + U.avatarSvg(seed) + '</span>';
+  // rendered 3D avatars (tools/3d/avatars.js) for named traders; the eyes mark stays for bare wallets
+  U.AVBG = [["#7c6cf0","#241a5c"],["#ffb347","#7a3b12"],["#5fb0d8","#123a5c"],["#93c94a","#2f4a14"],["#e8799a","#5c1734"],["#6d6f80","#16171f"],["#e49a5a","#6b3a17"],["#4fc7a3","#0e4a3c"],["#4b86d8","#132e66"],["#b98a5c","#3d2a17"],["#d9d2b8","#5c4f3a"],["#e85d4a","#5c1a12"],["#8fd5c6","#26525a"],["#e8b4a8","#4a2f3f"],["#4b4b66","#111120"],["#6fcf8e","#1d5a3c"],["#7c6cf0","#241a5c"],["#ffb347","#7a3b12"],["#5fb0d8","#123a5c"],["#93c94a","#2f4a14"],["#e8799a","#5c1734"],["#6d6f80","#16171f"],["#e49a5a","#6b3a17"],["#4fc7a3","#0e4a3c"],["#4b86d8","#132e66"],["#b98a5c","#3d2a17"],["#d9d2b8","#5c4f3a"],["#e85d4a","#5c1a12"],["#8fd5c6","#26525a"],["#e8b4a8","#4a2f3f"],["#4b4b66","#111120"],["#6fcf8e","#1d5a3c"],["#7c6cf0","#241a5c"],["#ffb347","#7a3b12"],["#5fb0d8","#123a5c"],["#93c94a","#2f4a14"],["#e8799a","#5c1734"],["#6d6f80","#16171f"],["#e49a5a","#6b3a17"],["#4fc7a3","#0e4a3c"],["#4b86d8","#132e66"],["#b98a5c","#3d2a17"],["#d9d2b8","#5c4f3a"],["#e85d4a","#5c1a12"],["#8fd5c6","#26525a"],["#e8b4a8","#4a2f3f"],["#4b4b66","#111120"],["#6fcf8e","#1d5a3c"]];
+  U.avIdx = (seed) => U.hash('r' + seed) % U.AVBG.length;
+  U.avColor = (seed) => { if (U.isWallet(seed)) return PAL[Math.floor(U.rng('av' + seed)() * PAL.length)]; const b = U.AVBG[U.avIdx(seed)]; return [b[0], b[1], '#fff']; };
+  U.isWallet = (seed) => /^(hl\/)?0x[0-9a-f]{6,}|^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(String(seed));
+  U.av = (seed, size, round) => {
+    const st = size ? 'width:' + size + 'px;height:' + size + 'px' + (round ? ';border-radius:50%' : '') : '';
+    if (U.isWallet(seed)) return '<span class="av"' + (st ? ' style="' + st + '"' : '') + '>' + U.avatarSvg(seed) + '</span>';
+    const i = U.avIdx(seed), b = U.AVBG[i];
+    return '<span class="av av-r" style="' + st + (st ? ';' : '') + 'background:radial-gradient(120% 100% at 50% 0%,' + b[0] + ',' + b[1] + ')"><img src="/terminal/av/' + i + '.webp" alt="" loading="lazy" decoding="async"></span>';
+  };
 
   // ---- chains ----
   U.CHAINS = {

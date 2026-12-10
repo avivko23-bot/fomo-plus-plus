@@ -112,19 +112,38 @@
     const pk = (res && res.publicKey) || p.publicKey;
     return pk && pk.toString();
   }
+  const TG = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="#2aabee"/><path fill="#fff" d="m5.4 11.7 11.6-4.5c.5-.2 1 .1.8.9l-2 9.3c-.1.7-.5.8-1.1.5l-3-2.2-1.5 1.4c-.2.2-.3.3-.6.3l.2-3.1 5.6-5c.2-.2 0-.3-.4-.1l-6.9 4.3-3-.9c-.6-.2-.6-.7.3-.9z"/></svg>';
+  const GO = '<svg viewBox="0 0 24 24"><path fill="#4285f4" d="M22.6 12.3c0-.8-.1-1.5-.2-2.2H12v4.2h5.9a5 5 0 0 1-2.2 3.3v2.7h3.6c2.1-1.9 3.3-4.8 3.3-8z"/><path fill="#34a853" d="M12 23c3 0 5.5-1 7.3-2.7l-3.6-2.7c-1 .7-2.2 1.1-3.7 1.1-2.9 0-5.3-1.9-6.2-4.5H2.1v2.8A11 11 0 0 0 12 23z"/><path fill="#fbbc05" d="M5.8 14.2a6.6 6.6 0 0 1 0-4.3V7.1H2.1a11 11 0 0 0 0 9.9z"/><path fill="#ea4335" d="M12 5.4c1.6 0 3.1.6 4.2 1.7l3.2-3.2A11 11 0 0 0 2.1 7.1l3.7 2.8C6.7 7.3 9.1 5.4 12 5.4z"/></svg>';
+  const WIC = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18M16.5 14.5h.01"/><path d="M6 6V5.5A1.5 1.5 0 0 1 7.5 4H17"/></svg>';
+  const BACK = '<button type="button" class="mback" data-step="home" aria-label="back"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3 5 8l5 5"/></svg></button>';
+  const FINE = '<p class="mfine">no account yet? one is created for you. fomo+ never asks for your seed phrase, connecting only shares your public address. crypto is risky, you can lose money.</p>';
   UI.login = (then) => {
-    const m = UI.modal('<img class="mlogo" src="/logo/mark.svg" alt=""><h2>sign in to fomo+</h2><p class="lead">connect a wallet to save copies, favourites and alerts.</p>' +
-      '<div class="lopts">' + WALLETS.map((w) => '<button type="button" class="lopt" data-w="' + w.id + '"><span class="ic">' + w.ic + '</span>' + w.n + '<em class="' + (w.get() ? 'ok' : '') + '">' + (w.get() ? 'detected' : 'install') + '</em></button>').join('') +
-      '<button type="button" class="lopt" data-soon="telegram"><span class="ic" style="background:#2aabee"><svg viewBox="0 0 24 24"><path fill="#fff" d="m5 11.6 12.4-4.8c.6-.2 1.1.1.9 1l-2.1 10c-.2.7-.6.9-1.2.5l-3.2-2.4-1.6 1.5c-.2.2-.3.3-.7.3l.2-3.3 6-5.4c.3-.2-.1-.4-.4-.2l-7.4 4.7-3.2-1c-.7-.2-.7-.7.3-1.1z"/></svg></span>telegram<em>soon</em></button>' +
-      '<button type="button" class="lopt" data-soon="email"><span class="ic" style="background:var(--card-3)"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8"><rect x="4" y="6" width="16" height="12" rx="2"/><path d="m4.5 7 7.5 6 7.5-6"/></svg></span>email<em>soon</em></button></div>' +
-      '<p class="mfine">fomo+ never asks for your seed phrase. connecting only shares your public address.<br>crypto is risky, you can lose money.</p>');
+    const m = UI.modal('', 'login');
+    const box = document.createElement('div'); box.className = 'lstep'; m.appendChild(box);
+    const wRow = (w) => '<button type="button" class="lopt wl" data-w="' + w.id + '"><span class="ic">' + w.ic + '</span>' + w.n.charAt(0).toUpperCase() + w.n.slice(1) + (w.get() ? '<em class="ok"><i></i>detected</em>' : '<em>install</em>') + '</button>';
+    const steps = {
+      home: () => '<div class="mhead"><img class="mlogo-s" src="/logo/mark.svg" alt=""><b>fomo+</b></div><h2>log in or create an account</h2><p class="lead">to copy traders, buy, favourite and get alerts. takes 10 seconds.</p>' +
+        '<div class="lopts"><button type="button" class="lopt main" data-step="wallets"><span class="ic plain">' + WIC + '</span>continue with a wallet</button>' +
+        '<button type="button" class="lopt" data-soon="telegram"><span class="ic">' + TG + '</span>continue with telegram<em>soon</em></button>' +
+        '<button type="button" class="lopt" data-soon="google"><span class="ic">' + GO + '</span>continue with google<em>soon</em></button>' +
+        '<button type="button" class="lopt" data-soon="email"><span class="ic plain"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3.5" y="5.5" width="17" height="13" rx="2.5"/><path d="m4.5 7 7.5 6 7.5-6"/></svg></span>continue with email<em>soon</em></button></div>' +
+        '<button type="button" class="mskip" data-x>← keep browsing without an account</button>' + FINE,
+      wallets: () => BACK + '<div class="mbig"><img src="/logo/mark.svg" alt=""></div><h3 class="mt">log in or sign up</h3><div class="lopts">' + WALLETS.map(wRow).join('') +
+        '<button type="button" class="lopt wl" data-step="other"><span class="ic plain">' + WIC + '</span>Other wallets</button></div><p class="mprot"><svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 1.8 3 3.8v4c0 3 2.2 5.4 5 6.4 2.8-1 5-3.4 5-6.4v-4z"/></svg>your keys never leave your wallet</p>',
+      other: () => BACK.replace('data-step="home"', 'data-step="wallets"') + '<h3 class="mt" style="margin-top:34px">get a wallet</h3><p class="lead c">fomo+ works with any of these. install one, refresh this page and connect.</p><div class="lopts">' +
+        WALLETS.map((w) => '<a class="lopt wl" href="' + w.install + '" target="_blank" rel="noopener"><span class="ic">' + w.ic + '</span>' + w.n.charAt(0).toUpperCase() + w.n.slice(1) + '<em>' + w.chain + ' ↗</em></a>').join('') + '</div>',
+      wait: (w) => BACK.replace('data-step="home"', 'data-step="wallets"') + '<div class="spin-w"><div class="spin"></div><span class="ic">' + w.ic + '</span></div><h3 class="mt">waiting for ' + w.n + '</h3><p class="lead c">to connect to ' + w.n.charAt(0).toUpperCase() + w.n.slice(1) + ', open the extension and confirm the connection when prompted.</p><div class="lopts">' + wRow(w) + '</div><p class="mprot">only your public address is shared</p>'
+    };
+    const go = (k, arg) => { box.innerHTML = steps[k](arg); box.dataset.s = k; box.classList.remove('in'); void box.offsetWidth; box.classList.add('in'); };
+    go('home');
     m.addEventListener('click', async (ev) => {
+      const st = ev.target.closest('[data-step]'); if (st) { go(st.dataset.step); return; }
       const soon = ev.target.closest('[data-soon]');
       if (soon) { UI.toast(soon.dataset.soon + ' sign-in is coming soon, use a wallet for now'); return; }
-      const b = ev.target.closest('[data-w]'); if (!b) return;
+      const b = ev.target.closest('button[data-w]'); if (!b) return;
       const w = WALLETS.find((x) => x.id === b.dataset.w);
       if (!w.get()) { window.open(w.install, '_blank', 'noopener'); UI.toast(w.n + ' not found in this browser, opening the download page'); return; }
-      m.innerHTML = '<button type="button" class="mx" data-x>' + U.closeIc + '</button><span class="ic" style="display:block;width:56px;height:56px;margin:10px auto 0;border-radius:16px;overflow:hidden">' + w.ic + '</span><div class="spin"></div><h2>approve in ' + w.n + '</h2><p class="lead">confirm the connection request in your wallet.</p>';
+      go('wait', w);
       try {
         const addr = await connectWallet(w);
         if (!addr) throw new Error('no address');
@@ -134,7 +153,7 @@
         UI.toast('connected ' + e(U.short(addr)), 'ok');
         if (then) then(); else if (UI.onAuth) UI.onAuth();
       } catch (err) {
-        UI.closeModal();
+        if (box.dataset.s === 'wait') go('wallets');
         UI.toast('connection cancelled', 'bad');
       }
     });
@@ -310,12 +329,12 @@
       a = document.createElement('div'); a.className = 'ask'; a.setAttribute('role', 'dialog'); a.setAttribute('aria-label', 'ask fomo+');
       a.innerHTML = '<div class="ask-h"><img src="/logo/mark.svg" alt=""><div><b>ask fomo+</b><small>answers from live coins + the trader board</small></div><button type="button" class="ibtn" data-x aria-label="close">' + U.closeIc + '</button></div>' +
         '<div class="ask-b"></div><div class="ask-qs">' + QS.map((x) => '<button type="button">' + e(x) + '</button>').join('') + '</div>' +
-        '<form class="ask-f"><input placeholder="ask about a trader, a coin, or what to copy…" autocomplete="off" aria-label="your question"><button type="submit" aria-label="send">' + U.arrowR + '</button></form>';
+        '<form class="ask-f"><input placeholder="ask about a trader or a coin…" autocomplete="off" aria-label="your question"><button type="submit" aria-label="send">' + U.arrowR + '</button></form><p class="ask-fine">answers come from the board and live coins. not financial advice, check before you buy.</p>';
       document.body.appendChild(a);
       $('#askBtn').classList.add('hide');
       const b = $('.ask-b', a);
-      if (!askLog.length) askLog.push(['bot', '<p>hey, i’m the fomo+ assistant. ask me who to copy, what the best traders are buying, or about any coin or trader on the board.</p><p class="dim" style="font-size:12px">not financial advice. trader stats are sample data until the indexer is live.</p>']);
-      b.innerHTML = askLog.map((m) => '<div class="msg ' + m[0] + '">' + m[1] + '</div>').join('');
+      b.innerHTML = '<div class="ask-hi"><h3 class="ask-hey">hey.</h3><p>ask who to copy, what the best traders are buying, or anything about a coin or trader on the board. trader stats are sample data until the indexer is live.</p></div>' + askLog.map((m) => '<div class="msg ' + m[0] + '">' + m[1] + '</div>').join('');
+      if (askLog.length) $('.ask-qs', a).classList.add('row-qs');
       a.addEventListener('click', (ev) => {
         if (ev.target.closest('[data-x]')) return UI.closeAsk();
         const qb = ev.target.closest('.ask-qs button'); if (qb) send(qb.textContent);
@@ -329,6 +348,7 @@
     function send(text) {
       const b = $('.ask-b', a);
       askLog.push(['me', e(text)]);
+      $('.ask-qs', a).classList.add('row-qs');
       b.insertAdjacentHTML('beforeend', '<div class="msg me">' + e(text) + '</div><div class="msg bot typing"><span></span><span></span><span></span></div>');
       b.scrollTop = b.scrollHeight;
       setTimeout(() => {
