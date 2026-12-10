@@ -1,4 +1,4 @@
-/* Fomo+ terminal · shared ui: handlers, favourites, account + wallet connect, modals, copy/buy flows,
+/* Fomo+ terminal · shared ui: handlers, favourites, account + sign-in, modals, copy/buy flows,
    search palette, hover cards, toasts and the "ask fomo+" assistant. */
 (function () {
   'use strict';
@@ -92,31 +92,13 @@
     if ((ev.metaKey || ev.ctrlKey) && ev.key.toLowerCase() === 'k') { ev.preventDefault(); UI.search(); }
   });
 
-  // ------------------------------------------------------------------ account + wallets
+  // ------------------------------------------------------------------ account + sign-in
   UI.user = U.load('user', null);
-  const PH = '<svg viewBox="0 0 128 128"><rect width="128" height="128" fill="#ab9ff2"/><path fill="#fff" d="M55 84c-6 9-16 20-29 20-6 0-12-3-12-13 0-27 36-68 69-68 19 0 27 13 27 29 0 20-13 42-25 42-4 0-6-2-6-5l1-4c-4 7-12 13-19 13-6 0-8-4-8-8 0-2 0-4 2-6zm28-30c0 4 2 6 5 6s5-2 5-6-2-6-5-6-5 2-5 6zm-15 0c0 4 2 6 5 6s5-2 5-6-2-6-5-6-5 2-5 6z"/></svg>';
-  const SF = '<svg viewBox="0 0 128 128"><rect width="128" height="128" fill="#fc7227"/><circle cx="64" cy="64" r="30" fill="#ffef46"/><path fill="#02050a" d="M64 40c4 9 13 13 22 13-8 4-12 12-11 21-6-7-15-9-24-6 6-7 8-16 6-25 2 1 5-1 7-3z"/></svg>';
-  const BP = '<svg viewBox="0 0 128 128"><rect width="128" height="128" fill="#e33e3f"/><rect x="34" y="30" width="60" height="70" rx="16" fill="#fff"/><rect x="44" y="20" width="40" height="18" rx="9" fill="#fff"/><rect x="34" y="62" width="60" height="16" fill="#e33e3f"/></svg>';
-  const MM = '<svg viewBox="0 0 128 128"><rect width="128" height="128" fill="#fff4e8"/><path fill="#e2761b" d="m102 24-32 24 6-14z"/><path fill="#e4761b" d="m26 24 31 24-6-14zM92 86l-9 13 18 5 5-17zM22 87l5 17 18-5-9-13z"/><path fill="#f6851b" d="m44 60-5 8 18 1-1-19zM84 60l-12-11-1 20 18-1zM45 99l11-5-9-8zM72 94l11 5-2-13z"/><path fill="#763d16" d="m57 69-18-1 13 6zM71 69l5 5 13-6z"/></svg>';
-  const WALLETS = [
-    { id: 'phantom', n: 'phantom', ic: PH, chain: 'solana', get: () => (window.phantom && window.phantom.solana) || (window.solana && window.solana.isPhantom ? window.solana : null), install: 'https://phantom.app/download' },
-    { id: 'metamask', n: 'metamask', ic: MM, chain: 'ethereum', get: () => window.ethereum || null, install: 'https://metamask.io/download' },
-    { id: 'solflare', n: 'solflare', ic: SF, chain: 'solana', get: () => window.solflare || null, install: 'https://solflare.com/download' }
-  ];
-  async function connectWallet(w) {
-    const p = w.get();
-    if (!p) return null;
-    if (w.chain === 'ethereum') { const a = await p.request({ method: 'eth_requestAccounts' }); return a && a[0]; }
-    const res = await p.connect();
-    const pk = (res && res.publicKey) || p.publicKey;
-    return pk && pk.toString();
-  }
   const GO = '<svg viewBox="0 0 24 24"><path fill="#4285f4" d="M22.6 12.3c0-.8-.1-1.5-.2-2.2H12v4.2h5.9a5 5 0 0 1-2.2 3.3v2.7h3.6c2.1-1.9 3.3-4.8 3.3-8z"/><path fill="#34a853" d="M12 23c3 0 5.5-1 7.3-2.7l-3.6-2.7c-1 .7-2.2 1.1-3.7 1.1-2.9 0-5.3-1.9-6.2-4.5H2.1v2.8A11 11 0 0 0 12 23z"/><path fill="#fbbc05" d="M5.8 14.2a6.6 6.6 0 0 1 0-4.3V7.1H2.1a11 11 0 0 0 0 9.9z"/><path fill="#ea4335" d="M12 5.4c1.6 0 3.1.6 4.2 1.7l3.2-3.2A11 11 0 0 0 2.1 7.1l3.7 2.8C6.7 7.3 9.1 5.4 12 5.4z"/></svg>';
   const MAIL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3.5" y="5.5" width="17" height="13" rx="2.5"/><path d="m4.5 7 7.5 6 7.5-6"/></svg>';
   const TGI = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="#2aabee"/><path fill="#fff" d="m5.4 11.7 11.6-4.5c.5-.2 1 .1.8.9l-2 9.3c-.1.7-.5.8-1.1.5l-3-2.2-1.5 1.4c-.2.2-.3.3-.6.3l.2-3.1 5.6-5c.2-.2 0-.3-.4-.1l-6.9 4.3-3-.9c-.6-.2-.6-.7.3-.9z"/></svg>';
   const DC = '<svg viewBox="0 0 24 24"><path fill="#5865f2" d="M19.6 5.3A17 17 0 0 0 15.4 4l-.5 1.1a15.7 15.7 0 0 0-4.8 0L9.6 4a17 17 0 0 0-4.2 1.3C2.7 9.3 2 13.2 2.3 17a17 17 0 0 0 5.2 2.6l1.1-1.8a11 11 0 0 1-1.7-.8l.4-.3a12.2 12.2 0 0 0 10.4 0l.4.3-1.7.8 1.1 1.8a17 17 0 0 0 5.2-2.6c.4-4.4-.7-8.3-3.1-11.7zM8.7 14.7c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2zm6.6 0c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2z"/></svg>';
   const PH_I = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M10.5 18.5h3"/></svg>';
-  const WIC = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18M16.5 14.5h.01"/><path d="M6 6V5.5A1.5 1.5 0 0 1 7.5 4H17"/></svg>';
   const BACK = (to) => '<button type="button" class="mback" data-step="' + (to || 'home') + '" aria-label="back"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3 5 8l5 5"/></svg></button>';
   const cap = (x) => x.charAt(0).toUpperCase() + x.slice(1);
 
@@ -169,51 +151,31 @@
   // ---- the login card: shared by the modal and the /terminal/login page ----
   UI.loginCard = (box, then, opts) => {
     opts = opts || {};
-    const wRow = (w) => '<button type="button" class="lopt wl" data-w="' + w.id + '"><span class="ic">' + w.ic + '</span>' + cap(w.n) + (w.get() ? '<em class="ok"><i></i>detected</em>' : '<em>install</em>') + '</button>';
     let email = '', phone = '', kind = 'email';
     const codeHead = () => kind === 'sms' ? PH_I : MAIL;
     const steps = {
       home: () => '<div class="mhead"><img class="mlogo-s" src="/logo/mark.svg" alt=""><b>fomo+</b></div><h2 class="lg-h">copy the best.<br><em>never miss out.</em></h2><p class="lead">the leaders you follow, copied to the second. discovery, copies and portfolio in one place.</p>' +
         '<div class="lopts wh"><button type="button" class="lopt" data-tg><span class="ic">' + TGI + '</span>continue with telegram</button>' +
-        '<button type="button" class="lopt" data-oauth="google"><span class="ic">' + GO + '</span>continue with google</button>' +
-        '<button type="button" class="lopt" data-wallet><span class="ic">' + WIC + '</span>continue with a wallet</button></div>' +
+        '<button type="button" class="lopt" data-oauth="google"><span class="ic">' + GO + '</span>continue with google</button></div>' +
         '<div class="lor"><span>or</span></div><div class="lmini"><button type="button" data-step="email"><span class="ic">' + MAIL + '</span>email</button><button type="button" data-step="sms"><span class="ic">' + PH_I + '</span>phone</button><button type="button" data-oauth="discord"><span class="ic">' + DC + '</span>discord</button></div>' +
         '<button type="button" class="mskip" data-skip>← keep browsing without an account</button><p class="mfine">fomo+ never asks for your seed phrase. crypto is risky, you can lose money.</p>',
       email: () => BACK() + '<div class="mbig sm">' + MAIL + '</div><h3 class="mt">continue with email</h3><p class="lead c">we’ll send you a 6-digit code. no password.</p><form class="lform" data-f="send"><input type="email" required autocomplete="email" placeholder="you@email.com" value="' + e(email) + '" aria-label="email address"><button type="submit" class="lopt main">send code</button></form>',
       sms: () => BACK() + '<div class="mbig sm">' + PH_I + '</div><h3 class="mt">continue with phone</h3><p class="lead c">we’ll text you a 6-digit code. include your country code.</p><form class="lform" data-f="send-sms"><input type="tel" required autocomplete="tel" placeholder="+1 555 123 4567" value="' + e(phone || '+') + '" aria-label="phone number"><button type="submit" class="lopt main">text me a code</button></form>',
       code: () => BACK(kind) + '<div class="mbig sm">' + codeHead() + '</div><h3 class="mt">' + (kind === 'sms' ? 'check your texts' : 'check your inbox') + '</h3><p class="lead c">enter the code we sent to <b>' + e(kind === 'sms' ? phone : email) + '</b></p><form class="lform" data-f="verify"><input class="otp" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" required placeholder="••••••" aria-label="6-digit code"><button type="submit" class="lopt main">continue</button></form><button type="button" class="mskip" data-resend>resend code</button>',
-      wallets: () => BACK() + '<div class="mbig"><img src="/logo/mark.svg" alt=""></div><h3 class="mt">log in or sign up</h3><div class="lopts">' + WALLETS.map(wRow).join('') + '</div><p class="mprot">your keys never leave your wallet</p>',
-      wait: (w) => BACK('wallets') + '<div class="spin-w"><div class="spin"></div><span class="ic">' + w.ic + '</span></div><h3 class="mt">waiting for ' + w.n + '</h3><p class="lead c">to connect to ' + cap(w.n) + ', open the extension and confirm the connection when prompted.</p><div class="lopts">' + wRow(w) + '</div><p class="mprot">only your public address is shared</p>',
       busy: (t) => '<div class="spin-w"><div class="spin"></div><span class="ic"><img src="/logo/mark.svg" alt=""></span></div><h3 class="mt">' + t + '</h3><p class="lead c">one moment…</p>'
     };
     const go = (k, arg) => { box.innerHTML = steps[k](arg); box.dataset.s = k; box.classList.remove('in'); void box.offsetWidth; box.classList.add('in'); const f = box.querySelector('input'); if (f) setTimeout(() => f.focus(), 40); };
     const busy = (b, on) => { if (b) { b.disabled = on; b.classList.toggle('busy', on); } };
-    const withAuth = async (btn) => { busy(btn, true); try { return await UI.authLoad(); } catch (err) { UI.toast('sign-in service is unreachable right now, try a wallet', 'bad'); return null; } finally { busy(btn, false); } };
+    const withAuth = async (btn) => { busy(btn, true); try { return await UI.authLoad(); } catch (err) { UI.toast('sign-in service is unreachable right now, try again in a moment', 'bad'); return null; } finally { busy(btn, false); } };
     go('home');
     box.addEventListener('click', async (ev) => {
       const st = ev.target.closest('[data-step]'); if (st) { go(st.dataset.step); return; }
       if (ev.target.closest('[data-skip]')) { if (opts.onSkip) opts.onSkip(); else UI.closeModal(); return; }
       const oa = ev.target.closest('[data-oauth]');
       if (oa) { const A = await withAuth(oa); if (!A) return; U.save('authNext', opts.next || location.pathname + location.search); go('busy', 'opening ' + oa.dataset.oauth); try { await A.oauth(oa.dataset.oauth); } catch (err) { go('home'); UI.toast(e(String(err.message || err).slice(0, 90)), 'bad'); } return; }
-      if (ev.target.closest('[data-wallet]')) {
-        const b = ev.target.closest('[data-wallet]'), A = await withAuth(b);
-        if (A) { authWait = then || null; if (!opts.page) UI.closeModal(); A.wallet(); } else go('wallets');
-        return;
-      }
       const tgb = ev.target.closest('[data-tg]');
       if (tgb) { const A = await withAuth(tgb); if (!A) return; authWait = then || null; try { await A.telegram(); } catch (err) { authWait = null; if (!/clos|cancel/i.test(String(err && err.message))) UI.toast('telegram sign-in failed: ' + e(String(err.message || err).slice(0, 80)), 'bad'); } return; }
       if (ev.target.closest('[data-resend]')) { const A = await withAuth(); if (A) { try { await (kind === 'sms' ? A.smsSend(phone) : A.emailSend(email)); UI.toast('new code sent', 'ok'); } catch (err) { UI.toast(e(String(err.message || err).slice(0, 90)), 'bad'); } } return; }
-      const b = ev.target.closest('button[data-w]'); if (!b) return;
-      const w = WALLETS.find((x) => x.id === b.dataset.w);
-      if (!w.get()) { window.open(w.install, '_blank', 'noopener'); UI.toast(w.n + ' not found in this browser, opening the download page'); return; }
-      go('wait', w);
-      try {
-        const addr = await connectWallet(w);
-        if (!addr) throw new Error('no address');
-        authWait = then || null;
-        if (!opts.page) UI.closeModal();
-        setUser({ id: w.chain + ':' + addr, addr, wallet: w.id, chain: w.chain, method: 'wallet', t: Date.now() });
-      } catch (err) { if (box.dataset.s === 'wait') go('wallets'); UI.toast('connection cancelled', 'bad'); }
     });
     box.addEventListener('submit', async (ev) => {
       ev.preventDefault();
@@ -239,8 +201,6 @@
     UI.loginCard(box, then);
   };
   UI.logout = () => {
-    const w = UI.user && WALLETS.find((x) => x.id === UI.user.wallet);
-    try { const p = w && w.get(); if (p && p.disconnect) p.disconnect(); } catch (_) {}
     if (UI.user && UI.user.privy && window.FomoAuth && window.FomoAuth.logout) { try { window.FomoAuth.logout(); } catch (_) {} }
     UI.user = null; U.save('user', null); UI.renderAccount(); UI.toast('signed out'); if (UI.onAuth) UI.onAuth();
   };

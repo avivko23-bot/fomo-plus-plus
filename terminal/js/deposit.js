@@ -148,7 +148,7 @@
   const txOk = (c, tx) => (c.vm === 'sol' ? /^[1-9A-HJ-NP-Za-km-z]{64,90}$/ : /^0x[0-9a-fA-F]{64}$/).test(tx);
 
   // ---------------------------------------------------------------- the modal
-  const st = { tab: 'crypto', chain: 'solana', coin: 'usdc', amt: 100, src: null, sentForm: false };
+  const st = { chain: 'solana', coin: 'usdc', src: null, sentForm: false };
   const dots = (i, n) => '<span class="ob-dots" aria-label="step ' + (i + 1) + ' of ' + n + '">' + Array.from({ length: n }, (_, k) => '<i class="' + (k < i ? 'done' : k === i ? 'on' : '') + '"></i>').join('') + '</span>';
   const dd = (name, cur, opts) => '<div class="dp-drop"><span class="dim">' + name + '</span><button type="button" class="dp-dtrig" data-dd="' + name + '" aria-haspopup="listbox" aria-expanded="false"><span class="row">' + cur + '</span>' + U.chev + '</button><div class="dp-menu" role="listbox" hidden>' + opts + '</div></div>';
   const soon = (what) => '<div class="dp-addr dp-load"><span class="dp-big">' + ic(TK.usdc, 48) + '</span><b>' + what + ' open soon</b><span class="dim">we’re connecting fomo+ secure storage. once it’s live your deposit address shows up right here.</span></div>';
@@ -165,51 +165,18 @@
     const addr = A.address, shared = !!A.shared;
     const sent = !st.sentForm ? '<button type="button" class="btn ghost lg dp-block" data-sent>i’ve sent the funds</button><span class="dim dp-center">' + (shared ? 'tell us once sent · you’ll paste the transaction hash so we can credit you' : 'tell us once sent · arrivals are announced for the next 6 hours') + '</span>'
       : '<form class="dp-txf" data-txf><label class="dim" for="dpTx">paste the transaction hash</label><input id="dpTx" autocomplete="off" spellcheck="false" placeholder="' + (c.vm === 'sol' ? 'e.g. 5hY…k3Q' : '0x…') + '"><button type="submit" class="btn lg dp-block dp-white">confirm deposit</button><span class="dim dp-center" id="dpTxMsg">your wallet or exchange shows it after sending</span></form>';
+    const guide = '<button type="button" class="cp-alt" data-howsol>don’t have crypto yet? how to buy solana</button>';
     return pick + '<div class="dp-addr"><div class="row dp-top">' + qr(addr, LG[c.id]) + '<div class="dp-t"><span class="dp-big">' + ic(TK[k.s], 46) + '<span class="dp-bigb">' + ic(LG[c.id], 20) + '</span></span><b>send ' + k.s + ' on ' + c.n + '</b><span class="dim">to the address below · ' + c.n + ' network only</span></div></div>' +
       '<div class="dp-line"></div><span class="dim">to</span><span class="dp-mono">' + e(addr) + '</span>' + (A.memo ? '<span class="dim">memo / tag (required)</span><span class="dp-mono">' + e(A.memo) + '</span>' : '') +
       '<button type="button" class="btn ghost dp-block" data-copyaddr="' + e(addr) + '">' + U.copyIc + 'copy address</button>' +
-      '<span class="dim dp-warn">only ' + c.coins.map((x) => x.s).join(' or ') + ' on ' + c.n + ' is credited. funds are held in fomo+ secure storage.</span></div>' + sent + '<div id="depWatch" class="dp-watch"></div>';
+      '<span class="dim dp-warn">only ' + c.coins.map((x) => x.s).join(' or ') + ' on ' + c.n + ' is credited. funds are held in fomo+ secure storage.</span></div>' + sent + '<div id="depWatch" class="dp-watch"></div>' + guide;
   }
-  const MP = { solana: 'usdc_sol', base: 'usdc_base', ethereum: 'usdc', arbitrum: 'usdc_arbitrum', polygon: 'usdc_polygon' };
-  const mpOn = () => !!(CFG().moonpay && CFG().moonpay.apiKey) && mode() !== 'off';
-  function cardBody() {
-    const cardCh = MP[st.chain] ? chain(st.chain) : chain('solana');
-    return '<b class="dp-h">buy usdc with a card</b><span class="dim dp-sub">debit or credit, apple pay or google pay · lands in your fomo+ balance as usdc on ' + cardCh.n + '</span>' +
-      '<ol class="dp-steps"><li><span>1</span>log in with the same account you use on fomo+</li><li><span>2</span>pay on moonpay, the first time they may verify your identity</li><li><span>3</span>usdc lands in your balance in a few minutes</li></ol>' +
-      '<button type="button" class="btn lg dp-block dp-white" data-card="' + cardCh.id + '">pay by card</button><span class="dim dp-center">opens our secure checkout in a new tab</span>';
-  }
-  // cash app pays a lightning invoice; the invoice service swaps it to usdc and sends it to the deposit address
-  const CA = { inv: null, view: 'camera', t: null };
-  const caOn = () => !!(CFG().cashapp && CFG().cashapp.invoiceEndpoint) && mode() !== 'off';
-  const caLink = (inv) => 'https://cash.app/launch/lightning/' + inv;
-  const CASH = '<svg viewBox="0 0 24 24"><rect x="1.5" y="1.5" width="21" height="21" rx="6.5" fill="#00d54b"/><path d="M13.4 7.4l.4-1.4h-1.6l-.3 1.2c-1.9.2-3.1 1.2-3.1 2.5 0 1.6 1.5 2.1 3 2.5 1.3.3 1.9.6 1.9 1.2 0 .6-.7 1-1.8 1-1 0-2-.4-2.6-1.1l-1.1 1.1c.7.8 1.7 1.3 2.8 1.4l-.3 1.2h1.6l.3-1.2c2-.2 3.2-1.3 3.2-2.7 0-1.6-1.4-2.2-3-2.5-1.3-.3-1.9-.5-1.9-1.1 0-.5.6-.9 1.6-.9.8 0 1.6.3 2.1.8l1-1.1c-.6-.5-1.3-.9-2.2-1z" fill="#fff"/></svg>';
-  const left = (ms) => { const sec = Math.max(0, Math.floor(ms / 1000)); return Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0'); };
-  function cashBody() {
-    const v = CA.inv;
-    if (v && v.expiresAt > Date.now()) {
-      return '<div class="dp-addr"><div class="row dp-top">' + qr(CA.view === 'camera' ? caLink(v.invoice) : 'lightning:' + v.invoice, CASH) + '<div class="dp-t"><b>pay $' + e(String(v.amount)) + ' with cash app</b>' +
-        '<div class="seg ca-view">' + [['camera', 'camera'], ['app', 'in cash app']].map((x) => '<button type="button" data-caview="' + x[0] + '" class="' + (CA.view === x[0] ? 'on' : '') + '">' + x[1] + '</button>').join('') + '</div>' +
-        '<span class="dim">' + (CA.view === 'camera' ? 'on a computer: point your phone’s camera at the code. on your phone: tap the button.' : 'open cash app, tap the scanner and scan the code.') + '</span></div></div><div class="dp-line"></div>' +
-        (v.receive != null ? '<span class="ca-l">you receive about <b>$' + (+v.receive).toFixed(2) + '</b> in usdc.</span>' : '') +
-        '<span class="ca-l">expires in <b id="caLeft">' + left(v.expiresAt - Date.now()) + '</b></span><div id="depWatch" class="dp-watch"></div></div>' +
-        '<a class="btn lg dp-block dp-white" href="' + e(caLink(v.invoice)) + '" target="_blank" rel="noopener">open cash app</a><button type="button" class="cp-alt" data-cachange>change the amount</button>';
-    }
-    return '<span class="dim dp-sub">$5 to $500 per payment · lands as usdc about a minute after you pay</span><div class="dp-amt"><span>$</span><input inputmode="decimal" id="dpAmt" value="' + st.amt + '" aria-label="amount in usd"><em>usd</em></div>' +
-      '<div class="dp-presets">' + [20, 50, 100, 250].map((x) => '<button type="button" data-amt="' + x + '" class="' + (+st.amt === x ? 'on' : '') + '">$' + x + '</button>').join('') + '</div>' +
-      '<button type="button" class="btn lg dp-block dp-white" data-cash>continue to cash app</button><span class="dim dp-center">cash app limits lightning payments to about $999 per week</span>';
-  }
-
-  // "not in your region yet" sheet over the deposit window, and the how-to-buy-sol video
-  const CLOCK = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
+  // how-to-buy-sol video, as a sheet over the deposit window
   function sheet(m, html) {
     const old = m.querySelector('.dp-sheet'); if (old) old.remove();
     const d = document.createElement('div'); d.className = 'dp-sheet'; d.setAttribute('role', 'dialog');
     d.innerHTML = '<button type="button" class="mx" data-sheetx aria-label="close">' + U.closeIc + '</button>' + html;
     m.appendChild(d); return d;
-  }
-  function region(m, what) {
-    sheet(m, '<div class="rg"><span class="rg-ic">' + CLOCK + '</span><b>coming soon to your region!</b><p>' + what + ' isn’t available in your region yet. we’re working on adding more options. you can deposit sol right now from any wallet or exchange.</p>' +
-      '<button type="button" class="btn lg dp-block dp-white" data-gosol>deposit sol instead</button><button type="button" class="btn lg ghost dp-block" data-howsol>how to buy solana</button></div>');
   }
   function howSol(m) {
     const url = (CFG().howToBuySolVideo || '').trim();
@@ -293,11 +260,10 @@
         m.innerHTML = '<div class="ob-head">' + (opts.topup ? '<b class="ob-ht">deposit</b>' : dots(4, 6)) + '<button type="button" class="mx" data-x aria-label="close">' + U.closeIc + '</button></div><div class="ob-body">' +
           (opts.topup ? '' : '<span class="tag ob-tag">step 2 · fund your copy wallet</span>') +
           '<div class="ob-t"><b>deposit to start copying.</b><span>your deposit is the cash your copies and buys run on. start small, you can top up any time from the sidebar.</span></div>' +
-          '<div class="seg dp-tabs" role="tablist">' + [['crypto', ic(TK.usdc, 15) + 'crypto'], ['card', '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M2 10h20M6 15h4"/></svg>card'], ['cash', '<svg viewBox="0 0 24 24" width="15" height="15"><rect x="1.5" y="1.5" width="21" height="21" rx="6.5" fill="#00d54b"/><path d="M13.4 7.4l.4-1.4h-1.6l-.3 1.2c-1.9.2-3.1 1.2-3.1 2.5 0 1.6 1.5 2.1 3 2.5 1.3.3 1.9.6 1.9 1.2 0 .6-.7 1-1.8 1-1 0-2-.4-2.6-1.1l-1.1 1.1c.7.8 1.7 1.3 2.8 1.4l-.3 1.2h1.6l.3-1.2c2-.2 3.2-1.3 3.2-2.7 0-1.6-1.4-2.2-3-2.5-1.3-.3-1.9-.5-1.9-1.1 0-.5.6-.9 1.6-.9.8 0 1.6.3 2.1.8l1-1.1c-.6-.5-1.3-.9-2.2-1z" fill="#fff"/></svg>cash app']].map((t) => '<button type="button" role="tab" data-tab="' + t[0] + '" class="' + (st.tab === t[0] ? 'on' : '') + '" aria-selected="' + (st.tab === t[0]) + '">' + t[1] + '</button>').join('') + '</div>' +
-          '<div class="dp-body">' + (st.tab === 'crypto' ? cryptoBody(a) : st.tab === 'card' ? cardBody() : cashBody()) + '</div></div>' +
+          '<div class="dp-body">' + cryptoBody(a) + '</div></div>' +
           '<div class="ob-foot">' + (opts.topup ? '<span></span>' : '<button type="button" class="btn ghost ob-back" data-back>back</button>') + '<button type="button" class="btn lg ob-next" data-next>' + (opts.topup ? 'done' : 'skip for now') + '</button></div>';
         paintWatch();
-        if (st.tab === 'crypto' && a && a.address && !a.shared) baseline(a.address);
+        if (a && a.address && !a.shared) baseline(a.address);
       } else {
         m.innerHTML = '<div class="ob-head">' + dots(5, 6) + '<button type="button" class="mx" data-x aria-label="close">' + U.closeIc + '</button></div><div class="ob-body"><span class="tag ob-tag">you’re in</span>' +
           '<div class="ob-t"><b>you’re all set.</b><span>pick a trader to copy, or look around first: deposits and copies are one tap away in the sidebar.</span></div>' +
@@ -314,12 +280,10 @@
     };
     const onDep = () => { if (step === 1 && !opts.topup) setTimeout(() => { if (!done) { step = 2; render(); } }, 1600); };
     window.addEventListener('fomo:deposit', onDep);
-    const tick = setInterval(() => { if (done) return clearInterval(tick); const el = m.querySelector('#caLeft'); if (el && CA.inv) { const ms = CA.inv.expiresAt - Date.now(); el.textContent = left(ms); if (ms <= 0) { CA.inv = null; render(); } } }, 1000);
     render();
 
     m.addEventListener('click', (ev) => {
       const t = ev.target;
-      const tab = t.closest('[data-tab]'); if (tab) { st.tab = tab.dataset.tab; st.sentForm = false; render(); return; }
       const trig = t.closest('[data-dd]');
       if (trig) { const menu = trig.nextElementSibling, open = menu.hidden; m.querySelectorAll('.dp-menu').forEach((x) => { x.hidden = true; x.previousElementSibling.setAttribute('aria-expanded', 'false'); }); menu.hidden = !open; trig.setAttribute('aria-expanded', open); return; }
       const ch = t.closest('[data-ch]'); if (ch) { st.chain = ch.dataset.ch; st.sentForm = false; const c = chain(st.chain); if (!c.coins.some((x) => x.s === st.coin)) st.coin = c.coins[0].s; render(); return; }
@@ -336,29 +300,9 @@
         if (BL[key] != null && BL[key] >= 0) go(BL[key]); else balanceOf(c, k, a.address).then((v) => go(v || 0)).catch(() => go(0));
         return;
       }
-      const card = t.closest('[data-card]');
-      if (card && !mpOn()) { region(m, 'paying by card'); return; }
-      if (card) { window.open('/terminal/card?chain=' + encodeURIComponent(card.dataset.card) + '&amt=' + encodeURIComponent(st.amt), '_blank', 'noopener'); return; }
-      const am = t.closest('[data-amt]'); if (am) { st.amt = +am.dataset.amt; render(); return; }
       if (t.closest('[data-sheetx]')) { t.closest('.dp-sheet').remove(); return; }
       if (t.closest('[data-howsol]')) { howSol(m); return; }
-      if (t.closest('[data-gosol]')) { st.tab = 'crypto'; st.chain = 'solana'; st.coin = 'sol'; st.sentForm = false; if (mode() === 'personal') U.save('depMade:' + u.id, true); render(); return; }
-      const cv = t.closest('[data-caview]'); if (cv) { CA.view = cv.dataset.caview; render(); return; }
-      if (t.closest('[data-cachange]')) { CA.inv = null; render(); return; }
-      const cb = t.closest('[data-cash]');
-      if (cb) {
-        if (!caOn()) { region(m, 'cash app'); return; }
-        if (!(st.amt >= 5 && st.amt <= 500)) { UI.toast('cash app payments are $5 to $500', 'bad'); return; }
-        const c = chain('solana'), k = coin(c, 'usdc'); cb.disabled = true; cb.textContent = 'creating your invoice…';
-        depositAddr(c, k).then((a) => { if (!a || !a.address) throw new Error('no deposit address');
-          return tokenP().then((tk) => fetch(CFG().cashapp.invoiceEndpoint, { method: 'POST', headers: hdrs(tk, true), body: JSON.stringify({ amount: st.amt, chain: 'solana', coin: 'usdc', address: a.address, user: u.id }) }))
-            .then((r) => { if (!r.ok) throw new Error('invoice service answered ' + r.status); return r.json(); })
-            .then((j) => { if (!j.invoice) throw new Error('no invoice returned'); CA.inv = { invoice: String(j.invoice).replace(/^lightning:/i, ''), amount: st.amt, receive: j.receive, expiresAt: j.expiresAt ? +new Date(j.expiresAt) : Date.now() + 864e5 };
-              if (!a.shared && c.rpc) balanceOf(c, k, a.address).catch(() => 0).then((base) => { U.save('depWatch', { chain: 'solana', coin: 'usdc', addr: a.address, base: base || 0, until: Date.now() + 6 * 36e5 }); watchLoop(); });
-              render(); }); })
-          .catch((err) => { UI.toast('cash app isn’t available right now: ' + e(String(err && err.message || err).slice(0, 70)), 'bad'); if (cb.isConnected) { cb.disabled = false; cb.textContent = 'continue to cash app'; } });
-        return;
-      }
+      if (t.closest('[data-gosol]')) { st.chain = 'solana'; st.coin = 'sol'; st.sentForm = false; if (mode() === 'personal') U.save('depMade:' + u.id, true); render(); return; }
       const src = t.closest('[data-src]'); if (src) { st.src = src.dataset.src; U.save('foundVia', st.src); m.querySelectorAll('[data-src]').forEach((b) => b.classList.toggle('on', b === src)); return; }
       if (t.closest('[data-next]')) { if (opts.topup) UI.closeModal(); else { step = 2; render(); } return; }
       if (t.closest('[data-create]')) { U.save('depMade:' + u.id, true); render(); return; }
@@ -409,66 +353,8 @@
       img.onerror = () => { URL.revokeObjectURL(url); UI.toast('couldn’t read that image', 'bad'); };
       img.src = url;
     });
-    m.addEventListener('input', (ev) => { if (ev.target.id === 'dpAmt') { st.amt = Math.max(0, +ev.target.value.replace(/[^0-9.]/g, '') || 0); m.querySelectorAll('[data-amt]').forEach((b) => b.classList.toggle('on', +b.dataset.amt === st.amt)); } });
-  };
-  // ---------------------------------------------------------------- /terminal/card · pay by card on moonpay
-  // opened in a new tab from the deposit window. moonpay sends usdc straight to the user's fomo+ deposit address;
-  // externalCustomerId carries the fomo+ account id so the backend can match moonpay's webhook to the account.
-  UI.cardPage = {
-    title: 'pay by card', nav: '',
-    render() { return '<div class="loginpage"><div class="lp-card cp-card" id="cpBox"></div><p class="lp-fine">card payments are processed by moonpay. fomo+ never sees your card details.</p></div>'; },
-    mount(root) {
-      const box = root.querySelector('#cpBox'), q = new URLSearchParams(location.search);
-      const cs = { chain: MP[q.get('chain')] ? q.get('chain') : 'solana', amt: Math.max(20, Math.min(10000, +q.get('amt') || 100)) };
-      const head = '<div class="cp-k"><b>fomo+</b> · pay by card</div><h2 class="cp-h">pay by card on moonpay</h2>';
-      const paint = () => {
-        if (!box.isConnected) return;
-        const u = UI.user;
-        if (!u) {
-          box.innerHTML = head + '<p class="cp-s">log in with the same account you use on fomo+.</p><button type="button" class="btn lg dp-block dp-white" data-cptg>log in with telegram</button><button type="button" class="cp-alt" data-cpother>other ways to log in</button>';
-          return;
-        }
-        if (!mpOn()) { box.innerHTML = '<div class="rg"><span class="rg-ic">' + CLOCK + '</span><b>coming soon to your region!</b><p>paying by card isn’t available in your region yet. we’re working on adding more options. you can deposit sol right now from any wallet or exchange.</p><a class="btn lg dp-block dp-white" href="/terminal?deposit=sol">deposit sol instead</a></div>'; return; }
-        box.innerHTML = head + '<p class="cp-s">signed in as <b>' + e(UI.uName(u)) + '</b> · usdc lands in your fomo+ balance a few minutes after you pay.</p>' +
-          '<div class="dp-amt"><span>$</span><input inputmode="decimal" id="cpAmt" value="' + cs.amt + '" aria-label="amount in usd"><em>usd</em></div>' +
-          '<div class="dp-presets">' + [50, 100, 250, 500].map((v) => '<button type="button" data-cpamt="' + v + '" class="' + (cs.amt === v ? 'on' : '') + '">$' + v + '</button>').join('') + '</div>' +
-          '<div class="cp-net"><span class="dim">receive usdc on</span><div class="cp-nets">' + Object.keys(MP).map((id) => '<button type="button" data-cpch="' + id + '" class="' + (cs.chain === id ? 'on' : '') + '">' + ic(LG[id], 16) + chain(id).n + '</button>').join('') + '</div></div>' +
-          '<button type="button" class="btn lg dp-block dp-white" data-cpgo>continue to moonpay</button><span class="dim dp-center" id="cpMsg">minimum $20 · you’ll confirm the final amount on moonpay</span>' +
-          '<button type="button" class="cp-alt" data-cpout>not you? switch account</button>';
-      };
-      const go = (btn) => {
-        const c = chain(cs.chain), k = coin(c, 'usdc'), msg = box.querySelector('#cpMsg'), M = CFG().moonpay;
-        if (!(cs.amt >= 20)) { msg.textContent = 'the minimum card payment is $20'; msg.className = 'dim dp-center down'; return; }
-        btn.disabled = true; btn.textContent = 'opening moonpay…';
-        depositAddr(c, k).then((a) => {
-          if (!a || !a.address) throw new Error('no deposit address for ' + c.n);
-          const qs = new URLSearchParams({ apiKey: M.apiKey, currencyCode: MP[c.id], walletAddress: a.address, baseCurrencyCode: 'usd', baseCurrencyAmount: String(cs.amt), externalCustomerId: UI.user.id, colorCode: '#5b5df2', theme: 'dark', redirectURL: location.origin + '/terminal?deposit=card' });
-          if (UI.user.email) qs.set('email', UI.user.email);
-          const url = (M.base || 'https://buy.moonpay.com') + '?' + qs.toString();
-          // live moonpay keys need the url signed with the moonpay secret key, which only your backend holds
-          const signed = M.signEndpoint ? tokenP().then((t) => fetch(M.signEndpoint, { method: 'POST', headers: hdrs(t, true), body: JSON.stringify({ url }) })).then((r) => { if (!r.ok) throw new Error('signing service answered ' + r.status); return r.json(); }).then((j) => url + '&signature=' + encodeURIComponent(j.signature)) : Promise.resolve(url);
-          return signed.then((href) => {
-            if (!a.shared && c.rpc) balanceOf(c, k, a.address).catch(() => 0).then((base) => U.save('depWatch', { chain: c.id, coin: 'usdc', addr: a.address, base: base || 0, until: Date.now() + 6 * 36e5 }));
-            setTimeout(() => { location.href = href; }, 150);
-          });
-        }).catch((err) => { btn.disabled = false; btn.textContent = 'continue to moonpay'; msg.textContent = 'couldn’t open moonpay: ' + String(err && err.message || err).slice(0, 90); msg.className = 'dim dp-center down'; });
-      };
-      box.addEventListener('click', (ev) => {
-        const t = ev.target;
-        if (t.closest('[data-cptg]')) { const b = t.closest('[data-cptg]'); b.disabled = true; b.textContent = 'opening telegram…'; UI.authLoad().then((A) => A.telegram()).catch(() => UI.login(paint)).finally(() => setTimeout(() => { if (b.isConnected) { b.disabled = false; b.textContent = 'log in with telegram'; } }, 4000)); return; }
-        if (t.closest('[data-cpother]')) { UI.login(paint); return; }
-        if (t.closest('[data-cpout]')) { UI.logout(); setTimeout(paint, 50); return; }
-        const am = t.closest('[data-cpamt]'); if (am) { cs.amt = +am.dataset.cpamt; paint(); return; }
-        const ch = t.closest('[data-cpch]'); if (ch) { cs.chain = ch.dataset.cpch; paint(); return; }
-        const g = t.closest('[data-cpgo]'); if (g) go(g);
-      });
-      box.addEventListener('input', (ev) => { if (ev.target.id === 'cpAmt') { cs.amt = +ev.target.value.replace(/[^0-9.]/g, '') || 0; box.querySelectorAll('[data-cpamt]').forEach((b) => b.classList.toggle('on', +b.dataset.cpamt === cs.amt)); } });
-      const onAuth = (ev) => { if (!box.isConnected) return window.removeEventListener('fomo:auth', onAuth); if (ev.detail.type === 'login' || ev.detail.type === 'state') setTimeout(paint, 30); };
-      window.addEventListener('fomo:auth', onAuth);
-      paint();
-    }
   };
   UI.deposit = () => UI.onboard(null, { topup: true });
-  setTimeout(() => { const q = new URLSearchParams(location.search).get('deposit'); if (q === 'sol' && UI.user) { st.chain = 'solana'; st.coin = 'sol'; st.tab = 'crypto'; UI.deposit(); history.replaceState(null, '', location.pathname); } }, 1200);
+  setTimeout(() => { const q = new URLSearchParams(location.search).get('deposit'); if (q === 'sol' && UI.user) { st.chain = 'solana'; st.coin = 'sol'; UI.deposit(); history.replaceState(null, '', location.pathname); } }, 1200);
   UI.G.deposit = () => UI.deposit();
 })();

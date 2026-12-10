@@ -354,7 +354,7 @@
         '<div class="g2 locked"><div class="panel"><h3>copying</h3><div class="ghost-lines"><i style="width:80%"></i><i style="width:60%"></i><i style="width:70%"></i></div></div><div class="panel"><h3>positions</h3><div class="ghost-lines"><i style="width:70%"></i><i style="width:85%"></i><i style="width:50%"></i></div></div></div></div>';
       const cps = UI.copies.map((c) => ({ c, t: D.trader(c.trader) })).filter((x) => x.t);
       const ft = UI.favList('t').map(D.trader).filter(Boolean), fc = UI.favList('c').map(D.tokenById).filter(Boolean);
-      return '<div class="page"><div class="pf-hero"><div class="pf-hero-in"><div class="pf-ic">' + U.av(u.addr) + '</div><div style="min-width:0"><h1 class="ell">' + e(UI.uName(u)) + '</h1><div class="row dim" style="font-size:12.5px">' + (u.addr ? U.chain(u.chain).svg(14) + e(U.chain(u.chain).n) + ' · ' + e(u.wallet) + '<button type="button" class="ibtn" data-h="copyText" data-v="' + e(u.addr) + '" title="copy address" style="width:24px;height:24px">' + U.copyIc + '</button>' : e(UI.uVia(u)) + ' · <button type="button" class="lnk" data-h="pfLink" style="text-decoration:underline">connect a wallet</button>') + '</div></div><div class="pf-r">wallet balance<span class="big" id="pfBal">…</span></div></div>' +
+      return '<div class="page"><div class="pf-hero"><div class="pf-hero-in"><div class="pf-ic">' + U.av(u.addr) + '</div><div style="min-width:0"><h1 class="ell">' + e(UI.uName(u)) + '</h1><div class="row dim" style="font-size:12.5px">' + (u.addr ? U.chain(u.chain).svg(14) + e(U.chain(u.chain).n) + ' · ' + e(u.wallet) + '<button type="button" class="ibtn" data-h="copyText" data-v="' + e(u.addr) + '" title="copy address" style="width:24px;height:24px">' + U.copyIc + '</button>' : e(UI.uVia(u))) + '</div></div><div class="pf-r">wallet balance<span class="big" id="pfBal">…</span></div></div>' +
         '<div class="pf-chart">' + U.area([1, 1.02, 1.01, 1.03, 1.02, 1.04], { w: 900, h: 130, color: '#5a58e8', op: .2 }) + '</div><div class="pf-stats"><div><span>copying</span><b>' + cps.length + ' trader' + (cps.length === 1 ? '' : 's') + '</b></div><div><span>daily copy budget</span><b>$' + U.int(cps.reduce((a, x) => a + x.c.maxDay, 0)) + '</b></div><div><span>favourites</span><b>' + (ft.length + fc.length) + '</b></div><a class="btn ghost" href="/terminal/traders" data-link>find traders</a><button type="button" class="btn ghost" data-h="acct">account</button></div></div>' +
         '<div class="g2"><div class="panel"><h3>copying <span class="dim" style="font-size:12px">settings saved in this browser</span></h3>' + (cps.length ? cps.map((x) => '<div class="pl-row">' + who(x.t, 30) + '<div class="r"><b>$' + x.c.amt + ' / trade</b><small>max $' + x.c.maxDay + '/day · sl ' + x.c.sl + '% · tp ' + x.c.tp + '%</small></div><button type="button" class="btn sm ghost" data-h="copy" data-v="' + e(x.t.id) + '">edit</button></div>').join('') : P.empty('not copying anyone yet', '<a class="lnk" href="/terminal/traders" data-link style="text-decoration:underline">browse traders</a> and hit copy.')) + '</div>' +
         '<div class="panel"><h3>favourite coins</h3>' + (fc.length ? fc.map((c) => '<div class="pl-row">' + coin(c, 28) + '<div class="r"><b>' + U.usd(c.mcap) + '</b><small class="' + U.cls(c.ch.h24) + '">' + U.pct(c.ch.h24) + ' 24h</small></div>' + actsC(c) + '</div>').join('') : P.empty('no favourite coins', 'tap the ☆ on any coin.')) + '</div>' +
@@ -362,7 +362,6 @@
         '<div class="panel"><h3>recent moves from your traders</h3><div class="feed" id="pfFeed">' + pfFeed() + '</div></div></div></div>';
     },
     mount() {
-      UI.h.pfLink = () => UI.authLoad().then((A) => A.wallet()).catch(() => UI.toast('sign-in service is unreachable right now', 'bad'));
       if (UI.user) balance(UI.user).then((b) => { const el = document.getElementById('pfBal'); if (el) el.textContent = b || '—'; });
       UI.h.fx = (v, el) => el.closest('.fi').classList.toggle('open');
     },
@@ -611,8 +610,6 @@
       UI.loginCard(root.querySelector('#lpBox'), () => UI.nav(dest), { page: true, next: dest, onSkip: () => UI.nav('/terminal') });
     }
   };
-
-  P.card = UI.cardPage;
 
   P.help = { title: 'help', nav: 'help', render() { return '<div class="page"><div class="ph"><h1>help.</h1><p>quick answers. still stuck? <a class="lnk" href="/terminal/support" data-link style="text-decoration:underline">talk to us</a>.</p></div><div class="prose">' + FAQ.map((f, i) => '<details class="faq"' + (i === 0 ? ' open' : '') + '><summary>' + f[0] + '</summary><p>' + f[1] + '</p></details>').join('') + '<p class="dim" style="font-size:12.5px;margin-top:20px">crypto is risky, you can lose money. nothing in the terminal is financial advice.</p></div></div>'; } };
   const rc = (href, ic, t, s, ext) => '<a class="rcard" href="' + href + '"' + (ext ? ' target="_blank" rel="noopener"' : ' data-link') + '><span class="ic">' + ic + '</span><b>' + t + '</b><span>' + s + '</span></a>';

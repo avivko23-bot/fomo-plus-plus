@@ -1,11 +1,10 @@
 /* Fomo+ terminal · Privy auth bridge.
    Mounts Privy (React) off-screen and exposes a tiny plain-JS API on window.FomoAuth, so the vanilla
-   terminal can drive Google / Discord / Telegram / email / SMS login with its own buttons and open Privy's wallet modal.
+   terminal can drive Google / Discord / Telegram / email / SMS login with its own buttons and sign out.
    Only the public App ID lives here. The App Secret is server-side only and must never be bundled. */
 import React, { useEffect, useRef } from 'react';
 import { createRoot } from 'react-dom/client';
-import { PrivyProvider, usePrivy, useLogin, useLoginWithEmail, useLoginWithSms, useLoginWithTelegram, useLoginWithOAuth, useLogout, useAddFunds } from '@privy-io/react-auth';
-import { toSolanaWalletConnectors } from '@privy-io/react-auth/solana';
+import { PrivyProvider, usePrivy, useLoginWithEmail, useLoginWithSms, useLoginWithTelegram, useLoginWithOAuth, useLogout } from '@privy-io/react-auth';
 
 const APP_ID = 'cmxgxraby01vf0gl3drd42hie';
 const api = (window.FomoAuth = window.FomoAuth || {});
@@ -37,9 +36,7 @@ function Bridge() {
   const { sendCode, loginWithCode } = useLoginWithEmail(cb);
   const sms = useLoginWithSms(cb);
   const tg = useLoginWithTelegram(cb);
-  const { login } = useLogin(cb);
   const { logout } = useLogout({ onSuccess: () => emit('logout') });
-  const { addFunds } = useAddFunds();
 
   useEffect(() => {
     Object.assign(api, {
@@ -49,10 +46,7 @@ function Bridge() {
       smsSend: (phoneNumber) => { method.current = 'sms'; return sms.sendCode({ phoneNumber }); },
       smsVerify: (code) => sms.loginWithCode({ code }),
       telegram: () => { method.current = 'telegram'; return tg.login(); },
-      wallet: () => { method.current = 'wallet'; login({ loginMethods: ['wallet'], walletChainType: 'ethereum-and-solana' }); },
       logout: () => logout(),
-      // card checkout through Privy's onramp partners, paying into the user's deposit address at fomo+ custody
-      addFunds: ({ address, chain, asset, amount }) => addFunds({ destination: { address, chain, asset }, fiat: { defaultAmount: String(amount || ''), preferredPaymentMethod: 'CREDIT_DEBIT_CARD' } }),
       token: () => getAccessToken()
     });
   });
@@ -65,12 +59,11 @@ function Bridge() {
 }
 
 const config = {
-  loginMethods: ['email', 'sms', 'google', 'discord', 'telegram', 'wallet'],
+  // no wallet login: people sign in with an account, and deposits go to fomo+ secure storage
+  loginMethods: ['email', 'sms', 'google', 'discord', 'telegram'],
   appearance: {
-    theme: 'dark', accentColor: '#5b5df2', logo: location.origin + '/logo/icon-192.png', landingHeader: 'log in or sign up',
-    walletList: ['phantom', 'metamask', 'solflare'], walletChainType: 'ethereum-and-solana', showWalletLoginFirst: true
+    theme: 'dark', accentColor: '#5b5df2', logo: location.origin + '/logo/icon-192.png', landingHeader: 'log in or sign up'
   },
-  externalWallets: { solana: { connectors: toSolanaWalletConnectors() } },
   // deposits go to fomo+ company custody, not to Privy wallets, so no embedded wallets are created
   embeddedWallets: { ethereum: { createOnLogin: 'off' }, solana: { createOnLogin: 'off' } }
 };
