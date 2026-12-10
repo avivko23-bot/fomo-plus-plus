@@ -114,6 +114,9 @@
   const AP = '<svg viewBox="0 0 24 24"><path fill="currentColor" d="M16.4 12.6c0-2.4 2-3.6 2.1-3.7a4.6 4.6 0 0 0-3.6-1.9c-1.5-.2-3 .9-3.8.9-.8 0-2-.9-3.3-.9a4.9 4.9 0 0 0-4.1 2.5c-1.8 3-.5 7.6 1.2 10.1.9 1.2 1.9 2.6 3.2 2.5 1.3 0 1.8-.8 3.3-.8s2 .8 3.3.8c1.4 0 2.3-1.2 3.1-2.5a11 11 0 0 0 1.4-2.9 4.4 4.4 0 0 1-2.8-4.1zM14 5.4A4.4 4.4 0 0 0 15 2a4.5 4.5 0 0 0-2.9 1.5 4.2 4.2 0 0 0-1.1 3.2A3.7 3.7 0 0 0 14 5.4z"/></svg>';
   const GO = '<svg viewBox="0 0 24 24"><path fill="#4285f4" d="M22.6 12.3c0-.8-.1-1.5-.2-2.2H12v4.2h5.9a5 5 0 0 1-2.2 3.3v2.7h3.6c2.1-1.9 3.3-4.8 3.3-8z"/><path fill="#34a853" d="M12 23c3 0 5.5-1 7.3-2.7l-3.6-2.7c-1 .7-2.2 1.1-3.7 1.1-2.9 0-5.3-1.9-6.2-4.5H2.1v2.8A11 11 0 0 0 12 23z"/><path fill="#fbbc05" d="M5.8 14.2a6.6 6.6 0 0 1 0-4.3V7.1H2.1a11 11 0 0 0 0 9.9z"/><path fill="#ea4335" d="M12 5.4c1.6 0 3.1.6 4.2 1.7l3.2-3.2A11 11 0 0 0 2.1 7.1l3.7 2.8C6.7 7.3 9.1 5.4 12 5.4z"/></svg>';
   const MAIL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3.5" y="5.5" width="17" height="13" rx="2.5"/><path d="m4.5 7 7.5 6 7.5-6"/></svg>';
+  const TGI = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="#2aabee"/><path fill="#fff" d="m5.4 11.7 11.6-4.5c.5-.2 1 .1.8.9l-2 9.3c-.1.7-.5.8-1.1.5l-3-2.2-1.5 1.4c-.2.2-.3.3-.6.3l.2-3.1 5.6-5c.2-.2 0-.3-.4-.1l-6.9 4.3-3-.9c-.6-.2-.6-.7.3-.9z"/></svg>';
+  const DC = '<svg viewBox="0 0 24 24"><path fill="#5865f2" d="M19.6 5.3A17 17 0 0 0 15.4 4l-.5 1.1a15.7 15.7 0 0 0-4.8 0L9.6 4a17 17 0 0 0-4.2 1.3C2.7 9.3 2 13.2 2.3 17a17 17 0 0 0 5.2 2.6l1.1-1.8a11 11 0 0 1-1.7-.8l.4-.3a12.2 12.2 0 0 0 10.4 0l.4.3-1.7.8 1.1 1.8a17 17 0 0 0 5.2-2.6c.4-4.4-.7-8.3-3.1-11.7zM8.7 14.7c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2zm6.6 0c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2z"/></svg>';
+  const PH_I = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M10.5 18.5h3"/></svg>';
   const WIC = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18M16.5 14.5h.01"/><path d="M6 6V5.5A1.5 1.5 0 0 1 7.5 4H17"/></svg>';
   const BACK = (to) => '<button type="button" class="mback" data-step="' + (to || 'home') + '" aria-label="back"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3 5 8l5 5"/></svg></button>';
   const cap = (x) => x.charAt(0).toUpperCase() + x.slice(1);
@@ -137,7 +140,7 @@
   const setUser = (u, quiet) => {
     const had = UI.user && UI.user.id;
     UI.user = u; U.save('user', u); UI.renderAccount();
-    if (!quiet) UI.toast('signed in' + (u.email ? ' as ' + e(u.email) : u.addr ? ' · ' + e(U.short(u.addr)) : ''), 'ok');
+    if (!quiet) UI.toast('signed in' + (u.email || u.handle ? ' as ' + e(u.email || u.handle) : u.addr ? ' · ' + e(U.short(u.addr)) : ''), 'ok');
     if (authWait) { const f = authWait; authWait = null; f(); } else if (!had && UI.onAuth) UI.onAuth();
   };
   window.addEventListener('fomo:auth', (ev) => {
@@ -149,7 +152,7 @@
     } else if (d.type === 'logout') { /* handled by UI.logout */ }
     else if (d.type === 'error' && !/closed|cancel/i.test(d.error || '')) UI.toast('sign-in failed: ' + e(String(d.error).slice(0, 90)), 'bad');
   });
-  UI.uName = (u) => u ? (u.addr ? U.short(u.addr) : u.email || 'your account') : '';
+  UI.uName = (u) => u ? (u.addr ? U.short(u.addr) : u.email || u.handle || 'your account') : '';
   UI.uSeed = (u) => u ? (u.addr || u.id || u.email || 'me') : 'me';
   UI.uVia = (u) => !u ? '' : u.addr ? (u.wallet || 'wallet') + ' · ' + U.chain(u.chain).n : 'signed in with ' + (u.method || 'email');
 
@@ -157,16 +160,19 @@
   UI.loginCard = (box, then, opts) => {
     opts = opts || {};
     const wRow = (w) => '<button type="button" class="lopt wl" data-w="' + w.id + '"><span class="ic">' + w.ic + '</span>' + cap(w.n) + (w.get() ? '<em class="ok"><i></i>detected</em>' : '<em>install</em>') + '</button>';
-    let email = '';
+    let email = '', phone = '', kind = 'email';
+    const codeHead = () => kind === 'sms' ? PH_I : MAIL;
     const steps = {
       home: () => '<div class="mhead"><img class="mlogo-s" src="/logo/mark.svg" alt=""><b>fomo+</b></div><h2 class="lg-h">copy the best.<br><em>never miss out.</em></h2><p class="lead">the leaders you follow, copied to the second. discovery, copies and portfolio in one place.</p>' +
         '<div class="lopts wh"><button type="button" class="lopt" data-oauth="apple"><span class="ic">' + AP + '</span>Continue with Apple</button>' +
+        '<button type="button" class="lopt" data-tg><span class="ic">' + TGI + '</span>continue with telegram</button>' +
         '<button type="button" class="lopt" data-oauth="google"><span class="ic">' + GO + '</span>continue with google</button>' +
-        '<button type="button" class="lopt" data-step="email"><span class="ic">' + MAIL + '</span>continue with email</button>' +
         '<button type="button" class="lopt" data-wallet><span class="ic">' + WIC + '</span>continue with a wallet</button></div>' +
+        '<div class="lor"><span>or</span></div><div class="lmini"><button type="button" data-step="email"><span class="ic">' + MAIL + '</span>email</button><button type="button" data-step="sms"><span class="ic">' + PH_I + '</span>phone</button><button type="button" data-oauth="discord"><span class="ic">' + DC + '</span>discord</button></div>' +
         '<button type="button" class="mskip" data-skip>← keep browsing without an account</button><p class="mfine">fomo+ never asks for your seed phrase. crypto is risky, you can lose money.</p>',
       email: () => BACK() + '<div class="mbig sm">' + MAIL + '</div><h3 class="mt">continue with email</h3><p class="lead c">we’ll send you a 6-digit code. no password.</p><form class="lform" data-f="send"><input type="email" required autocomplete="email" placeholder="you@email.com" value="' + e(email) + '" aria-label="email address"><button type="submit" class="lopt main">send code</button></form>',
-      code: () => BACK('email') + '<div class="mbig sm">' + MAIL + '</div><h3 class="mt">check your inbox</h3><p class="lead c">enter the code we sent to <b>' + e(email) + '</b></p><form class="lform" data-f="verify"><input class="otp" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" required placeholder="••••••" aria-label="6-digit code"><button type="submit" class="lopt main">continue</button></form><button type="button" class="mskip" data-resend>resend code</button>',
+      sms: () => BACK() + '<div class="mbig sm">' + PH_I + '</div><h3 class="mt">continue with phone</h3><p class="lead c">we’ll text you a 6-digit code. include your country code.</p><form class="lform" data-f="send-sms"><input type="tel" required autocomplete="tel" placeholder="+1 555 123 4567" value="' + e(phone || '+') + '" aria-label="phone number"><button type="submit" class="lopt main">text me a code</button></form>',
+      code: () => BACK(kind) + '<div class="mbig sm">' + codeHead() + '</div><h3 class="mt">' + (kind === 'sms' ? 'check your texts' : 'check your inbox') + '</h3><p class="lead c">enter the code we sent to <b>' + e(kind === 'sms' ? phone : email) + '</b></p><form class="lform" data-f="verify"><input class="otp" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" required placeholder="••••••" aria-label="6-digit code"><button type="submit" class="lopt main">continue</button></form><button type="button" class="mskip" data-resend>resend code</button>',
       wallets: () => BACK() + '<div class="mbig"><img src="/logo/mark.svg" alt=""></div><h3 class="mt">log in or sign up</h3><div class="lopts">' + WALLETS.map(wRow).join('') + '</div><p class="mprot">your keys never leave your wallet</p>',
       wait: (w) => BACK('wallets') + '<div class="spin-w"><div class="spin"></div><span class="ic">' + w.ic + '</span></div><h3 class="mt">waiting for ' + w.n + '</h3><p class="lead c">to connect to ' + cap(w.n) + ', open the extension and confirm the connection when prompted.</p><div class="lopts">' + wRow(w) + '</div><p class="mprot">only your public address is shared</p>',
       busy: (t) => '<div class="spin-w"><div class="spin"></div><span class="ic"><img src="/logo/mark.svg" alt=""></span></div><h3 class="mt">' + t + '</h3><p class="lead c">one moment…</p>'
@@ -185,7 +191,9 @@
         if (A) { authWait = then || null; if (!opts.page) UI.closeModal(); A.wallet(); } else go('wallets');
         return;
       }
-      if (ev.target.closest('[data-resend]')) { const A = await withAuth(); if (A) { try { await A.emailSend(email); UI.toast('new code sent', 'ok'); } catch (err) { UI.toast(e(String(err.message || err).slice(0, 90)), 'bad'); } } return; }
+      const tgb = ev.target.closest('[data-tg]');
+      if (tgb) { const A = await withAuth(tgb); if (!A) return; authWait = then || null; try { await A.telegram(); } catch (err) { authWait = null; if (!/clos|cancel/i.test(String(err && err.message))) UI.toast('telegram sign-in failed: ' + e(String(err.message || err).slice(0, 80)), 'bad'); } return; }
+      if (ev.target.closest('[data-resend]')) { const A = await withAuth(); if (A) { try { await (kind === 'sms' ? A.smsSend(phone) : A.emailSend(email)); UI.toast('new code sent', 'ok'); } catch (err) { UI.toast(e(String(err.message || err).slice(0, 90)), 'bad'); } } return; }
       const b = ev.target.closest('button[data-w]'); if (!b) return;
       const w = WALLETS.find((x) => x.id === b.dataset.w);
       if (!w.get()) { window.open(w.install, '_blank', 'noopener'); UI.toast(w.n + ' not found in this browser, opening the download page'); return; }
@@ -204,9 +212,14 @@
       const A = await withAuth(btn); if (!A) return;
       busy(btn, true);
       try {
-        if (f.dataset.f === 'send') { email = inp.value.trim(); await A.emailSend(email); go('code'); }
-        else { authWait = then || null; await A.emailVerify(inp.value.trim()); }
-      } catch (err) { UI.toast(f.dataset.f === 'send' ? 'could not send the code: ' + e(String(err.message || err).slice(0, 80)) : 'that code didn’t work, try again', 'bad'); }
+        if (f.dataset.f === 'send') { kind = 'email'; email = inp.value.trim(); await A.emailSend(email); go('code'); }
+        else if (f.dataset.f === 'send-sms') {
+          kind = 'sms'; phone = '+' + inp.value.replace(/[^0-9]/g, '');
+          if (phone.length < 9) { UI.toast('add your country code, like +1 or +44', 'bad'); return; }
+          await A.smsSend(phone); go('code');
+        }
+        else { authWait = then || null; await (kind === 'sms' ? A.smsVerify(inp.value.trim()) : A.emailVerify(inp.value.trim())); }
+      } catch (err) { UI.toast(f.dataset.f !== 'verify' ? 'could not send the code: ' + e(String(err.message || err).slice(0, 80)) : 'that code didn’t work, try again', 'bad'); }
       finally { busy(btn, false); }
     });
     UI.authLoad().catch(() => {}); // warm it up while they choose
