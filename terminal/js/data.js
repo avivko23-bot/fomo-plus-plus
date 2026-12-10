@@ -24,18 +24,18 @@
 
   // ------------------------------------------------------------------ traders (leaderboard snapshot)
   const INVIS = /[\s​-‏⁠﻿ㅤ]/g;
-  // trader pictures load straight from copy.top (where the leaderboard lives now) in the visitor's browser, then fomo.family,
-  // then the same two through our netlify proxy. a picture that fails everywhere leaves the drawn pfp under it showing.
-  D.avUrl = (t) => (t && t.av ? 'https://copy.top/api/avatar/' + encodeURIComponent(t.av) + '?r=1' : null);
+  // trader pictures: the copy saved in the repo (terminal/pf, tools/copytop/build.py) first, then copy.top and fomo.family
+  // straight from the visitor's browser, then both through our netlify proxy. a picture that fails everywhere leaves the drawn pfp showing.
+  D.avUrl = (t) => (t && t.pic ? '/terminal/pf/' + encodeURIComponent(t.id) + '.webp' : t && t.av ? 'https://copy.top/api/avatar/' + encodeURIComponent(t.av) + '?r=1' : null);
   D.avAlt = (t) => { if (!t || !t.av) return null; const a = encodeURIComponent(t.av);
-    return ['https://fomo.family/api/avatar/' + a + '?s=lg&v=2', '/copy-av/' + a + '?r=1', '/fomo-av/' + a + '?s=lg&v=2'].join(' '); };
+    return (t.pic ? ['https://copy.top/api/avatar/' + a + '?r=1'] : []).concat(['https://fomo.family/api/avatar/' + a + '?s=lg&v=2', '/copy-av/' + a + '?r=1', '/fomo-av/' + a + '?s=lg&v=2']).join(' '); };
   S.traders.forEach((r) => {
     const venues = r.venues && r.venues.length ? r.venues : [/^pf_/.test(r.av || '') ? 'pumpfun' : 'fomo'];
     const t = {
       id: r.id, slug: r.slug, name: r.name && r.name.replace(INVIS, '') ? r.name : r.slug, handle: r.x || null, venues, chains: r.chains || [], kind: 'spot',
       pnl: { 7: null, 30: nz(r.pnl30), all: null }, roi: { 7: null, 30: nz(r.roi30), all: null }, upnl: nz(r.upnl), win: nz(r.win),
       holdMin: nz(r.holdMin), trades: nz(r.trades), bags: nz(r.bags), vol: nz(r.vol), copiers: nz(r.copyCopiers),
-      rank: (S.board || []).indexOf(r.id), rails: r.rails || [], src: 'https://fomo.family/t/' + encodeURIComponent(r.slug), pfp: r.pfp, av: r.av, curve30: r.curve30 || null, glow: r.glow || null, snap: true
+      rank: (S.board || []).indexOf(r.id), rails: r.rails || [], src: 'https://fomo.family/t/' + encodeURIComponent(r.slug), pfp: r.pfp, av: r.av, curve30: r.curve30 || null, glow: r.glow || null, snap: true, full: !!r.full, pic: !!r.pic
     };
     D.traders.push(t); D.PF[t.id] = t;
   });

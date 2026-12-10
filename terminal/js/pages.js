@@ -728,6 +728,176 @@
     return '<details class="tp-card tdeep"><summary class="row"><b>deep stats</b><span class="dim ell">' + rows.map((r) => r[0]).slice(0, 6).join(' · ') + '</span><i class="tdeep-c">⌄</i></summary><div class="tdeep-g">' +
       rows.map((r) => '<div><span>' + r[0] + '</span><b class="num">' + r[1] + '</b>' + (r[2] ? '<small>' + r[2] + '</small>' : '') + '</div>').join('') + '</div></details>';
   }
+  // ---- spot traders with their full copy.top profile (terminal/tr/<id>.json, built by tools/copytop/build.py)
+  // every number below is one copy.top returned for that trader on the day of the snapshot; a missing one shows as a dash.
+  const FC = {}; // id -> profile json, or {err}
+  D.traderFull = (id) => FC[id] || null;
+  D.loadFull = (id) => FC[id] && !FC[id].err ? Promise.resolve(FC[id]) : fetch('/terminal/tr/' + encodeURIComponent(id) + '.json', { cache: 'force-cache' }).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then((d) => { const tk = {}; Object.keys(d.tok || {}).forEach((k) => { const i = k.indexOf('/'), x = d.tok[k], have = D.tokenById(k); tk[k] = have || { id: k, chain: k.slice(0, i), addr: k.slice(i + 1), sym: x[0] || '?', logo: x[1] ? x[1] + (/dexscreener\.com/.test(x[1]) && x[1].indexOf('?') < 0 ? '?width=96&height=96&format=auto' : '') : null }; }); d.T = tk; d.id = id; FC[id] = d; return d; },
+      (err) => { FC[id] = { err: String(err && err.message || err) }; return FC[id]; });
+  const PERW = { '7D': '7', '30D': '30', '60D': '60' };
+  const dago = (iso) => (iso ? U.ago(Date.parse(iso)) : '—');
+  const pctR = (r) => (r == null ? '' : (r >= 0 ? '+' : '−') + (Math.abs(r * 100) >= 1000 ? U.int(Math.abs(r * 100)) : Math.abs(r * 100).toFixed(Math.abs(r) < .1 ? 1 : 0)) + '%');
+  const tkA = (F, k, size, link) => { const c = F.T[k]; if (!c) return ''; const lg = U.tl(c, size || 28); return link === false ? lg : lg; };
+  const tkHref = (c) => (['solana', 'ethereum', 'bsc', 'base'].includes(c.chain) || D.tokenById(c.id) ? UI.cHref(c) : null);
+  const EXPL = { solana: 'https://solscan.io/account/', ethereum: 'https://etherscan.io/address/', bsc: 'https://bscscan.com/address/', base: 'https://basescan.org/address/' };
+  function fullWin(F) { const k = PERW[S.tpPer] || '30', w = F.w[k] && F.w[k].ok !== undefined ? F.w[k] : F.w['30']; return { k: w === F.w[k] ? k : '30', w: w || {} }; }
+  function fullHero(t, F) {
+    const { k, w } = fullWin(F), cur = k + 'D';
+    const pers = ['7D', '30D', '60D'].filter((p) => F.w[PERW[p]]);
+    const cum = (w.cum || []).map((v) => ({ v })), pnl = w.total;
+    const facts = [];
+    if (F.copiers != null) facts.push('<b>' + U.count(F.copiers) + '</b> copiers');
+    if (F.followers != null) facts.push('<b>' + U.count(F.followers) + '</b> followers');
+    if (w.closed != null) facts.push('<b>' + U.int(w.closed) + '</b> closed');
+    if (t.rank >= 0) facts.push('<b>#' + (t.rank + 1) + '</b> on the board');
+    const n = (w.closed || 0) + (w.openN || 0), avg = w.invested != null && n ? w.invested / n : null;
+    const wr = w.win, wbar = wr == null ? '' : '<i class="tp-wbar"><i style="width:' + Math.round(wr * 100) + '%"></i></i>';
+    const bot = [
+      ['roi', w.roi == null ? '—' : '<span class="' + U.cls(w.roi) + '">' + pctR(w.roi) + '</span>', w.closed ? 'on ' + U.int(w.closed) + ' closed' : ''],
+      ['win rate', wr == null ? '—' : Math.round(wr * 100) + '%' + wbar, wr == null ? (w.closed != null && w.closed < 10 ? 'needs 10 closed' : '') : U.int(w.wins) + ' won · ' + U.int(w.closed - w.wins) + ' lost'],
+      ['median hold', w.hold && w.hold.med != null ? U.hold(w.hold.med) : '—', w.holdSrc === 'ours' ? 'first buy → first sell' : 'first buy → last sell'],
+      ['avg position', avg == null ? '—' : U.usd(avg), n ? U.int(n) + ' position' + (n === 1 ? '' : 's') : ''],
+      ['available', F.bal && F.bal.usd != null ? U.usd(F.bal.usd) : '—', 'cash in their wallets']];
+    return '<section class="tp-hero"' + (t.glow ? ' style="--tg:' + e(t.glow) + '"' : '') + '><div class="tp-glow"></div>' + (cum.length > 1 ? P.curve(norm(cum)) : P.curve(t.curve30)) +
+      '<div class="tp-top"><div class="tp-id"><span class="tp-av">' + U.av(t.id, 96, true) + '<span class="tp-avb">' + U.marks(t.venues, 22) + '</span></span><div style="min-width:0"><div class="row tp-nm"><h1 class="ell">' + e(UI.tName(t)) + '</h1>' + UI.star('t', t.id, 16, 'ibtn') + '</div>' +
+      '<div class="row tp-facts">' + t.venues.map((v) => '<span class="tp-ven">' + U.vi(v, 14) + VN[v] + '</span>').join('') + facts.map((f) => '<span>' + f + '</span>').join('') +
+      (F.x ? '<a class="lnk" href="https://x.com/' + encodeURIComponent(F.x) + '" target="_blank" rel="noopener">@' + e(F.x) + '</a>' : '') + '</div></div></div>' +
+      '<div class="tp-pn"><div class="row tp-per"><span>realized pnl · last ' + k + ' days</span>' +
+      '<div class="tp-pseg">' + pers.map((p) => '<button type="button" data-h="tpPer" data-v="' + p + '" class="' + (p === cur ? 'on' : '') + '">' + p + '</button>').join('') + '</div></div>' +
+      '<b class="num tp-big ' + U.cls(pnl) + '">' + (pnl == null ? '—' : U.usd(pnl, { sign: true })) + '</b>' +
+      (w.unreal ? '<span class="tp-unr ' + U.cls(w.unreal) + '">unrealized <b class="num">' + U.usd(w.unreal, { sign: true }) + '</b></span>' : '') + '</div></div>' +
+      '<div class="row tp-bot">' + bot.map((x) => '<div><span>' + x[0] + '</span><b class="num">' + x[1] + '</b>' + (x[2] ? '<small>' + x[2] + '</small>' : '') + '</div>').join('') + '</div></section>';
+  }
+  function fullPositions(F) {
+    const st = S.tpv, which = st.pst || 'open', P0 = F['pos_' + which] || { total: 0, rows: [] };
+    const sk = { size: (r) => -(which === 'open' ? r[2] || 0 : r[1] || 0), pnl: (r) => -(r[3] || 0), date: (r) => -Date.parse((which === 'open' ? r[5] : r[6]) || 0) }[st.sort] || ((r) => 0);
+    const rows = P0.rows.slice().sort((a, b) => sk(a) - sk(b)), lim = S.tpPN || 25;
+    const row = (r) => { const c = F.T[r[0]]; if (!c) return ''; const h = tkHref(c), tag = h ? 'a' : 'div';
+      const sub = which === 'open' ? 'opened ' + dago(r[5]) + ' · put in ' + U.usd(r[1]) : 'closed ' + dago(r[6]) + ' · put in ' + U.usd(r[1]);
+      return '<' + tag + ' class="tp-pos"' + (h ? ' href="' + h + '" data-link' : '') + '>' + U.tl(c, 32) + '<div class="tp-pl"><b>' + e(c.sym) + '</b><small>' + sub + '</small></div><div class="tp-pr"><b class="num">' + (which === 'open' ? U.usd(r[2]) : U.usd(r[3], { sign: true })) + '</b>' +
+        '<span class="row" style="gap:6px;justify-content:flex-end">' + (which === 'open' && r[3] != null ? '<small class="num ' + U.cls(r[3]) + '">' + U.usd(r[3], { sign: true }) + '</small>' : '') + (r[4] != null ? '<span class="tp-pill ' + U.cls(r[4]) + '">' + pctR(r[4]) + '</span>' : '') + '</span>' +
+        (which === 'open' && !r[2] ? '<small class="dim">no market</small>' : '') + '</div></' + tag + '>'; };
+    return '<section class="tp-card tpp"><div class="row tp-ch"><h3>their positions <span class="dim">' + U.int(P0.total) + '</span></h3></div>' +
+      '<div class="row tp-ch">' + UI.seg('tpPst', [['open', 'open'], ['closed', 'closed']], which) + '<span class="row tp-srt"><span class="dim">sort by</span>' + UI.seg('tpSort', [['size', 'size ↓'], ['pnl', 'pnl'], ['date', 'date']], st.sort) + '</span></div>' +
+      (rows.length ? rows.slice(0, lim).map(row).join('') + (rows.length > lim ? '<button type="button" class="tp-more" data-h="tpPMore">show more · ' + (rows.length - lim) + ' left</button>' : '') +
+        (P0.total > rows.length && rows.length <= lim ? '<p class="tpf-n">' + rows.length + ' of ' + U.int(P0.total) + ' shown: copy.top lists positions 50 at a time per sort.</p>' : '')
+        : '<p class="tp-none">no ' + which + ' positions on copy.top.</p>') + '</section>';
+  }
+  function fullTheses(F) {
+    if (!F.th.length) return '';
+    const all = S.tpTh === F.id, ths = F.th.slice().sort((a, b) => Date.parse(b.at) - Date.parse(a.at));
+    return '<section class="tp-card tpth"><div class="row tp-ch"><h3>their theses <span class="dim">' + ths.length + '</span></h3></div>' +
+      (all ? ths : ths.slice(0, 3)).map((x, i) => { const c = F.T[x.k], h = c && tkHref(c), vn = x.pf === 'pumpfun' ? 'pumpfun' : 'fomo';
+        const foot = x.pnl != null ? '<b class="num ' + U.cls(x.pnl) + '">' + U.usd(x.pnl, { sign: true }) + '</b>' + (x.retNow != null ? ' <span class="' + U.cls(x.retNow) + '">(' + pctR(x.retNow) + ')</span>' : '') + ' <span class="dim">since post</span>'
+          : x.pct != null ? '<b class="num ' + U.cls(x.pct) + '">' + U.pct(x.pct) + '</b> <span class="dim">at post</span>' : '';
+        return '<div class="tpth-i"' + (h ? ' data-go="' + h + '"' : '') + '><div class="row tpth-h">' + (c ? U.tl(c, 20, true) + '<b>' + e(c.sym) + '</b>' : '') + '<span class="dim">' + e(U.day(x.at)) + '</span>' + (i === 0 ? '<span class="tag">latest</span>' : '') + '<span class="pftag">' + U.vi(vn) + U.VENUES[vn].n + '</span></div>' +
+          '<p>“' + e(x.text) + '”</p><div class="row tpth-f2"><span>' + foot + '</span>' + (x.pos != null ? '<span class="dim">holding <b class="num">' + U.usd(x.pos) + '</b> when posted</span>' : '') + '</div></div>'; }).join('') +
+      (ths.length > 3 ? '<button type="button" class="tp-more" data-h="tpTh">' + (all ? 'show fewer' : 'show all ' + ths.length + ' theses') + '</button>' : '') + '</section>';
+  }
+  function fullAct(F) {
+    const st = S.tpv; let ev = F.act; if (st.act === 'buys') ev = ev.filter((x) => x[1] === 'buy'); if (st.act === 'sells') ev = ev.filter((x) => x[1] === 'sell');
+    const lim = S.tpN || 12;
+    return '<section class="tp-card tpv"><div class="row tp-ch">' + UI.seg('tpAct', [['all', 'all'], ['buys', 'buys'], ['sells', 'sells']], st.act === 'theses' ? 'all' : st.act) + '<span class="dim tp-src"><i class="dot"></i>from the chain · saved ' + e(U.day(D.asOf)) + '</span></div>' +
+      (ev.length ? '<div class="tbl-w tp-tw"><table class="tbl"><thead><tr><th class="l">token</th><th class="l">action</th><th>amount</th><th>mcap</th><th>time</th></tr></thead><tbody>' +
+        ev.slice(0, lim).map((x) => { const c = F.T[x[2]], h = c && tkHref(c);
+          return '<tr' + (h ? ' data-href="' + h + '"' : '') + '><td class="l">' + (c ? '<span class="row" style="gap:8px">' + U.tl(c, 24) + '<b>' + e(c.sym) + '</b></span>' : '—') + '</td><td class="l"><span class="tp-act ' + (x[1] === 'buy' ? 'b' : 's') + '">' + e(x[1]) + '</span></td>' +
+            '<td class="num">' + U.usd(x[3]) + '</td><td class="num dim">' + (x[4] ? U.usd(x[4]) + ' mc' : '') + '</td><td class="num dim">' + U.ago(Date.parse(x[0])) + '</td></tr>'; }).join('') + '</tbody></table></div>' +
+        (ev.length > lim ? '<button type="button" class="tp-more" data-h="tpMore">show more</button>' : '')
+        : '<p class="tp-none">no ' + (st.act === 'all' ? 'trades' : st.act) + ' on copy.top in the last 30 days.</p>') + '</section>';
+  }
+  function fullMoney(F) {
+    const rows = (F.money.rows || []).slice().sort((a, b) => (b.in + b.out) - (a.in + a.out)); if (!rows.length) return '';
+    const lim = S.tpMN || 8, inn = rows.reduce((s, x) => s + (x.in || 0), 0), out = rows.reduce((s, x) => s + (x.out || 0), 0);
+    const KL = { wallet: 'a wallet', infra: 'exchange or service', leader: 'a trader we follow', cex: 'an exchange' };
+    return '<section class="tp-card tpm"><div class="row tp-ch"><h3>money in &amp; out</h3>' + (F.money.since ? '<span class="dim">since ' + e(U.day(F.money.since)) + '</span>' : '') + '</div>' +
+      '<div class="tp-mio"><span class="up num">+' + U.usd(inn) + ' in</span><span class="down num">−' + U.usd(out) + ' out</span></div>' +
+      rows.slice(0, lim).map((x) => { const nm = x.handles && x.handles[0], bt = nm && D.trader(nm), ex = EXPL[x.chain], n = (x.inN || 0) + (x.outN || 0);
+        const named = bt ? null : nm && !/^pf_/.test(nm) ? nm : x.kind === 'infra' ? 'exchange or service' : null;
+        const whoH = bt ? '<a href="' + UI.tHref(bt) + '" data-link><b>' + e(UI.tName(bt)) + '</b></a>' : '<b>' + e(named || U.short(x.cp)) + '</b>';
+        const sub = [bt || named ? U.short(x.cp) : '', x.kind !== 'infra' ? KL[x.kind] || x.kind : '', x.linked ? 'linked wallet' : ''].filter(Boolean).join(' · ');
+        return '<div class="tp-pos">' + (bt ? U.av(bt.id, 30, true) : '<span class="tp-ci">' + (x.kind === 'infra' ? '⇄' : '◎') + '</span>') + '<div class="tp-pl">' + whoH + '<small>' + e(sub) + '</small></div>' +
+          '<div class="tp-pr"><span class="row" style="gap:8px;justify-content:flex-end">' + (x.in ? '<b class="num up">+' + U.usd(x.in) + ' in</b>' : '') + (x.out ? '<b class="num down">−' + U.usd(x.out) + ' out</b>' : '') + (ex ? '<a class="dim" href="' + ex + encodeURIComponent(x.cp) + '" target="_blank" rel="noopener" aria-label="explorer">↗</a>' : '') + '</span>' +
+          '<small class="dim">' + n + ' transfer' + (n === 1 ? '' : 's') + ' · ' + e(U.day(x.first)) + (x.last && U.day(x.last) !== U.day(x.first) ? ' → ' + e(U.day(x.last)) : '') + '</small></div></div>'; }).join('') +
+      (rows.length > lim ? '<button type="button" class="tp-more" data-h="tpMMore">show more · ' + (rows.length - lim) + ' left</button>' : '') + '</section>';
+  }
+  function fullCal(F) {
+    const { w } = fullWin(F), days = w.days || [], daily = w.daily || []; if (!days.length) return '';
+    const v = {}; days.forEach((d, i) => { v[d] = daily[i] || 0; });
+    const first = new Date(days[0] + 'T00:00:00'), last = new Date(days[days.length - 1] + 'T00:00:00');
+    const start = new Date(first); start.setDate(first.getDate() - ((first.getDay() + 6) % 7));
+    const nz = days.filter((d) => v[d]), mx = Math.max.apply(null, nz.map((d) => Math.abs(v[d])).concat([1])), best = nz.reduce((a, d) => (a == null || v[d] > v[a] ? d : a), null);
+    const iso = (d) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    let cells = '';
+    for (let d = new Date(start), i = 0; d <= last || (i % 7); d.setDate(d.getDate() + 1), i++) {
+      const k = iso(d), x = v[k], out = !(k in v), a = x ? (0.25 + 0.65 * Math.min(1, Math.abs(x) / mx)).toFixed(2) : 0;
+      const lab = i === 0 || d.getDate() === 1 ? MON[d.getMonth()] + ' ' + d.getDate() : d.getDate(), tops = (F.dayTop[k] || []).map((y) => (F.T[y[0]] ? F.T[y[0]].sym : '?') + ' ' + U.usd(y[1], { sign: true })).join(', ');
+      cells += '<div class="tcal-d' + (out ? ' fut' : '') + '"' + (x ? ' style="background:rgba(' + (x > 0 ? '70,207,140' : '214,84,92') + ',' + a + ')"' : '') + ' title="' + e(U.day(d)) + (x ? ' · ' + U.usd(x, { sign: true }) : '') + (tops ? ' · ' + e(tops) : '') + '"><span>' + lab + '</span>' + (out ? '' : '<b class="num">' + (x ? U.usd(x, { sign: true }) : '—') + '</b>') + '</div>';
+    }
+    return '<section class="tp-card tcal"><div class="row tp-ch"><h3>realized by day</h3>' + (best && v[best] > 0 ? '<span class="dim">best day <b class="up num">' + U.usd(v[best], { sign: true }) + '</b> · ' + U.day(best + 'T12:00:00') + '</span>' : '') + '</div>' +
+      '<div class="tcal-g">' + ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'].map((x) => '<i>' + x + '</i>').join('') + cells + '</div>' +
+      '<div class="row tcal-k"><span><i class="dot r"></i>loss</span><span><i class="dot f"></i>flat</span><span><i class="dot g"></i>gain</span><span>darker = bigger</span></div></section>';
+  }
+  function fullEnds(F) {
+    const { w } = fullWin(F), n = w.dist || []; if (!n.length || !n.some(Boolean)) return '';
+    const B = [['< −50%', '#d6545c'], ['−50% to 0%', '#e89394'], ['0% to +50%', '#86d8b4'], ['+50% to +100%', '#4fd18f'], ['×2 to ×6', '#46cf8c'], ['> ×6', '#2fbf78']];
+    const mx = Math.max.apply(null, n) || 1, big = (n[4] || 0) + (n[5] || 0);
+    return '<section class="tp-card tend"><div class="row tp-ch"><h3>how trades end</h3><span class="dim"><b>' + big + '</b> did ×2 or more</span></div><div class="tend-g">' +
+      B.map((b, i) => '<div class="tend-c" title="' + b[0] + ' · ' + (n[i] || 0) + ' trade' + (n[i] === 1 ? '' : 's') + '"><b class="num">' + (n[i] || 0) + '</b><i style="height:' + (n[i] ? Math.max(2, n[i] / mx * 100) : 0) + '%;background:' + b[1] + '"></i><span>' + b[0] + '</span></div>').join('') +
+      '</div><p class="tpf-n">' + n.reduce((s, x) => s + x, 0) + ' trades closed in the last ' + fullWin(F).k + ' days, return on what went in.</p></section>';
+  }
+  const whoTr = (h, size) => { const bt = D.trader(h); return bt ? '<a class="row" href="' + UI.tHref(bt) + '" data-link style="gap:8px;min-width:0">' + U.av(bt.id, size, true) + '<b class="ell">' + e(UI.tName(bt)) + '</b></a>'
+    : '<span class="row" style="gap:8px;min-width:0">' + U.av(h, size, true) + '<b class="ell">' + e(/^pf_/.test(h) ? 'pump.fun ' + h.slice(3, 9) : h) + '</b></span>'; };
+  function fullCircle(t, F) {
+    const cr = F.circle.rows || [], af = F.after.rows || [], n = UI.tName(t); if (!cr.length && !af.length) return '';
+    const REL = { follower: 'buys after them', leader: 'buys before them', sync: 'in their circle' };
+    let body = '';
+    if (cr.length) {
+      const sh = cr.slice(0, 6), SL = [[20, 22], [80, 22], [20, 78], [80, 78], [8, 50], [92, 50]];
+      body += '<div class="tcir-b"><div class="tcir-map"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">' + sh.map((x, i) => '<line x1="50" y1="50" x2="' + SL[i][0] + '" y2="' + SL[i][1] + '" stroke="' + LC[i] + '" stroke-width="' + (1 + (x.tokens || 1) * 0.6) + '" vector-effect="non-scaling-stroke" opacity=".85"/>').join('') + '</svg>' +
+        '<div class="tcir-n me" style="left:50%;top:50%">' + U.av(t.id, 46, true) + '<b class="ell">' + e(n) + '</b></div>' +
+        sh.map((x, i) => { const bt = D.trader(x.h); return '<' + (bt ? 'a href="' + UI.tHref(bt) + '" data-link' : 'div') + ' class="tcir-n" style="left:' + SL[i][0] + '%;top:' + SL[i][1] + '%">' + U.av(bt ? bt.id : x.h, 38, true) + '<b class="ell">' + e(bt ? UI.tName(bt) : /^pf_/.test(x.h) ? 'pump.fun ' + x.h.slice(3, 9) : x.h) + '</b><small>' + x.shared.map((y) => e(F.T[y[0]] ? F.T[y[0]].sym : '?')).join(' · ') + '</small></' + (bt ? 'a' : 'div') + '>'; }).join('') + '</div>' +
+        '<div class="tcir-side"><div class="tcir-k"><span class="dim">how to read it</span><p>lines join ' + e(n) + ' to traders whose first buys of the same rare coins came within 60 s of theirs, over 30 days. thicker line, more coins in common.</p></div></div></div>' +
+        '<div class="tbl-w tp-tw"><table class="tbl"><thead><tr><th class="l">trader</th><th class="l">how</th><th class="l">coins together</th><th>avg gap</th><th>realized 30 d</th><th>win rate</th></tr></thead><tbody>' +
+        cr.slice(0, 12).map((x) => '<tr><td class="l">' + whoTr(x.h, 22) + '</td><td class="l dim">' + e(REL[x.rel] || x.rel || '') + '</td><td class="l"><span class="row tcir-tags">' + x.shared.map((y) => { const c = F.T[y[0]]; return c ? '<span class="row tcir-sym">' + U.tl(c, 16, true) + e(c.sym) + ' <span class="dim">' + y[1] + 's</span></span>' : ''; }).join('') + '</span></td>' +
+          '<td class="num">' + (x.dt == null ? '—' : x.dt + ' s') + '</td><td class="num ' + U.cls(x.s && x.s.realized30) + '">' + (x.s && x.s.realized30 != null ? U.usd(x.s.realized30, { sign: true }) : '—') + '</td><td class="num">' + (x.s && x.s.winRate != null ? Math.round(x.s.winRate * 100) + '%' : '—') + '</td></tr>').join('') + '</tbody></table></div>';
+    } else body += '<p class="tp-none" style="text-align:left">no one shares 2 rare coins with ' + e(n) + ' in 30 days, so there’s no circle to draw. here is who bought right after them on any coin.</p>';
+    if (af.length) body += '<div class="row tp-ch" style="margin-top:14px"><h3 style="font-size:14px">bought right after them</h3><span class="dim">' + (F.after.total || af.length) + ' traders · within 60 s · 30 days</span></div><div class="taf-g">' +
+      af.slice(0, 12).map((x) => '<div class="taf-r">' + whoTr(x.h, 26) + '<span class="dim ell">' + x.toks.slice(0, 3).map((y) => e(F.T[y[0]] ? F.T[y[0]].sym : '?') + ' ' + y[1] + 's').join(' · ') + '</span><span class="sp"></span><span class="taf-n"><b class="num">' + x.n + '×</b><small class="dim">' + x.dt + ' s after</small></span></div>').join('') + '</div>';
+    return '<section class="tp-card tcir"><div class="row tp-ch"><h3>who trades with them <span class="dim">· 30 days</span></h3></div>' + body + '</section>';
+  }
+  function fullTops(F) {
+    return (F.top || []).filter((x) => x.gain > 0).map((x) => { const c = F.T[x.k]; return c ? { k: 'top trade', sub: c.sym + (x.open ? ' · still open' : ''), usd: x.gain, pct: x.ret == null ? null : x.ret * 100, icon: U.tl(c, 22, true), href: tkHref(c) } : null; }).filter(Boolean);
+  }
+  function fullBody(t, F) {
+    const { k, w } = fullWin(F), b = F.bags || {}, best = (F.best || [])[0], worst = (F.worst || [])[0], sym = (x) => (x && F.T[x.k] ? e(F.T[x.k].sym) : '');
+    const ds = deepStats([['realized ' + k + ' d', w.total == null ? null : '<span class="' + U.cls(w.total) + '">' + U.usd(w.total, { sign: true }) + '</span>'], ['roi ' + k + ' d', w.roi == null ? null : pctR(w.roi)],
+      ['realized 7 / 30 / 60 d', F.realized ? [F.realized.d7, F.realized.d30, F.realized.d60].map((x) => U.usd(x, { sign: true })).join(' · ') : null],
+      ['trades closed', w.closed == null ? null : U.int(w.closed), w.wins != null ? U.int(w.wins) + ' won' : ''], ['hold winners / losers', w.hold && (w.hold.winners != null || w.hold.losers != null) ? U.hold(w.hold.winners) + ' / ' + U.hold(w.hold.losers) : null],
+      ['flips under 10 min', w.flips && w.flips.n ? Math.round((w.flips.f10m / w.flips.n) * 100) + '%' : null, w.flips && w.flips.n ? w.flips.f10m + ' of ' + w.flips.n : ''],
+      ['money in / out', w.usdIn != null ? U.usd(w.usdIn) + ' / ' + U.usd(w.usdOut) : null, 'bought / sold on closed trades'],
+      ['open bags', F.openN != null ? U.int(F.openN) : null, b.openCostUsd != null ? 'cost ' + U.usd(b.openCostUsd) + (b.openValueUsd != null ? ' · worth ' + U.usd(b.openValueUsd) : '') : ''],
+      ['best', best ? sym(best) + ' ' + U.usd(best.gain, { sign: true }) : null, best && best.open ? 'still open' : ''], ['worst', worst && worst.gain < 0 ? sym(worst) + ' ' + U.usd(worst.gain, { sign: true }) : null, worst && worst.open ? 'still open' : ''],
+      ['chains', F.byChain.length ? F.byChain.map((c) => U.chain(c.chain).n + ' ' + Math.round(c.share * 100) + '%').join(' · ') : null],
+      ['trades · volume 30 d', F.tx30 != null ? U.int(F.tx30) + ' · ' + U.usd(F.vol30) : null, F.activeDays != null ? F.activeDays + ' active days' : ''],
+      ['sells with no buy seen', F.unsourced && F.unsourced.usd ? U.usd(F.unsourced.usd) : null, F.unsourced && F.unsourced.share != null ? Math.round(F.unsourced.share * 1000) / 10 + '% of what they sold' : ''],
+      ['free tokens received', F.received && F.received.n ? F.received.n + ' · ' + U.usd(F.received.usd) : null],
+      ['on fomo', F.fomo && F.fomo.trades ? U.int(F.fomo.trades) + ' trades · ' + U.usd(F.fomo.volume) : null, 'all-time, from fomo'],
+      ['watchers', F.watchers != null ? U.int(F.watchers) : null], ['copying', F.copiers != null ? U.int(F.copiers) : null]]);
+    return topRow(fullTops(F)) + '<div class="tp-g2">' + fullPositions(F) + '<div class="tp-col">' + fullTheses(F) + fullAct(F) + fullMoney(F) + '</div></div>' +
+      '<div class="tp-g2 tp-g2e">' + (fullCal(F) || '<div></div>') + (fullEnds(F) || '<div></div>') + '</div>' + fullCircle(t, F) + ds;
+  }
+  function fullFair(F) {
+    const { w } = fullWin(F), rows = [];
+    if (F.fair) rows.push(['verdict', F.fair, F.fair !== 'clean']);
+    (F.badges || []).filter((b) => b.label !== 'clean').forEach((b) => rows.push([b.label, b.detail || '', b.tone === 'loss']));
+    if (w.hold && w.hold.med != null) rows.push(['flipper', w.hold.med < 10 ? 'yes · ' + U.hold(w.hold.med) + ' median' : 'no', w.hold.med < 10]);
+    if (F.farm && F.farm.share != null && !rows.some((r) => r[0] === 'sells into copiers')) rows.push(['sells into copiers', Math.round(F.farm.share * 100) + '% of copied coins', F.farm.share > .2]);
+    if (!rows.length) return '';
+    const bad = F.fair ? F.fair !== 'clean' : rows.some((r) => r[2]);
+    return '<section class="tp-card tpf"><div class="row tpf-h"><b>fair play</b>' + (bad ? '<span class="tag r">' + e(F.fair || 'flagged') + '</span>' : '<span class="tag g">clean</span>') + '</div>' +
+      rows.filter((r) => r[0] !== 'verdict').map((r) => '<div class="tpf-r"><span class="dim">' + e(r[0]) + '</span><span class="' + (r[2] ? 'down' : '') + '">' + e(r[1]) + '</span></div>').join('') + '</section>';
+  }
   P.trader = {
     title: 'trader', nav: 'traders',
     render(p) {
@@ -735,9 +905,11 @@
       if (!t) return '<div class="page"><a class="back" href="/terminal/traders" data-link>← traders</a>' + P.empty('trader not found', 'they may have left the board.') + '</div>';
       this.title = UI.tName(t);
       const L = t.kind === 'perps' ? (S.tpLive && S.tpLive.id === t.id ? S.tpLive.d : null) : null;
-      return '<div class="page tp"><div class="row tp-back"><a class="backarrow" href="/terminal/traders" data-link aria-label="back"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m10 3-5 5 5 5"/></svg></a><span class="sp"></span><a class="btn ghost sm" href="' + e(t.src) + '" target="_blank" rel="noopener">' + (t.kind === 'perps' ? 'explorer' : 'on fomo.family') + ' ↗</a></div>' +
-        '<div class="tp-grid"><div class="tp-main">' + trHero(t, L && !L.err ? L : null) + (t.kind === 'perps' ? hlBody(t, L) : spotBody(t)) + '</div>' +
-        '<aside class="tp-side">' + copyPanel(t) + askBox(t) + fairPlay(t, L && !L.err ? L : null) + '</aside></div></div>';
+      const F = t.kind !== 'perps' && t.full ? D.traderFull(t.id) : null, full = F && !F.err;
+      const wait = t.full && !F ? '<div class="tp-g2"><section class="tp-card"><p class="tp-none">loading their trades from the snapshot…</p></section><section class="tp-card"></section></div>' : null;
+      return '<div class="page tp"><div class="row tp-back"><a class="backarrow" href="/terminal/traders" data-link aria-label="back"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m10 3-5 5 5 5"/></svg></a><span class="sp"></span>' + (full ? '<a class="btn ghost sm" href="https://copy.top/traders/' + encodeURIComponent(F.h || t.slug) + '" target="_blank" rel="noopener">on copy.top ↗</a>' : '<a class="btn ghost sm" href="' + e(t.src) + '" target="_blank" rel="noopener">' + (t.kind === 'perps' ? 'explorer' : 'on fomo.family') + ' ↗</a>') + '</div>' +
+        '<div class="tp-grid"><div class="tp-main">' + (full ? fullHero(t, F) + fullBody(t, F) : trHero(t, L && !L.err ? L : null) + (t.kind === 'perps' ? hlBody(t, L) : wait || spotBody(t))) + '</div>' +
+        '<aside class="tp-side">' + copyPanel(t) + askBox(t) + (full ? fullFair(F) : fairPlay(t, L && !L.err ? L : null)) + '</aside></div></div>';
     },
     mount(root, p) {
       const t = D.trader(p.id); if (!t) return;
@@ -745,10 +917,15 @@
       if (t.kind === 'perps' && !(S.tpLive && S.tpLive.id === t.id && S.tpLive.d)) {
         D.hlTrader(t.addr).then((d) => { S.tpLive = { id: t.id, d }; }, (err) => { S.tpLive = { id: t.id, d: { err: String(err && err.message || err).slice(0, 60) } }; }).then(() => { if (location.pathname.indexOf(encodeURIComponent(t.id)) >= 0 || location.pathname.indexOf(t.id) >= 0) re(); });
       }
+      if (t.kind !== 'perps' && t.full && !D.traderFull(t.id)) D.loadFull(t.id).then(() => { if (location.pathname.indexOf(encodeURIComponent(t.id)) >= 0 || location.pathname.indexOf(t.id) >= 0) re(); });
+      S.tpv = S.tpv || { sort: 'size', act: 'all' };
       const c = tpcDraft(t);
       Object.assign(UI.h, {
         tpPer(v) { S.tpPer = v; re(); },
-        tpSort(v) { S.tpv.sort = v; re(); },
+        tpSort(v) { S.tpv.sort = v; S.tpPN = 25; re(); },
+        tpPst(v) { S.tpv.pst = v; S.tpv.sort = v === 'open' ? 'size' : 'date'; S.tpPN = 25; re(); },
+        tpPMore() { S.tpPN = (S.tpPN || 25) + 50; re(); },
+        tpMMore() { S.tpMN = (S.tpMN || 8) + 20; re(); },
         tpAct(v) { S.tpv.act = v; S.tpN = 12; re(); },
         tpMore() { S.tpN = (S.tpN || 12) + 20; re(); },
         tpTh() { S.tpTh = S.tpTh === t.id ? null : t.id; re(); },
