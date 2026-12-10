@@ -1,0 +1,10 @@
+{
+  "name": "fomo-plus-plus",
+  "private": true,
+  "description": "Static site. These dependencies are only for the Netlify functions in netlify/functions.",
+  "type": "module",
+  "dependencies": {
+    "@netlify/blobs": "^8.1.0",
+    "jose": "^5.9.6"
+  }
+}

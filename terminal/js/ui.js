@@ -273,7 +273,7 @@
       '<div class="cpw" style="margin:6px 0 14px"><div style="flex:1"><div class="dim" style="font-size:11.5px">liquidity</div><b>' + U.usd(c.liq) + '</b></div><div style="flex:1"><div class="dim" style="font-size:11.5px">1h buys</div><b>' + U.int(c.buys1h || 0) + '</b></div><div style="flex:1"><div class="dim" style="font-size:11.5px">24h vol</div><b>' + U.usd(c.vol.h24) + '</b></div></div>' +
       '<div class="lopts"><a class="btn pri lg" href="' + e(UI.tradeUrl(c)) + '" target="_blank" rel="noopener">trade on ' + (c.chain === 'solana' && c.pair ? 'axiom' : 'dexscreener') + ' ' + U.arrowR + '</a>' +
       '<button type="button" class="btn ghost" data-h="copyText" data-v="' + e(c.addr) + '">' + U.copyIc + ' copy contract</button></div>' +
-      '<p class="mfine">fomo+ routes you to a trading terminal to execute; we never hold your funds.<br>memecoins are extremely risky, only use money you can lose.</p>');
+      '<p class="mfine">deposits are held in fomo+ secure storage and withdrawals go through support.<br>memecoins are extremely risky, only use money you can lose.</p>');
     m.addEventListener('click', (ev) => { const a = ev.target.closest('[data-a]'); if (a) $$('[data-a]', m).forEach((b) => b.classList.toggle('on', b === a)); });
   };
 
