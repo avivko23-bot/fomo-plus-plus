@@ -178,18 +178,21 @@
       '<div class="tcard-st">' + st('win rate', t.win == null ? '—' : t.win + '%') + st('holds', U.hold(t.holdMin)) + st('trades', U.int(t.trades)) + '</div>' +
       '<div class="tcard-ft"><span class="tcard-cp">' + (t.copiers == null ? '30 days' : U.count(t.copiers) + ' copiers on copy') + '</span><div class="row">' + UI.star('t', t.id, 14) + UI.copyBtn(t) + '</div></div></div>';
   }
+  // the coins a trader is linked to, as a small stack of logos that open the coin
+  const coinStack = (t) => { const cs = D.coinsOf(t.id); if (!cs.length) return '<span class="fade">—</span>';
+    return '<span class="row tr-cs">' + '<span class="stack">' + cs.slice(0, 3).map((x) => '<a href="' + UI.cHref(x.c) + '" data-link title="' + e(x.c.sym + ' · ' + x.why.join(', ')) + '">' + U.tl(x.c, 22, true) + '</a>').join('') + '</span>' + (cs.length > 3 ? '<small class="dim">+' + (cs.length - 3) + '</small>' : '') + '</span>'; };
   function trBody() {
     const s = S.tr;
     if (s.tab === 'new') return nwTable();
-    const l = trList(), shown = l.slice(0, s.n);
+    const l = trList().slice(0, 400), shown = l.slice(0, s.n);
     if (!l.length) return P.empty('no traders match', 'try another venue or chain.');
-    const more = l.length > s.n ? '<div class="more-row"><button type="button" class="btn ghost" data-h="trMore">show more · ' + (l.length - s.n) + ' left</button></div>' : '';
+    const more = l.length > s.n ? '<div class="more-row tr-sent"><button type="button" class="btn ghost" data-h="trMore">show more</button></div>' : '';
     if (s.view === 'cards') return '<div class="tgrid">' + shown.map(trCard).join('') + '</div>' + more;
     const perps = s.venue === 'hyperliquid', fd = (v) => (v == null ? '<span class="fade">—</span>' : v);
     if (perps) return '<div class="tbl-w"><table class="tbl"><thead><tr><th class="l">#</th>' + th('name', 'wallet', true) + th('pnl', 'pnl 30d') + th('roi', 'roi') + '<th></th></tr></thead><tbody>' +
       shown.map((t, i) => '<tr data-href="' + UI.tHref(t) + '"><td class="rk">' + (i + 1) + '</td><td class="l">' + whoT(t) + '</td><td class="num ' + U.cls(t.pnl[30]) + '"><b>' + U.usd(t.pnl[30], { sign: true }) + '</b></td><td class="num ' + U.cls(t.roi[30]) + '">' + fd(t.roi[30] == null ? null : U.roi(t.roi[30])) + '</td><td><div class="act">' + UI.star('t', t.id, 13) + UI.copyBtn(t) + '</div></td></tr>').join('') + '</tbody></table></div>' + more;
-    return '<div class="tbl-w"><table class="tbl tr-t"><thead><tr><th class="l">#</th>' + th('name', 'trader', true) + th('pnl', 'realized 30d') + th('upnl', 'upnl', false, 'unrealized: their open positions at the last saved price') + th('roi', 'roi') + th('win', 'win rate') + th('hold', 'holds') + th('trades', 'trades') + th('bags', 'bags') + th('vol', 'volume') + th('copiers', 'copiers', false, 'people copying them on copy, fomo’s copy app') + '<th></th></tr></thead><tbody>' +
-      shown.map((t, i) => '<tr data-href="' + UI.tHref(t) + '"><td class="rk">' + (i + 1) + '</td><td class="l">' + whoT(t) + '</td><td class="num ' + U.cls(t.pnl[30]) + '"><b>' + U.usd(t.pnl[30], { sign: true }) + '</b></td><td class="num ' + U.cls(t.upnl) + '">' + U.usd(t.upnl, { sign: true }) + '</td><td class="num ' + U.cls(t.roi[30]) + '">' + fd(t.roi[30] == null ? null : U.roi(t.roi[30])) + '</td><td class="num">' + fd(t.win == null ? null : t.win + '%') + '</td>' +
+    return '<div class="tbl-w"><table class="tbl tr-t"><thead><tr><th class="l">#</th>' + th('name', 'trader', true) + '<th class="l">coins</th>' + th('pnl', 'realized 30d') + th('upnl', 'upnl', false, 'unrealized: their open positions at the last saved price') + th('roi', 'roi') + th('win', 'win rate') + th('hold', 'holds') + th('trades', 'trades') + th('bags', 'bags') + th('vol', 'volume') + th('copiers', 'copiers', false, 'people copying them on copy, fomo’s copy app') + '<th></th></tr></thead><tbody>' +
+      shown.map((t, i) => '<tr data-href="' + UI.tHref(t) + '"><td class="rk">' + (i + 1) + '</td><td class="l">' + whoT(t) + '</td><td class="l">' + coinStack(t) + '</td><td class="num ' + U.cls(t.pnl[30]) + '"><b>' + U.usd(t.pnl[30], { sign: true }) + '</b></td><td class="num ' + U.cls(t.upnl) + '">' + U.usd(t.upnl, { sign: true }) + '</td><td class="num ' + U.cls(t.roi[30]) + '">' + fd(t.roi[30] == null ? null : U.roi(t.roi[30])) + '</td><td class="num">' + fd(t.win == null ? null : t.win + '%') + '</td>' +
         '<td>' + U.hold(t.holdMin) + '</td><td class="num">' + U.int(t.trades) + '</td><td class="num">' + U.int(t.bags) + '</td><td class="num dim">' + U.usd(t.vol) + '</td><td class="num">' + U.count(t.copiers) + '</td><td><div class="act">' + UI.star('t', t.id, 13) + UI.copyBtn(t) + '</div></td></tr>').join('') + '</tbody></table></div>' + more;
   }
   function nwTable() {
@@ -209,7 +212,7 @@
         '</div>';
     },
     mount(root) {
-      const s = S.tr, redraw = (bar) => { if (bar) root.querySelector('#trBar').innerHTML = trBar(); root.querySelector('#trBody').innerHTML = trBody(); };
+      const s = S.tr; let redraw = (bar) => { if (bar) root.querySelector('#trBar').innerHTML = trBar(); root.querySelector('#trBody').innerHTML = trBody(); };
       Object.assign(UI.h, {
         trTab(v) { s.tab = v; UI.go('/terminal/traders'); },
         trVenue(v) { s.venue = v; s.n = 50; history.replaceState(null, '', '/terminal/traders' + (v === 'hyperliquid' ? '?venue=hyperliquid' : '')); redraw(1); },
@@ -220,7 +223,11 @@
         trMore() { s.n += 50; redraw(); },
         track(v, el) { let tr = U.load('tracked', []); const on = !tr.includes(v); tr = on ? tr.concat(v) : tr.filter((x) => x !== v); U.save('tracked', tr); el.textContent = on ? 'tracking' : 'track'; el.classList.toggle('ghost', on); UI.toast(on ? 'tracking ' + U.short(v) : 'stopped tracking', on ? 'ok' : ''); }
       });
-      root.addEventListener('input', (ev) => { if (ev.target.id === 'trQ') { s.q = ev.target.value.trim().toLowerCase(); s.n = 50; root.querySelector('#trBody').innerHTML = trBody(); } });
+      // load the next rows as the list scrolls into view (the button stays as a fallback)
+      const io = 'IntersectionObserver' in window ? new IntersectionObserver((en) => { if (en.some((x) => x.isIntersecting) && document.body.contains(root)) UI.h.trMore(); }, { rootMargin: '600px 0px' }) : null;
+      const watch = () => { if (!io) return; io.disconnect(); const el = root.querySelector('.tr-sent'); if (el) io.observe(el); };
+      const _rd = redraw; redraw = (bar) => { _rd(bar); watch(); }; watch();
+      root.addEventListener('input', (ev) => { if (ev.target.id === 'trQ') { s.q = ev.target.value.trim().toLowerCase(); s.n = 50; redraw(); } });
     }
   };
   const trCnt = () => ({ all: D.traders.length, fomo: D.traders.filter((t) => t.venues.includes('fomo')).length, pumpfun: D.traders.filter((t) => t.venues.includes('pumpfun')).length, hyperliquid: D.hl.length });
@@ -416,7 +423,7 @@
       const me = '<section class="card ac-me"><div class="row ac-mehead"><div class="row ac-meid"><button type="button" class="ac-pfp" data-h="editProfile" title="edit profile">' + UI.uAv(u, 64) + '<span class="pv-pen">' + PEN + '</span></button><div class="ac-mename"><div class="ac-name ell">' + e(UI.uName(u)) + '</div>' +
         '<div class="row ac-tags"><span class="tag ' + (dm === 'off' ? '' : 'g') + '">' + (dm === 'off' ? 'deposits open soon' : 'copy wallet ready') + '</span><span class="dim">member since ' + since + '</span></div></div></div>' +
         '<button type="button" class="btn ghost ac-out" data-h="acOut">sign out</button></div>' +
-        '<div class="ac-lines">' + acLine('signs in with', '<b class="ell">' + e(how) + '</b>') + acLine('invite code', '<b>' + e(code) + '</b>') + acLine('invite link', acCopy(link, 'invite link')) + acLine('build', '<span class="mono dim">terminal · v12</span>') + '</div>' +
+        '<div class="ac-lines">' + acLine('signs in with', '<b class="ell">' + e(how) + '</b>') + acLine('invite code', '<b>' + e(code) + '</b>') + acLine('invite link', acCopy(link, 'invite link')) + acLine('build', '<span class="mono dim">terminal · v13</span>') + '</div>' +
         '<span class="dim ac-meline">your name is your invite code. change it, or your picture, from <button type="button" class="ac-lnk" data-h="editProfile">edit profile</button>.</span></section>';
       const grp = (k, t, s, body, extra) => '<details class="ac-g" data-k="' + k + '"' + (S.stOpen === k ? ' open' : '') + '><summary class="card ac-gh"><span class="ac-gt"><b>' + t + '</b><span class="dim">' + s + '</span></span><span class="ac-gr">' + (extra || '') + CHEV + '</span></summary><div class="ac-gb">' + body + '</div></details>';
       const saved = '<p class="st-n">saved in this browser. the copy engine uses them when it switches on.</p>';
@@ -597,14 +604,14 @@
   }
   function spotBody(t) {
     const st = S.tpv || (S.tpv = { sort: 'size', act: 'all' });
-    const hold = D.tokens.filter((c) => c.topTraders.includes(t.id));
+    const linked = D.coinsOf(t.id), hold = linked.map((x) => x.c), why = {}; linked.forEach((x) => { why[x.c.id] = x.why; });
     const ths = D.theses.filter((x) => x.trader === t.id);
     const tops = ths.filter((x) => x.pnlUsd != null && x.token).sort((a, b) => b.pnlUsd - a.pnlUsd).map((x) => { const c = D.tokenById(x.token); return c ? { k: 'top call', sub: c.sym, usd: x.pnlUsd, pct: x.pnlPct, icon: U.tl(c, 22, true), href: UI.cHref(c) } : null; }).filter(Boolean);
     const key = { size: (c) => -(c.mcap || 0), pnl: (c) => -(c.sinceEntry == null ? -1e9 : c.sinceEntry), date: (c) => c.order == null ? 1e9 : c.order }[st.sort];
     const pos = '<section class="tp-card tpp"><div class="row tp-ch"><h3>their coins <span class="dim">' + hold.length + '</span></h3><span class="row tp-srt"><span class="dim">sort by</span>' + UI.seg('tpSort', [['size', 'mcap ↓'], ['pnl', 'since entry'], ['date', 'board']], st.sort) + '</span></div>' +
-      (hold.length ? hold.slice().sort((a, b) => key(a) - key(b)).map((c) => '<a class="tp-pos" href="' + UI.cHref(c) + '" data-link>' + U.tl(c, 32) + '<div class="tp-pl"><b>' + e(c.sym) + '</b><small>' + (c.leaders != null ? c.leaders + ' top traders still in' : e(c.name || '')) + '</small></div><div class="tp-pr"><b class="num">' + U.usd(c.mcap) + '</b>' +
+      (hold.length ? hold.slice().sort((a, b) => key(a) - key(b)).map((c) => '<a class="tp-pos" href="' + UI.cHref(c) + '" data-link>' + U.tl(c, 32) + '<div class="tp-pl"><b>' + e(c.sym) + '</b><small>' + e(why[c.id].join(' · ')) + (c.leaders != null ? ' · ' + c.leaders + ' top traders in' : '') + '</small></div><div class="tp-pr"><b class="num">' + U.usd(c.mcap) + '</b>' +
         (c.sinceEntry != null ? '<span class="tp-pill ' + U.cls(c.sinceEntry) + '">' + U.pct(c.sinceEntry) + '</span>' : '<small class="dim">mcap</small>') + '</div></a>').join('')
-        : '<p class="tp-none">not among the top traders of any coin on the fomo.family coins board right now. their full holdings are on <a class="lnk" href="' + e(t.src) + '" target="_blank" rel="noopener">fomo.family</a>.</p>') + '</section>';
+        : '<p class="tp-none">no coins of theirs on the fomo.family coins board, theses or buys right now. their full holdings are on <a class="lnk" href="' + e(t.src) + '" target="_blank" rel="noopener">fomo.family</a>.</p>') + '</section>';
     let ev = D.activity.filter((x) => x.trader === t.id).map((x) => ({ t: x.t, c: D.tokenById(x.token), act: 'buy', usd: x.usd, mc: null }))
       .concat(ths.map((x) => ({ t: x.t, c: x.token ? D.tokenById(x.token) : null, act: 'thesis', usd: x.pnlUsd, mc: x.nowMcap || x.entryMcap, txt: x.text })));
     if (st.act === 'buys') ev = ev.filter((x) => x.act === 'buy'); if (st.act === 'theses') ev = ev.filter((x) => x.act === 'thesis');
@@ -615,7 +622,11 @@
           '<td class="num ' + (x.act === 'thesis' ? U.cls(x.usd) : '') + '">' + (x.usd == null ? '—' : U.usd(x.usd, x.act === 'thesis' ? { sign: true } : undefined)) + '</td><td class="num dim">' + (x.mc ? U.usd(x.mc) + ' mc' : x.c && x.c.mcap ? U.usd(x.c.mcap) + ' mc' : '—') + '</td><td class="num dim">' + U.ago(x.t) + '</td></tr>').join('') + '</tbody></table></div>' +
         (ev.length > (S.tpN || 12) ? '<button type="button" class="tp-more" data-h="tpMore">show more</button>' : '')
         : '<p class="tp-none">no buys or theses of theirs on the fomo.family pages right now. their full trade history is on <a class="lnk" href="' + e(t.src) + '" target="_blank" rel="noopener">fomo.family</a>.</p>') + '</section>';
-    return topRow(tops) + '<div class="tp-g2">' + pos + act + '</div>';
+    const ds = deepStats([['realized 30 d', t.pnl[30] == null ? null : '<span class="' + U.cls(t.pnl[30]) + '">' + U.usd(t.pnl[30], { sign: true }) + '</span>'], ['roi 30 d', t.roi[30] == null ? null : U.roi(t.roi[30])], ['unrealized', t.upnl == null ? null : U.usd(t.upnl, { sign: true })],
+      ['trades closed', t.trades == null ? null : U.int(t.trades)], ['win rate', t.win == null ? null : t.win + '%', t.win != null && t.trades ? Math.round(t.win * t.trades / 100) + ' won · ' + (t.trades - Math.round(t.win * t.trades / 100)) + ' lost' : ''], ['median hold', t.holdMin == null ? null : U.hold(t.holdMin)],
+      ['volume', t.vol == null ? null : U.usd(t.vol)], ['bags', t.bags == null ? null : U.int(t.bags)], ['coins linked', hold.length || null], ['theses & calls', ths.length || null],
+      ['best call', tops[0] ? e(tops[0].sub) + ' ' + U.usd(tops[0].usd, { sign: true }) : null], ['copiers', t.copiers == null ? null : U.count(t.copiers)]]);
+    return topRow(tops) + '<div class="tp-g2">' + pos + '<div class="tp-col">' + thesesCard(t) + act + '</div></div>' + circleCard(t) + ds;
   }
   function hlBody(t, L) {
     if (!L) return '<div class="tp-g2"><section class="tp-card"><p class="tp-none">loading this wallet from hyperliquid…</p></section><section class="tp-card"></section></div>';
@@ -636,7 +647,85 @@
     const inn = L.ledger.filter((x) => x.type === 'deposit').reduce((s, x) => s + x.usd, 0), out = L.ledger.filter((x) => x.type === 'withdraw').reduce((s, x) => s + Math.abs(x.usd), 0);
     const money = L.ledger.length ? '<section class="tp-card tpm"><div class="row tp-ch"><h3>money in &amp; out</h3><span class="dim">last 6 months</span></div><div class="tp-mio"><span class="up num">+' + U.usd(inn) + ' in</span><span class="down num">−' + U.usd(out) + ' out</span></div>' +
       L.ledger.slice(0, 8).map((x) => '<div class="tp-pos"><span class="tp-ci">' + (x.type === 'deposit' ? '↓' : '↑') + '</span><div class="tp-pl"><b>' + (x.type === 'deposit' ? 'deposit' : 'withdrawal') + '</b><small>' + U.ago(x.t) + '</small></div><div class="tp-pr"><b class="num ' + (x.type === 'deposit' ? 'up' : 'down') + '">' + (x.type === 'deposit' ? '+' : '−') + U.usd(Math.abs(x.usd)) + '</b></div></div>').join('') + '</section>' : '';
-    return topRow(tops) + '<div class="tp-g2">' + pos + '<div class="tp-col">' + act + money + '</div></div>';
+    const ct = closedTrades(L.fills), won = ct.filter((x) => x.pnl > 0).length, sorted = ct.slice().sort((a, b) => b.pnl - a.pnl);
+    const cal = calCard(ct), ends = endsCard(ct);
+    const ds = deepStats([['account value', U.usd(L.value)], ['available', U.usd(L.free)], ['trades closed', ct.length ? U.int(ct.length) : null, 'in their recent fills'], ['win rate', ct.length ? Math.round(won / ct.length * 100) + '%' : null, ct.length ? won + ' won · ' + (ct.length - won) + ' lost' : ''],
+      ['best trade', sorted[0] && sorted[0].pnl > 0 ? e(sorted[0].coin) + ' ' + U.usd(sorted[0].pnl, { sign: true }) : null], ['worst trade', sorted.length && sorted[sorted.length - 1].pnl < 0 ? e(sorted[sorted.length - 1].coin) + ' ' + U.usd(sorted[sorted.length - 1].pnl, { sign: true }) : null],
+      ['markets traded', new Set(L.fills.map((f) => f.coin)).size || null], ['open positions', L.positions.length]]);
+    return topRow(tops) + '<div class="tp-g2">' + pos + '<div class="tp-col">' + act + money + '</div></div>' + (cal || ends ? '<div class="tp-g2 tp-g2e">' + (cal || '<div></div>') + (ends || '<div></div>') + '</div>' : '') + ds;
+  }
+  // ---- realized by day, how trades end, who trades with them, theses & calls, deep stats
+  const ymd = (d) => d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();
+  const MON = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
+  function closedTrades(fills) { // hyperliquid fills that closed something, with the return on the position closed
+    return fills.filter((f) => f.pnl && f.sz > 0).map((f) => {
+      const entry = f.buy ? f.px + f.pnl / f.sz : f.px - f.pnl / f.sz;
+      return { coin: f.coin, t: f.t, pnl: f.pnl, ret: entry > 0 ? f.pnl / (entry * f.sz) * 100 : null };
+    });
+  }
+  function calCard(trades) {
+    const now = new Date(); now.setHours(0, 0, 0, 0);
+    const start = new Date(now); start.setDate(now.getDate() - ((now.getDay() + 6) % 7) - 28);
+    const days = {}; trades.forEach((x) => { const d = new Date(x.t); if (d >= start) { const k = ymd(d); days[k] = (days[k] || 0) + x.pnl; } });
+    const ks = Object.keys(days); if (!ks.length) return '';
+    const mx = Math.max.apply(null, ks.map((k) => Math.abs(days[k]))) || 1, best = ks.reduce((a, k) => (days[k] > days[a] ? k : a), ks[0]);
+    let cells = '';
+    for (let i = 0; i < 35; i++) {
+      const d = new Date(start); d.setDate(start.getDate() + i);
+      const k = ymd(d), v = days[k], fut = d > now, a = v ? (0.22 + 0.68 * Math.min(1, Math.abs(v) / mx)).toFixed(2) : 0;
+      const lab = i === 0 || d.getDate() === 1 ? MON[d.getMonth()] + ' ' + d.getDate() : d.getDate();
+      cells += '<div class="tcal-d' + (fut ? ' fut' : '') + '"' + (v ? ' style="background:rgba(' + (v > 0 ? '70,207,140' : '214,84,92') + ',' + a + ')"' : '') + ' title="' + e(U.day(d)) + (v ? ' · ' + U.usd(v, { sign: true }) : '') + '"><span>' + lab + '</span>' + (fut ? '' : '<b class="num">' + (v ? U.usd(v, { sign: true }) : '—') + '</b>') + '</div>';
+    }
+    const bd = new Date(best.split('-')[0], best.split('-')[1] - 1, best.split('-')[2]);
+    return '<section class="tp-card tcal"><div class="row tp-ch"><h3>realized by day</h3>' + (days[best] > 0 ? '<span class="dim">best day <b class="up num">' + U.usd(days[best], { sign: true }) + '</b> · ' + U.day(bd) + '</span>' : '') + '</div>' +
+      '<div class="tcal-g">' + ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'].map((x) => '<i>' + x + '</i>').join('') + cells + '</div>' +
+      '<div class="row tcal-k"><span><i class="dot r"></i>loss</span><span><i class="dot f"></i>flat</span><span><i class="dot g"></i>gain</span><span>darker = bigger</span></div></section>';
+  }
+  function endsCard(trades) {
+    const rs = trades.map((x) => x.ret).filter((x) => x != null); if (rs.length < 3) return '';
+    const B = [['< −50%', (r) => r < -50, '#d6545c'], ['−50% to 0%', (r) => r < 0, '#e89394'], ['0% to +50%', (r) => r < 50, '#86d8b4'], ['+50% to +100%', (r) => r < 100, '#4fd18f'], ['×2 to ×6', (r) => r < 500, '#46cf8c'], ['> ×6', () => true, '#2fbf78']];
+    const n = B.map(() => 0); rs.forEach((r) => { n[B.findIndex((b) => b[1](r))]++; });
+    const mx = Math.max.apply(null, n) || 1, big = n[4] + n[5];
+    return '<section class="tp-card tend"><div class="row tp-ch"><h3>how trades end</h3><span class="dim"><b>' + big + '</b> did ×2 or more</span></div><div class="tend-g">' +
+      B.map((b, i) => '<div class="tend-c" title="' + b[0] + ' · ' + n[i] + ' trade' + (n[i] === 1 ? '' : 's') + '"><b class="num">' + n[i] + '</b><i style="height:' + (n[i] ? Math.max(2, n[i] / mx * 100) : 0) + '%;background:' + b[2] + '"></i><span>' + b[0] + '</span></div>').join('') +
+      '</div><p class="tpf-n">' + rs.length + ' closed trades, return on the size of the position closed.</p></section>';
+  }
+  const LC = ['#c9a14a', '#3fbf7f', '#7b6cf0', '#2fa37a', '#e0794f', '#5b9cf5'];
+  function circleCard(t) {
+    const mine = D.tokens.filter((c) => c.topTraders && c.topTraders.includes(t.id)); if (!mine.length) return '';
+    const m = {}; mine.forEach((c) => c.topTraders.forEach((id) => { if (id !== t.id) (m[id] = m[id] || []).push(c); }));
+    const ps = Object.keys(m).map((id) => ({ t: D.trader(id), coins: m[id] })).filter((x) => x.t).sort((a, b) => b.coins.length - a.coins.length || (b.t.pnl[30] || 0) - (a.t.pnl[30] || 0));
+    if (!ps.length) return '';
+    const sh = ps.slice(0, 6), SL = [[20, 22], [80, 22], [20, 78], [80, 78], [8, 50], [92, 50]], shared = new Set(); ps.forEach((x) => x.coins.forEach((c) => shared.add(c.id)));
+    const best = ps.filter((x) => x.t.pnl[30] != null).sort((a, b) => b.t.pnl[30] - a.t.pnl[30])[0], cl = ps[0], n = UI.tName(t);
+    const tile = (k, v, s) => '<div class="tcir-s"><span>' + k + '</span><b>' + v + '</b><small>' + s + '</small></div>';
+    const syms = (cs) => cs.map((c) => '<span class="row tcir-sym">' + U.tl(c, 16, true) + e(c.sym) + '</span>').join('');
+    return '<section class="tp-card tcir"><div class="row tp-ch"><h3>who trades with them <span class="dim">· on the fomo.family coins board</span></h3><span class="dim">top traders listed on the same coins</span></div>' +
+      '<div class="tcir-st">' + tile('on the same coins', ps.length, ps.length === 1 ? 'trader' : 'traders') + tile('shared coins', shared.size, 'of their ' + mine.length + ' on the board') + tile('closest', e(UI.tName(cl.t)), cl.coins.length + ' coin' + (cl.coins.length === 1 ? '' : 's') + ' together') +
+        (best ? tile('best of them', '<span class="' + U.cls(best.t.pnl[30]) + '">' + U.usd(best.t.pnl[30], { sign: true }) + '</span>', e(UI.tName(best.t)) + ' · realized 30 d') : '') + '</div>' +
+      '<div class="tcir-b"><div class="tcir-map"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">' + sh.map((x, i) => '<line x1="50" y1="50" x2="' + SL[i][0] + '" y2="' + SL[i][1] + '" stroke="' + LC[i] + '" stroke-width="' + (1 + x.coins.length * 0.6) + '" vector-effect="non-scaling-stroke" opacity=".85"/>').join('') + '</svg>' +
+        '<div class="tcir-n me" style="left:50%;top:50%">' + U.av(t.id, 46, true) + '<b class="ell">' + e(n) + '</b><small>' + mine.length + ' coins on the board</small></div>' +
+        sh.map((x, i) => '<a class="tcir-n" href="' + UI.tHref(x.t) + '" data-link data-hc="t:' + e(x.t.id) + '" style="left:' + SL[i][0] + '%;top:' + SL[i][1] + '%">' + U.av(x.t.id, 38, true) + '<b class="ell">' + e(UI.tName(x.t)) + '</b><small>' + x.coins.map((c) => e(c.sym)).join(' · ') + '</small></a>').join('') + '</div>' +
+        '<div class="tcir-side"><div class="tcir-k"><span class="dim">closest</span><a class="row" href="' + UI.tHref(cl.t) + '" data-link style="gap:8px">' + U.av(cl.t.id, 24, true) + '<b class="ell">' + e(UI.tName(cl.t)) + '</b></a><div class="row tcir-tags">' + syms(cl.coins) + '</div></div>' +
+        '<div class="tcir-k"><span class="dim">how to read it</span><p>lines join ' + e(n) + ' to traders fomo.family lists as top traders on the same coins. thicker line, more coins in common.</p></div></div></div>' +
+      '<div class="tbl-w tp-tw"><table class="tbl"><thead><tr><th class="l">trader</th><th class="l">coins together</th><th>shared</th><th>realized 30 d</th><th>roi 30 d</th><th>win rate</th></tr></thead><tbody>' +
+        ps.slice(0, 12).map((x) => '<tr data-href="' + UI.tHref(x.t) + '"><td class="l"><span class="row" style="gap:8px">' + U.av(x.t.id, 22, true) + '<b class="ell">' + e(UI.tName(x.t)) + '</b></span></td><td class="l"><span class="row tcir-tags">' + syms(x.coins) + '</span></td><td class="num">' + x.coins.length + '</td>' +
+          '<td class="num ' + U.cls(x.t.pnl[30]) + '">' + (x.t.pnl[30] == null ? '—' : U.usd(x.t.pnl[30], { sign: true })) + '</td><td class="num ' + U.cls(x.t.roi[30]) + '">' + (x.t.roi[30] == null ? '—' : U.roi(x.t.roi[30])) + '</td><td class="num">' + (x.t.win == null ? '—' : x.t.win + '%') + '</td></tr>').join('') + '</tbody></table></div></section>';
+  }
+  function thesesCard(t) {
+    const ths = D.theses.filter((x) => x.trader === t.id).sort((a, b) => b.t - a.t); if (!ths.length) return '';
+    const all = S.tpTh === t.id;
+    return '<section class="tp-card tpth"><div class="row tp-ch"><h3>theses &amp; calls <span class="dim">' + ths.length + '</span></h3></div>' +
+      (all ? ths : ths.slice(0, 3)).map((x, i) => { const c = x.token ? D.tokenById(x.token) : null, vn = x.venue === 'pumpfun' ? 'pumpfun' : 'fomo';
+        return '<div class="tpth-i"' + (c ? ' data-go="' + UI.cHref(c) + '"' : '') + '><div class="row tpth-h">' + (c ? U.tl(c, 20, true) + '<b>' + e(c.sym) + '</b>' : '') + '<span class="dim">' + e(U.day(x.t)) + '</span>' + (i === 0 ? '<span class="tag">latest</span>' : '') + '<span class="pftag">' + U.vi(vn) + U.VENUES[vn].n + '</span></div>' +
+          '<p>“' + e(x.text) + '”</p>' + (x.entryMcap && x.nowMcap ? '<div class="tpth-f num">entry ' + U.usd(x.entryMcap) + ' → ' + U.usd(x.nowMcap) + (x.pnlPct != null ? ' <span class="' + U.cls(x.pnlPct) + '">' + U.pct(x.pnlPct) + '</span>' : '') + '</div>' : x.pnlUsd != null ? '<div class="tpth-f num ' + U.cls(x.pnlUsd) + '">' + U.usd(x.pnlUsd, { sign: true }) + '</div>' : '') + '</div>'; }).join('') +
+      (ths.length > 3 ? '<button type="button" class="tp-more" data-h="tpTh">' + (all ? 'show fewer' : 'show all ' + ths.length + ' theses &amp; calls') + '</button>' : '') + '</section>';
+  }
+  function deepStats(rows) {
+    rows = rows.filter((r) => r[1] != null && r[1] !== '—' && r[1] !== '');
+    if (!rows.length) return '';
+    return '<details class="tp-card tdeep"><summary class="row"><b>deep stats</b><span class="dim ell">' + rows.map((r) => r[0]).slice(0, 6).join(' · ') + '</span><i class="tdeep-c">⌄</i></summary><div class="tdeep-g">' +
+      rows.map((r) => '<div><span>' + r[0] + '</span><b class="num">' + r[1] + '</b>' + (r[2] ? '<small>' + r[2] + '</small>' : '') + '</div>').join('') + '</div></details>';
   }
   P.trader = {
     title: 'trader', nav: 'traders',
@@ -661,6 +750,7 @@
         tpSort(v) { S.tpv.sort = v; re(); },
         tpAct(v) { S.tpv.act = v; S.tpN = 12; re(); },
         tpMore() { S.tpN = (S.tpN || 12) + 20; re(); },
+        tpTh() { S.tpTh = S.tpTh === t.id ? null : t.id; re(); },
         tpcSet(v) { const [k, x] = v.split(':'); c[k] = k === 'mode' ? x : k === 'first' || k === 'sells' ? x === '1' : +x; re(); },
         tpcLim(k) { c[k] = c[k] == null ? (k === 'tp' ? 100 : 30) : null; re(); },
         tpcGo() {

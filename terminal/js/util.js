@@ -170,8 +170,8 @@
     const st = size ? 'width:' + size + 'px;height:' + size + 'px' + (round ? ';border-radius:50%' : '') : '';
     const pf = window.D && D.PF && D.PF[seed];
     if (pf && pf.pfp) { // a trader from the leaderboard snapshot: their pfp art, with their uploaded picture on top when it loads
-      const src = D.avUrl(pf);
-      return '<span class="av av-p"' + (st ? ' style="' + st + '"' : '') + '>' + U.pfpSvg(pf.pfp) + (src ? '<img src="' + U.e(src) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">' : '') + '</span>';
+      const src = D.avUrl(pf), alt = D.avAlt && D.avAlt(pf);
+      return '<span class="av av-p"' + (st ? ' style="' + st + '"' : '') + '>' + U.pfpSvg(pf.pfp) + (src ? '<img src="' + U.e(src) + '"' + (alt ? ' data-alt="' + U.e(alt) + '"' : '') + ' alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="U.imgErr(this)">' : '') + '</span>';
     }
     if (U.isWallet(seed)) return '<span class="av"' + (st ? ' style="' + st + '"' : '') + '>' + U.avatarSvg(seed) + '</span>';
     const i = U.avIdx(seed), b = U.AVBG[i];
@@ -203,13 +203,16 @@
   U.tl = (t, size, noChain) => {
     size = size || 28;
     const letter = U.e(((t.sym || '?').replace(/[^a-z0-9]/gi, '')[0] || '?').toUpperCase());
-    const FL = { solana: 'solana', ethereum: 'eth', bsc: 'bnb', base: 'base', robinhood: 'robinhood', elysium: 'elysium' }, lg = t.logo || (t.addr && FL[t.chain] ? '/fomo-logo?chain=' + FL[t.chain] + '&address=' + encodeURIComponent(t.addr) : '');
-    const img = lg ? '<img src="' + U.e(lg) + '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">' : '';
+    const FL = { solana: 'solana', ethereum: 'eth', bsc: 'bnb', base: 'base', robinhood: 'robinhood', elysium: 'elysium' }, q = t.addr && FL[t.chain] ? '?chain=' + FL[t.chain] + '&address=' + encodeURIComponent(t.addr) : '', lg = t.logo || (q ? 'https://fomo.family/api/token/logo' + q : '');
+    const alts = [t.logo && q ? 'https://fomo.family/api/token/logo' + q : '', q ? '/fomo-logo' + q : ''].filter(Boolean).join(' ');
+    const img = lg ? '<img src="' + U.e(lg) + '"' + (alts ? ' data-alt="' + U.e(alts) + '"' : '') + ' alt="" loading="lazy" referrerpolicy="no-referrer" onerror="U.imgErr(this)">' : '';
     const cs = Math.max(11, Math.round(size * .42));
     return '<span class="tl" style="width:' + size + 'px;height:' + size + 'px"><span class="tl-i" style="background:' + U.tokColor(t.addr || t.sym) + ';font-size:' + Math.round(size * .42) + 'px">' + letter + img + '</span>' +
       (noChain ? '' : '<span class="tl-c">' + U.chain(t.chain).svg(cs) + '</span>') + '</span>';
   };
 
+  // a picture that fails tries the next source in data-alt (space separated), then gives way to the drawn fallback under it
+  U.imgErr = (el) => { const a = (el.dataset.alt || '').split(' ').filter(Boolean); if (!a.length) return el.remove(); el.dataset.alt = a.slice(1).join(' '); el.src = a[0]; };
   U.starSvg = (s) => '<svg width="' + (s || 12) + '" height="' + (s || 12) + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="m12 2.5 2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z"/></svg>';
   U.zapSvg = '<svg width="13" height="13" viewBox="0 0 16 16" fill="currentColor"><path d="M9 1 3 9h4l-1 6 7-9H9z"/></svg>';
   U.chev = '<svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m4 6 4 4 4-4"/></svg>';

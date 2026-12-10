@@ -24,7 +24,10 @@
 
   // ------------------------------------------------------------------ traders (leaderboard snapshot)
   const INVIS = /[\s​-‏⁠﻿ㅤ]/g;
-  D.avUrl = (t) => (t && t.av ? '/fomo-av/' + encodeURIComponent(t.av) + '?s=lg&v=2' : null); // proxied through netlify.toml so fomo.family serves it as our own origin
+  // trader pictures load straight from fomo.family in the visitor's browser (its avatar api answers server-side fetches with
+  // the web app instead of the image, so a proxy alone can't serve them). the netlify proxy stays as the fallback.
+  D.avUrl = (t) => (t && t.av ? 'https://fomo.family/api/avatar/' + encodeURIComponent(t.av) + '?s=lg&v=2' : null);
+  D.avAlt = (t) => (t && t.av ? '/fomo-av/' + encodeURIComponent(t.av) + '?s=lg&v=2' : null);
   S.traders.forEach((r) => {
     const venues = r.venues && r.venues.length ? r.venues : [/^pf_/.test(r.av || '') ? 'pumpfun' : 'fomo'];
     const t = {
@@ -57,7 +60,7 @@
         return {
           value: +(cs.marginSummary || {}).accountValue || 0, free: +cs.withdrawable || 0,
           positions: (cs.assetPositions || []).map((x) => x.position).filter((x) => +x.szi).map((x) => ({ coin: x.coin, size: +x.szi, entry: +x.entryPx, value: +x.positionValue, upnl: +x.unrealizedPnl, roe: +x.returnOnEquity * 100, lev: x.leverage ? +x.leverage.value : null, liq: x.liquidationPx ? +x.liquidationPx : null })),
-          fills: (fills || []).slice(0, 200).map((f) => ({ coin: f.coin, dir: f.dir || (f.side === 'B' ? 'buy' : 'sell'), buy: f.side === 'B', px: +f.px, usd: +f.px * +f.sz, pnl: +f.closedPnl || 0, t: f.time })),
+          fills: (fills || []).map((f) => ({ coin: f.coin, dir: f.dir || (f.side === 'B' ? 'buy' : 'sell'), buy: f.side === 'B', px: +f.px, sz: +f.sz, usd: +f.px * +f.sz, pnl: +f.closedPnl || 0, t: f.time })),
           series: { '24H': ser('day'), '7D': ser('week'), '30D': ser('month'), ALL: ser('allTime') },
           ledger: (ledger || []).map((x) => ({ t: x.time, type: x.delta && x.delta.type, usd: +(x.delta && (x.delta.usdc || x.delta.usdcValue)) || 0 })).filter((x) => x.type === 'deposit' || x.type === 'withdraw')
         };
@@ -161,6 +164,14 @@
     return out.slice(0, 8);
   };
   D.token = (chain, addr) => D.tokenById(tid(chain, String(addr)));
+  // every coin a trader is linked to on the fomo.family pages: listed as one of its top traders, a thesis they posted, a buy of theirs
+  D.coinsOf = (id) => {
+    const m = new Map(), add = (c, why) => { if (!c) return; const x = m.get(c.id) || { c, why: [] }; if (!x.why.includes(why)) x.why.push(why); m.set(c.id, x); };
+    D.tokens.forEach((c) => { if (c.topTraders && c.topTraders.includes(id)) add(c, 'top trader'); });
+    (D.theses || []).forEach((x) => { if (x.trader === id && x.token) add(D.tokenById(x.token), 'thesis'); });
+    (D.activity || []).forEach((x) => { if (x.trader === id && x.token) add(D.tokenById(x.token), 'bought'); });
+    return Array.from(m.values());
+  };
   D.tokenById = (id) => D.tokens.find((t) => t.id === id) || D.tokens.find((t) => t.id.toLowerCase() === String(id).toLowerCase()) || null;
   D.tokens = snapTokens();
 
