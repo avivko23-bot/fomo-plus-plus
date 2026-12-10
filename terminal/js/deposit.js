@@ -159,6 +159,7 @@
     const kOpts = c.coins.map((x) => '<button type="button" role="option" data-coin="' + x.s + '" class="' + (x.s === k.s ? 'on' : '') + '">' + ic(TK[x.s], 18) + x.s + '</button>').join('');
     const pick = '<div class="dp-pick">' + dd('chain', ic(LG[c.id], 16) + '<b>' + c.n + '</b>', chOpts) + dd('coin', ic(TK[k.s], 16) + '<b>' + k.s + '</b>', kOpts) + '</div>';
     if (mode() === 'off') return pick + soon('deposits');
+    if (A === 'create') return '<div class="dp-addr dp-make"><b>your wallet is created when you deposit</b><span class="dim">one balance, every chain. your deposit addresses appear right after.</span></div><button type="button" class="btn lg dp-block dp-white" data-create>create my wallet</button>';
     if (A === undefined) return pick + '<div class="dp-addr dp-load"><div class="spin"></div><b>getting your deposit address…</b><span class="dim">from fomo+ secure storage</span></div>';
     if (!A || A.err) return pick + '<div class="dp-addr dp-load"><b>' + (A && A.err ? 'couldn’t load your deposit address' : 'no ' + e(c.n) + ' deposits yet') + '</b><span class="dim">' + (A && A.err ? e(A.err) + ' · close this window and try again.' : 'pick another network for now.') + '</span></div>';
     const addr = A.address, shared = !!A.shared;
@@ -184,10 +185,42 @@
       '<button type="button" class="btn lg dp-block dp-white" disabled>cash app is coming soon</button><span class="dim dp-center">until then, send usdc from any wallet or exchange</span>';
   }
 
+  // names: 3–32 of a-z 0-9 _ . "taken" covers handles on the board; real uniqueness needs the accounts backend.
+  const taken = (v) => (D.traders || []).some((t) => String(t.name || '').toLowerCase() === v);
+  const nameHint = (v) => v.length < 3 ? 'lowercase letters, numbers and _ · 3 to 32' : taken(v) ? '@' + e(v) + ' is taken' : '@' + e(v) + ' looks good';
+
+  // how copy works · 3 short cards before the profile and deposit steps
+  function intro(i) {
+    const card = (tag, title, sub, art) => '<div class="ob-head">' + dots(i, 6) + '<button type="button" class="mx" data-x aria-label="close">' + U.closeIc + '</button></div><div class="ob-body"><span class="tag ob-tag">how copy works · ' + (i + 1) + ' of 3</span>' +
+      '<div class="ob-t"><b>' + title + '</b><span>' + sub + '</span></div><div class="ob-art">' + art + '</div></div>' +
+      '<div class="ob-foot">' + (i ? '<button type="button" class="btn ghost ob-back" data-back>back</button>' : '<span></span>') + '<button type="button" class="btn lg ob-next" data-inext>next</button></div>';
+    const tr = (D.traders || []).filter((t) => t.kind !== 'perps' && t.pnl && t.pnl[30] > 0).sort((a, b) => b.pnl[30] - a.pnl[30]);
+    const t0 = tr[0] || (D.traders || [])[0], coins = (D.tokens || []).slice(0, 3), c0 = coins[0];
+    if (i === 0) {
+      const S = CFG().stats || {};
+      const tiles = S.exec ? [['execution rate', S.exec, 'up'], ['avg slippage', S.slip], ['detection rate', S.detect]] : [['chains', String(CH.length), 'up'], ['deposit coins', '7'], ['balance', 'one']];
+      return card('', 'buy instantly, across all chains.', 'one click, any chain. one balance covers solana, base, bnb, ethereum and more, so you never bridge or juggle wallets to get in.',
+        '<div class="ob-chips2">' + ['solana', 'bnb', 'base', 'robinhood'].map((id) => '<span>' + ic(LG[id], 18) + ({ robinhood: 'robinhood', bnb: 'bnb' }[id] || chain(id).n) + '</span>').join('') + '<em>+ ' + (CH.length - 4) + ' more</em></div>' +
+        '<div class="ob-tiles">' + tiles.map((x) => '<div><span>' + x[0] + '</span><b class="' + (x[2] || '') + '">' + e(x[1] || '—') + '</b></div>').join('') + '</div>');
+    }
+    if (i === 1) {
+      const nm = t0 ? UI.tName(t0) : 'ninety', sym = c0 ? c0.sym : 'SCAT', now = new Date(), hh = (d) => d.toTimeString().slice(0, 8), t2 = new Date(now.getTime() + 6000);
+      return card('', 'copy traders. set and forget.', 'deposit once, pick who to copy and how much per buy. the moment your favourite traders enter a coin, you’re in too, seconds later.',
+        '<div class="ob-pair"><div class="ob-who">' + (t0 ? U.av(t0.id, 34) : '') + '<div><b>' + e(nm) + '</b><span>@' + e(String(nm).toLowerCase()) + '</span></div><em class="ok">copying</em></div><span class="ob-arrow">→</span>' +
+        '<div class="ob-who">' + UI.uAv(UI.user, 34) + '<div><b>you</b><span>$25 per buy · sells with them</span></div></div></div>' +
+        '<div class="ob-feed"><div class="l1"><time>' + hh(now) + '</time>' + (t0 ? U.av(t0.id, 18) : '') + '<span><b>' + e(nm) + '</b> buys <b>' + e(sym) + '</b> · $1.0k</span></div>' +
+        '<div class="l2"><time>' + hh(t2) + '</time>' + UI.uAv(UI.user, 18) + '<span><b>you</b> are in · $25.00</span><em class="ok">seconds later</em></div></div>');
+    }
+    const fav = tr.slice(0, 2).map((t) => '<span class="ob-fv">' + U.av(t.id, 22) + '<b>' + e(UI.tName(t)) + '</b>' + UI.star('t', t.id, 13) + '</span>').join('') + (c0 ? '<span class="ob-fv">' + U.tl(c0, 22, true) + '<b>' + e(c0.sym) + '</b>' + UI.star('c', c0.id, 13) + '</span>' : '');
+    return card('', 'favourite coins and traders. follow them in your inbox.', 'tap ★ on any coin or trader. every buy, sell and thesis they post lands in your inbox, with a one-tap buy right there.',
+      '<div class="ob-chips2 fv">' + fav + '</div><div class="ob-inbox"><div class="row1"><span class="ib">inbox</span>' + (t0 ? U.av(t0.id, 20) : '') + '<b>' + e(t0 ? UI.tName(t0) : 'ninety') + '</b><em class="ok">buy</em></div>' +
+      '<div class="row2">' + (c0 ? U.tl(c0, 20, true) + '<b>' + e(c0.sym) + '</b><span class="dim">' + U.usd(c0.mcap) + '</span>' : '') + '<span class="sp"></span><span class="zap">' + U.zapSvg + '</span><span class="buy">buy ' + e(c0 ? c0.sym : '') + '</span></div></div>');
+  }
+
   UI.onboard = (then, opts) => {
     opts = opts || {};
     const u = UI.user; if (!u) return UI.login(() => UI.onboard(then, opts));
-    let step = opts.step != null ? opts.step : opts.topup ? 1 : 0, done = false;
+    let step = opts.step != null ? opts.step : opts.topup ? 1 : -3, done = false; // -3..-1 how copy works · 0 profile · 1 deposit · 2 all set
     // step 1 · make it yours: name (= invite code) and profile picture
     const defName = () => { let n = (String(u.handle || '').replace(/^@/, '') || String(u.email || '').split('@')[0] || '').toLowerCase().replace(/[^a-z0-9_]/g, '').slice(0, 32); if (n.length < 3) n = 'trader' + (1000 + Math.floor(Math.random() * 9000)); return n; };
     const roll = (keep) => { const out = keep != null && typeof keep === 'number' ? [keep] : []; while (out.length < 6) { const i = Math.floor(Math.random() * U.AVBG.length); if (!out.includes(i)) out.push(i); } return out; };
@@ -208,19 +241,21 @@
     };
     const addrNow = () => { const r = A[chain(st.chain).id]; return r && typeof r.then !== 'function' ? r : (r === null ? null : undefined); };
     const render = () => {
+      if (step < 0) { m.innerHTML = intro(step + 3); return; }
       if (step === 0) {
         const opt = (v) => '<button type="button" class="pf-o' + (v === pf.pfp ? ' on' : '') + '" data-pfp="' + (typeof v === 'number' ? v : 'up') + '" aria-label="avatar">' + UI.pfpHtml(v, 40) + '</button>';
-        m.innerHTML = '<div class="ob-head">' + dots(1, 4) + '<button type="button" class="mx" data-x aria-label="close">' + U.closeIc + '</button></div><div class="ob-body"><span class="tag ob-tag">step 1 · make it yours</span>' +
+        m.innerHTML = '<div class="ob-head">' + dots(3, 6) + '<button type="button" class="mx" data-x aria-label="close">' + U.closeIc + '</button></div><div class="ob-body"><span class="tag ob-tag">step 1 · make it yours</span>' +
           '<div class="ob-t"><b>your name and your mark.</b><span>they show on your pnl cards, your invite link, everywhere you show up.</span></div>' +
           '<div class="pf-row"><span class="pf-big">' + UI.pfpHtml(pf.pfp, 84) + '</span><div class="pf-col"><span class="dim">profile picture</span><div class="pf-picks">' + (typeof pf.pfp === 'string' ? opt(pf.pfp) : '') + pf.picks.map(opt).join('') +
           '<label class="pf-up" title="upload your own" aria-label="upload a picture"><input type="file" accept="image/*" hidden data-up><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M8 3v10M3 8h10"/></svg></label><button type="button" class="pf-sh" data-shuffle>shuffle</button></div></div></div>' +
-          '<label class="pf-name"><span class="dim">name · your invite code, <b id="pfCode">' + e(pf.name) + '</b></span><input id="pfName" value="' + e(pf.name) + '" maxlength="32" autocomplete="off" spellcheck="false" autocapitalize="off"></label><span class="dim pf-hint" id="pfHint">lowercase letters, numbers and _ · 3 to 32</span></div>' +
-          '<div class="ob-foot"><span></span><button type="button" class="btn lg ob-next" data-pnext>next</button></div>';
+          '<label class="pf-name"><span class="dim">name · your invite code, <b id="pfCode">' + e(pf.name) + '</b></span><input id="pfName" value="' + e(pf.name) + '" maxlength="32" autocomplete="off" spellcheck="false" autocapitalize="off"></label><span class="dim pf-hint" id="pfHint">' + nameHint(pf.name) + '</span></div>' +
+          '<div class="ob-foot"><button type="button" class="btn ghost ob-back" data-back>back</button><button type="button" class="btn lg ob-next" data-pnext>next</button></div>';
       } else if (step === 1) {
-        load();
-        const a = addrNow();
-        m.innerHTML = '<div class="ob-head">' + (opts.topup ? '<b class="ob-ht">deposit</b>' : dots(2, 4)) + '<button type="button" class="mx" data-x aria-label="close">' + U.closeIc + '</button></div><div class="ob-body">' +
-          (opts.topup ? '' : '<span class="tag ob-tag">step 2 · fund your account</span>') +
+        const fresh = mode() === 'personal' && !U.load('depMade:' + u.id, false);
+        if (!fresh) load();
+        const a = fresh ? 'create' : addrNow();
+        m.innerHTML = '<div class="ob-head">' + (opts.topup ? '<b class="ob-ht">deposit</b>' : dots(4, 6)) + '<button type="button" class="mx" data-x aria-label="close">' + U.closeIc + '</button></div><div class="ob-body">' +
+          (opts.topup ? '' : '<span class="tag ob-tag">step 2 · fund your copy wallet</span>') +
           '<div class="ob-t"><b>deposit to start copying.</b><span>your deposit is the cash your copies and buys run on. start small, you can top up any time from the sidebar.</span></div>' +
           '<div class="seg dp-tabs" role="tablist">' + [['crypto', ic(TK.usdc, 15) + 'crypto'], ['card', '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M2 10h20M6 15h4"/></svg>card'], ['cash', '<svg viewBox="0 0 24 24" width="15" height="15"><rect x="1.5" y="1.5" width="21" height="21" rx="6.5" fill="#00d54b"/><path d="M13.4 7.4l.4-1.4h-1.6l-.3 1.2c-1.9.2-3.1 1.2-3.1 2.5 0 1.6 1.5 2.1 3 2.5 1.3.3 1.9.6 1.9 1.2 0 .6-.7 1-1.8 1-1 0-2-.4-2.6-1.1l-1.1 1.1c.7.8 1.7 1.3 2.8 1.4l-.3 1.2h1.6l.3-1.2c2-.2 3.2-1.3 3.2-2.7 0-1.6-1.4-2.2-3-2.5-1.3-.3-1.9-.5-1.9-1.1 0-.5.6-.9 1.6-.9.8 0 1.6.3 2.1.8l1-1.1c-.6-.5-1.3-.9-2.2-1z" fill="#fff"/></svg>cash app']].map((t) => '<button type="button" role="tab" data-tab="' + t[0] + '" class="' + (st.tab === t[0] ? 'on' : '') + '" aria-selected="' + (st.tab === t[0]) + '">' + t[1] + '</button>').join('') + '</div>' +
           '<div class="dp-body">' + (st.tab === 'crypto' ? cryptoBody(a) : st.tab === 'card' ? cardBody() : cashBody()) + '</div></div>' +
@@ -228,7 +263,7 @@
         paintWatch();
         if (st.tab === 'crypto' && a && a.address && !a.shared) baseline(a.address);
       } else {
-        m.innerHTML = '<div class="ob-head">' + dots(3, 4) + '<button type="button" class="mx" data-x aria-label="close">' + U.closeIc + '</button></div><div class="ob-body"><span class="tag ob-tag">you’re in</span>' +
+        m.innerHTML = '<div class="ob-head">' + dots(5, 6) + '<button type="button" class="mx" data-x aria-label="close">' + U.closeIc + '</button></div><div class="ob-body"><span class="tag ob-tag">you’re in</span>' +
           '<div class="ob-t"><b>you’re all set.</b><span>pick a trader to copy, or look around first: deposits and copies are one tap away in the sidebar.</span></div>' +
           '<span class="dim ob-q">how did you find fomo+?</span><div class="ob-chips">' + ['x (twitter)', 'youtube', 'tiktok', 'instagram', 'telegram', 'discord', 'reddit', 'friend / referral', 'other'].map((x) => '<button type="button" data-src="' + x + '" class="' + (st.src === x ? 'on' : '') + '">' + x + '</button>').join('') + '</div></div>' +
           '<div class="ob-foot"><button type="button" class="btn ghost ob-back" data-back>back</button><button type="button" class="btn lg ob-next" data-done>let’s go</button></div>';
@@ -269,11 +304,13 @@
       const am = t.closest('[data-amt]'); if (am) { st.amt = +am.dataset.amt; render(); return; }
       const src = t.closest('[data-src]'); if (src) { st.src = src.dataset.src; U.save('foundVia', st.src); m.querySelectorAll('[data-src]').forEach((b) => b.classList.toggle('on', b === src)); return; }
       if (t.closest('[data-next]')) { if (opts.topup) UI.closeModal(); else { step = 2; render(); } return; }
-      if (t.closest('[data-back]')) { step = Math.max(0, step - 1); st.sentForm = false; render(); return; }
+      if (t.closest('[data-create]')) { U.save('depMade:' + u.id, true); render(); return; }
+      if (t.closest('[data-inext]')) { step++; render(); return; }
+      if (t.closest('[data-back]')) { step = Math.max(-3, step - 1); st.sentForm = false; render(); return; }
       const pk = t.closest('[data-pfp]'); if (pk) { if (pk.dataset.pfp !== 'up') pf.pfp = +pk.dataset.pfp; render(); return; }
       if (t.closest('[data-shuffle]')) { pf.picks = roll(); pf.pfp = pf.picks[0]; render(); return; }
       if (t.closest('[data-pnext]')) {
-        if (!/^[a-z0-9_]{3,32}$/.test(pf.name)) { const h = m.querySelector('#pfHint'); h.classList.add('down'); m.querySelector('#pfName').focus(); return; }
+        if (!/^[a-z0-9_]{3,32}$/.test(pf.name) || taken(pf.name)) { const h = m.querySelector('#pfHint'); h.classList.add('down'); m.querySelector('#pfName').focus(); return; }
         const prof = { name: pf.name, pfp: pf.pfp }; U.save('prof:' + u.id, prof);
         UI.user = Object.assign({}, UI.user, prof); U.save('user', UI.user); UI.renderAccount();
         step = 1; render(); return;
@@ -303,7 +340,7 @@
     m.addEventListener('input', (ev) => {
       if (ev.target.id !== 'pfName') return;
       const v = ev.target.value.toLowerCase().replace(/[^a-z0-9_]/g, '').slice(0, 32); if (v !== ev.target.value) ev.target.value = v;
-      pf.name = v; m.querySelector('#pfCode').textContent = v || '…'; m.querySelector('#pfHint').classList.toggle('down', v.length > 0 && v.length < 3);
+      pf.name = v; m.querySelector('#pfCode').textContent = v || '…'; const h = m.querySelector('#pfHint'); h.innerHTML = nameHint(v); h.className = 'dim pf-hint ' + (v.length < 3 ? (v.length ? 'down' : '') : taken(v) ? 'down' : 'up');
     });
     m.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' && ev.target.id === 'pfName') m.querySelector('[data-pnext]').click(); });
     // upload your own picture: cropped square and shrunk in the browser, kept with the profile
