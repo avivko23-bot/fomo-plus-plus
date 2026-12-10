@@ -23,9 +23,13 @@ def get(path, tries=5):
             if i == tries - 1: print('  fail', path, ex, file=sys.stderr); return None
             time.sleep(1.5 * (i + 1) ** 2)
 
-def board(snap='terminal/js/snapshot.js'):
+def snapshot(snap='terminal/js/snapshot.js'):
     s = open(snap, encoding='utf-8').read()
-    j = json.loads(s[s.index('window.SNAP = ') + 14:].rstrip().rstrip(';'))
+    return json.loads(s[s.index('window.SNAP = ') + 14:].rstrip().rstrip(';'))
+AV = {t['id']: t.get('av') or '' for t in snapshot()['traders']}
+
+def board():
+    j = snapshot()
     by = {t['id']: t for t in j['traders']}
     return [by[i]['slug'] for i in j['board'] if i in by]
 
@@ -34,6 +38,7 @@ def one(slug, out, fresh):
     if not fresh and os.path.exists(os.path.join(d, 'done')): return
     os.makedirs(d, exist_ok=True)
     p = get('/traders/' + urllib.parse.quote(slug))
+    if not p and AV.get(slug.lower(), '').startswith('pf_'): p = get('/traders/' + AV[slug.lower()])  # pump.fun-only traders go by their pf_ id on copy.top
     if not p: print('  no profile', slug); return
     h = urllib.parse.quote(p.get('handle') or slug)   # handles are case sensitive past the profile call
     T = '/traders/' + h

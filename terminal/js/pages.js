@@ -159,17 +159,24 @@
     if (s.chain !== 'all' && s.venue !== 'hyperliquid') l = l.filter((t) => t.chains.includes(s.chain));
     if (s.q) l = l.filter((t) => (t.name + ' ' + (t.slug || '') + ' ' + (t.handle || '') + ' ' + (t.addr || '')).toLowerCase().includes(s.q));
     else if (s.venue !== 'hyperliquid') l = l.filter((t) => t.rank >= 0); // the board: everyone on the copy.top traders table, stats and all
-    const key = { board: (t) => (t.rank >= 0 ? t.rank : null), pnl: (t) => t.pnl[30], roi: (t) => t.roi[30], win: (t) => t.win, copiers: (t) => t.copiers, upnl: (t) => t.upnl, trades: (t) => t.trades, hold: (t) => t.holdMin, bags: (t) => t.bags, vol: (t) => t.vol, name: (t) => t.name.toLowerCase() }[s.sort] || ((t) => t.pnl[30]);
+    const key = { board: (t) => (t.kind === 'perps' ? t.hlRank : t.rank >= 0 ? t.rank : null), score: (t) => t.score, equity: (t) => t.equity, style: (t) => t.style, pnl: (t) => t.pnl[30], roi: (t) => t.roi[30], win: (t) => t.win, copiers: (t) => t.copiers, upnl: (t) => t.upnl, trades: (t) => t.trades, hold: (t) => t.holdMin, bags: (t) => t.bags, vol: (t) => t.vol, name: (t) => t.name.toLowerCase() }[s.sort] || ((t) => t.pnl[30]);
     const dir = s.sort === 'board' ? -s.dir : s.dir;
     l.sort(nullsLast(key, dir));
-    if (s.sort === 'board') { const rest = l.filter((t) => !(t.rank >= 0)).sort(nullsLast((t) => t.pnl[30], -1)); l = l.filter((t) => t.rank >= 0).concat(rest); }
+    if (s.sort === 'board' && s.venue !== 'hyperliquid') { const rest = l.filter((t) => !(t.rank >= 0)).sort(nullsLast((t) => t.pnl[30], -1)); l = l.filter((t) => t.rank >= 0).concat(rest); }
     return l;
   }
   const th = (k, lab, l, tip) => '<th class="s' + (l ? ' l' : '') + (S.tr.sort === k ? ' on' + (S.tr.dir > 0 ? ' asc' : '') : '') + '" data-h="trSort" data-v="' + k + '"' + (tip ? ' title="' + tip + '"' : '') + '>' + lab + '</th>';
   const style = (t) => (t.holdMin == null ? '' : t.holdMin < 1 ? 'scalper' : t.holdMin < 90 ? 'day trader' : 'holder');
   const whoSub = (t) => t.kind === 'perps' ? 'hyperliquid' : [t.handle ? '@' + e(t.handle) : '', e((t.chains || []).map((c) => U.chain(c).n).join(' · '))].filter(Boolean).join(' · ');
   const whoT = (t, s) => '<a class="who" href="' + UI.tHref(t) + '" data-link data-hc="t:' + e(t.id) + '">' + U.av(t.id, s || 32) + '<div style="min-width:0"><span class="row" style="gap:5px"><b class="ell">' + e(UI.tName(t)) + '</b>' + U.marks(t.venues, 14) + '</span><span class="sub">' + whoSub(t) + '</span></div></a>';
+  // hyperliquid rows, as on copy.top: a score gauge, the wallet's tags, its top markets
+  const scoreG = (v, sz) => { if (v == null) return '<span class="fade">—</span>'; const w = sz || 38, h = Math.round(w * .6);
+    return '<span class="hl-g" role="img" aria-label="score ' + v + ' out of 100" style="width:' + w + 'px;height:' + h + 'px"><svg viewBox="0 0 64 38" width="' + w + '" height="' + h + '"><path d="M6 33 A26 26 0 0 1 58 33" fill="none" stroke="rgba(150,160,255,.13)" stroke-width="5.5" stroke-linecap="round"/><path d="M6 33 A26 26 0 0 1 58 33" fill="none" stroke="#8f8dff" stroke-width="5.5" stroke-linecap="round" pathLength="100" stroke-dasharray="' + v + ' 100"/></svg><b class="num">' + v + '</b></span>'; };
+  const hlTags = (t, n) => (t.tags || []).slice(0, n || 3).map((x) => '<span class="tag">' + e(x) + '</span>').join('');
+  const whoHl = (t) => '<a class="who" href="' + UI.tHref(t) + '" data-link data-hc="t:' + e(t.id) + '">' + U.av(t.id, 32) + '<div style="min-width:0"><b class="ell mono">' + e(UI.tName(t)) + '</b><span class="sub row hl-tags">' + (hlTags(t) || 'hyperliquid') + '</span></div></a>';
+  const mkts = (t) => (t.mk && t.mk.length ? '<span class="row hl-mk" title="most traded: ' + e(t.mk.map((x) => x[0] + ' ' + x[1] + '%').join(' · ')) + '">' + t.mk.map((x) => '<span class="tl hl-lg"><span class="tl-i"><img src="' + D.perpLogo(x[0]) + '" alt="" loading="lazy" onerror="this.parentNode.textContent=\'' + e(x[0].slice(0, 1)) + '\'"></span></span>').join('') + '</span>' : '<span class="fade">—</span>');
   function trCard(t) {
+    if (t.kind === 'perps') return hlCard(t);
     const col = U.avColor(t.id), sty = style(t);
     const st = (k, v, c) => '<div class="st"><span>' + k + '</span><b class="' + (c || '') + '">' + v + '</b></div>';
     return '<div class="tcard" data-go="' + UI.tHref(t) + '"><div class="tcard-glow" style="background:radial-gradient(80% 90% at 20% 0%,' + col[0] + ',transparent 70%)"></div>' +
@@ -179,6 +186,16 @@
       '<div class="tcard-st">' + st('win rate', t.win == null ? '—' : t.win + '%') + st('holds', U.hold(t.holdMin)) + st('trades', U.int(t.trades)) + '</div>' +
       '<div class="tcard-ft"><span class="tcard-cp">' + (t.copiers == null ? '30 days' : U.count(t.copiers) + ' copiers on copy') + '</span><div class="row">' + UI.star('t', t.id, 14) + UI.copyBtn(t) + '</div></div></div>';
   }
+  function hlCard(t) {
+    const col = U.avColor(t.id), st = (k, v, c) => '<div class="st"><span>' + k + '</span><b class="' + (c || '') + '">' + v + '</b></div>';
+    return '<div class="tcard" data-go="' + UI.tHref(t) + '"><div class="tcard-glow" style="background:radial-gradient(80% 90% at 20% 0%,' + col[0] + ',transparent 70%)"></div>' +
+      '<div class="tcard-h">' + U.av(t.id, 52, true) + '<div class="tcard-n"><a href="' + UI.tHref(t) + '" data-link data-hc="t:' + e(t.id) + '"><span class="ell mono">' + e(UI.tName(t)) + '</span>' + U.marks(t.venues, 15) + '</a><div class="tags">' + (t.hlRank < 1e9 ? '<span class="tag">#' + (t.hlRank + 1) + ' on hyperliquid</span>' : '') + hlTags(t, 2) + '</div></div>' +
+      '<div class="tcard-p"><span class="big num ' + U.cls(t.pnl[30]) + '">' + U.usd(t.pnl[30], { sign: true }) + '</span><small class="' + U.cls(t.roi[30]) + '">' + (t.roi[30] == null ? '30d' : U.roi(t.roi[30]) + ' roi') + '</small></div></div>' +
+      (t.spark ? '<div class="hl-csp">' + U.spark(t.spark, { w: 300, h: 40, sw: 1.5 }) + '</div>' : '') +
+      '<div class="tcard-st tcard-st2">' + st('score', t.score == null ? '—' : t.score + '/100') + st('equity', U.usd(t.equity)) + st('style', e(t.style || '—')) + '</div>' +
+      '<div class="tcard-st">' + st('win rate', t.win == null ? '—' : t.win + '%') + st('holds', U.hold(t.holdMin)) + st('markets', mkts(t)) + '</div>' +
+      '<div class="tcard-ft"><span class="tcard-cp">perps · 30 days</span><div class="row">' + UI.star('t', t.id, 14) + UI.copyBtn(t) + '</div></div></div>';
+  }
   function trBody() {
     const s = S.tr;
     if (s.tab === 'new') return nwTable();
@@ -187,8 +204,10 @@
     const more = l.length > s.n ? '<div class="more-row tr-sent"><button type="button" class="btn ghost" data-h="trMore">show more</button></div>' : '';
     if (s.view === 'cards') return '<div class="tgrid">' + shown.map(trCard).join('') + '</div>' + more;
     const perps = s.venue === 'hyperliquid', fd = (v) => (v == null ? '<span class="fade">—</span>' : v);
-    if (perps) return '<div class="tbl-w"><table class="tbl"><thead><tr><th class="l">#</th>' + th('name', 'wallet', true) + th('pnl', 'pnl 30d') + th('roi', 'roi') + '<th></th></tr></thead><tbody>' +
-      shown.map((t, i) => '<tr data-href="' + UI.tHref(t) + '"><td class="rk">' + (i + 1) + '</td><td class="l">' + whoT(t) + '</td><td class="num ' + U.cls(t.pnl[30]) + '"><b>' + U.usd(t.pnl[30], { sign: true }) + '</b></td><td class="num ' + U.cls(t.roi[30]) + '">' + fd(t.roi[30] == null ? null : U.roi(t.roi[30])) + '</td><td><div class="act">' + UI.star('t', t.id, 13) + UI.copyBtn(t) + '</div></td></tr>').join('') + '</tbody></table></div>' + more;
+    if (perps) return '<div class="tbl-w"><table class="tbl hl-t"><thead><tr><th class="l">#</th>' + th('name', 'trader', true) + th('score', 'score', false, 'out of 100: risk, regularity, performance, how copyable, activity') + th('pnl', 'pnl 30d') + th('roi', 'roi', false, 'return over the window, deposits left out') +
+      th('win', 'win rate', false, 'the share of their completed trades that made money, after fees') + th('equity', 'equity', false, 'what their account is worth now') + th('style', 'style', true, 'how long they usually hold a position') + '<th class="l" title="the markets they trade the most">markets</th><th class="hl-sp"><span class="sr">trend</span></th><th></th></tr></thead><tbody>' +
+      shown.map((t, i) => '<tr data-href="' + UI.tHref(t) + '"><td class="rk">' + (i + 1) + '</td><td class="l">' + whoHl(t) + '</td><td class="num">' + scoreG(t.score) + '</td><td class="num ' + U.cls(t.pnl[30]) + '"><b>' + U.usd(t.pnl[30], { sign: true }) + '</b></td><td class="num ' + U.cls(t.roi[30]) + '">' + fd(t.roi[30] == null ? null : U.roi(t.roi[30])) + '</td>' +
+        '<td class="num">' + fd(t.win == null ? null : t.win + '%') + '</td><td class="num">' + fd(t.equity == null ? null : U.usd(t.equity)) + '</td><td class="l dim">' + fd(t.style) + '</td><td class="l">' + mkts(t) + '</td><td class="hl-sp">' + (t.spark ? U.spark(t.spark, { w: 100, h: 28, sw: 1.5 }) : '') + '</td><td><div class="act">' + UI.star('t', t.id, 13) + UI.copyBtn(t) + '</div></td></tr>').join('') + '</tbody></table></div>' + more;
     return '<div class="tbl-w"><table class="tbl tr-t"><thead><tr><th class="l">#</th>' + th('name', 'trader', true) + th('pnl', 'realized 30d') + th('upnl', 'upnl', false, 'unrealized: their open positions at the last saved price') + th('roi', 'roi') + th('win', 'win rate') + th('hold', 'holds') + th('trades', 'trades') + th('bags', 'bags') + th('vol', 'volume') + th('copiers', 'copiers', false, 'people copying them on copy, fomo’s copy app') + '<th></th></tr></thead><tbody>' +
       shown.map((t, i) => '<tr data-href="' + UI.tHref(t) + '"><td class="rk">' + (i + 1) + '</td><td class="l">' + whoT(t) + '</td><td class="num ' + U.cls(t.pnl[30]) + '"><b>' + U.usd(t.pnl[30], { sign: true }) + '</b></td><td class="num ' + U.cls(t.upnl) + '">' + U.usd(t.upnl, { sign: true }) + '</td><td class="num ' + U.cls(t.roi[30]) + '">' + (t.roi[30] == null ? '' : U.roi(t.roi[30])) + '</td><td class="num">' + (t.win == null ? '' : t.win + '%') + '</td>' +
         '<td>' + (t.holdMin == null ? '' : U.hold(t.holdMin)) + '</td><td class="num">' + U.int(t.trades) + '</td><td class="num">' + U.int(t.bags) + '</td><td class="num dim">' + U.usd(t.vol) + '</td><td class="num">' + U.count(t.copiers) + '</td><td><div class="act">' + UI.star('t', t.id, 13) + UI.copyBtn(t) + '</div></td></tr>').join('') + '</tbody></table></div>' + more;
@@ -584,11 +603,14 @@
     if (t.trades != null) facts.push('<b>' + U.int(t.trades) + '</b> closed');
     if (t.holdMin != null) facts.push('<b>' + U.hold(t.holdMin) + '</b> median hold');
     if (t.rank >= 0) facts.push('<b>#' + (t.rank + 1) + '</b> on fomo, 30d');
-    const bot = live ? [['account value', U.usd(live.value)], ['available', U.usd(live.free), 'cash in the account']]
-      : [['still in tokens', t.upnl == null ? '—' : '<span class="' + U.cls(t.upnl) + '">' + U.usd(t.upnl, { sign: true }) + '</span>', 'unrealised'], ['roi 30d', t.roi[30] == null ? '—' : '<span class="' + U.cls(t.roi[30]) + '">' + U.roi(t.roi[30]) + '</span>'], ['win rate', t.win == null ? '—' : t.win + '%'], ['volume', U.usd(t.vol)], ['bags', U.int(t.bags)]];
+    if (t.kind === 'perps' && t.hlRank < 1e9) facts.push('<b>#' + (t.hlRank + 1) + '</b> on hyperliquid, 30d');
+    if (t.kind === 'perps' && t.style) facts.push('<b>' + e(t.style) + '</b>');
+    const hlx = t.kind === 'perps' ? [['score', t.score == null ? '—' : t.score + '<small class="dim">/100</small>'], ['roi 30d', t.roi[30] == null ? '—' : '<span class="' + U.cls(t.roi[30]) + '">' + U.roi(t.roi[30]) + '</span>', 'deposits left out'], ['win rate', t.win == null ? '—' : t.win + '%']] : [];
+    const bot = live ? [['account value', U.usd(live.value)], ['available', U.usd(live.free), 'cash in the account']].concat(hlx)
+      : t.kind === 'perps' ? [['account value', t.equity == null ? '—' : U.usd(t.equity), 'on the snapshot']].concat(hlx) : [['still in tokens', t.upnl == null ? '—' : '<span class="' + U.cls(t.upnl) + '">' + U.usd(t.upnl, { sign: true }) + '</span>', 'unrealised'], ['roi 30d', t.roi[30] == null ? '—' : '<span class="' + U.cls(t.roi[30]) + '">' + U.roi(t.roi[30]) + '</span>'], ['win rate', t.win == null ? '—' : t.win + '%'], ['volume', U.usd(t.vol)], ['bags', U.int(t.bags)]];
     return '<section class="tp-hero"' + (t.glow ? ' style="--tg:' + e(t.glow) + '"' : '') + '><div class="tp-glow"></div>' + curve +
       '<div class="tp-top"><div class="tp-id"><span class="tp-av">' + U.av(t.id, 96, true) + '<span class="tp-avb">' + U.marks(t.venues, 22) + '</span></span><div style="min-width:0"><div class="row tp-nm"><h1 class="ell">' + e(UI.tName(t)) + '</h1>' + UI.star('t', t.id, 16, 'ibtn') + '</div>' +
-      '<div class="row tp-facts">' + t.venues.map((v) => '<span class="tp-ven">' + U.vi(v, 14) + VN[v] + '</span>').join('') + facts.map((f) => '<span>' + f + '</span>').join('') +
+      '<div class="row tp-facts">' + (t.kind === 'perps' ? hlTags(t, 4) : '') + t.venues.map((v) => '<span class="tp-ven">' + U.vi(v, 14) + VN[v] + '</span>').join('') + facts.map((f) => '<span>' + f + '</span>').join('') +
       (t.handle ? '<a class="lnk" href="https://x.com/' + encodeURIComponent(t.handle) + '" target="_blank" rel="noopener">@' + e(t.handle) + '</a>' : '') + '</div></div></div>' +
       '<div class="tp-pn"><div class="row tp-per"><span>' + (t.kind === 'perps' ? 'pnl' : 'realized pnl') + ' · ' + ({ '24H': 'last 24 hours', '7D': 'last 7 days', '30D': 'last 30 days', ALL: 'all time' })[cur] + '</span>' +
       '<div class="tp-pseg">' + pers.map((k) => '<button type="button" data-h="tpPer" data-v="' + k + '" class="' + (k === cur ? 'on' : '') + '">' + k + '</button>').join('') + '</div></div>' +
@@ -626,9 +648,10 @@
       ['best call', tops[0] ? e(tops[0].sub) + ' ' + U.usd(tops[0].usd, { sign: true }) : null], ['copiers', t.copiers == null ? null : U.count(t.copiers)]]);
     return topRow(tops) + '<div class="tp-g2">' + pos + '<div class="tp-col">' + thesesCard(t) + act + '</div></div>' + circleCard(t) + ds;
   }
-  function hlBody(t, L) {
-    if (!L) return '<div class="tp-g2"><section class="tp-card"><p class="tp-none">loading this wallet from hyperliquid…</p></section><section class="tp-card"></section></div>';
-    if (L.err) return '<section class="tp-card"><p class="tp-none">couldn’t reach hyperliquid right now (' + e(L.err) + '). <a class="lnk" href="' + e(t.src) + '" target="_blank" rel="noopener">open the wallet on the explorer ↗</a></p></section>';
+  function hlBody(t, L, H) {
+    const deep = H && !H.err ? hlDeep(t, H) : t.full && !H ? '<section class="tp-card"><p class="tp-none">loading their copy.top read…</p></section>' : '';
+    if (!L) return '<div class="tp-g2"><section class="tp-card"><p class="tp-none">loading this wallet from hyperliquid…</p></section><section class="tp-card"></section></div>' + deep;
+    if (L.err) return '<section class="tp-card"><p class="tp-none">couldn’t reach hyperliquid right now (' + e(L.err) + '). <a class="lnk" href="' + e(t.src) + '" target="_blank" rel="noopener">open the wallet on the explorer ↗</a></p></section>' + deep;
     const st = S.tpv || (S.tpv = { sort: 'size', act: 'all' });
     const icon = (coin) => { const c = tokOf(coin); return c ? U.tl(c, 22, true) : '<span class="tp-ci">' + e(coin.slice(0, 1)) + '</span>'; };
     const tops = L.fills.filter((f) => f.pnl > 0).sort((a, b) => b.pnl - a.pnl).map((f) => ({ k: 'top trade', sub: f.coin, usd: f.pnl, pct: null, icon: icon(f.coin) }));
@@ -646,11 +669,55 @@
     const money = L.ledger.length ? '<section class="tp-card tpm"><div class="row tp-ch"><h3>money in &amp; out</h3><span class="dim">last 6 months</span></div><div class="tp-mio"><span class="up num">+' + U.usd(inn) + ' in</span><span class="down num">−' + U.usd(out) + ' out</span></div>' +
       L.ledger.slice(0, 8).map((x) => '<div class="tp-pos"><span class="tp-ci">' + (x.type === 'deposit' ? '↓' : '↑') + '</span><div class="tp-pl"><b>' + (x.type === 'deposit' ? 'deposit' : 'withdrawal') + '</b><small>' + U.ago(x.t) + '</small></div><div class="tp-pr"><b class="num ' + (x.type === 'deposit' ? 'up' : 'down') + '">' + (x.type === 'deposit' ? '+' : '−') + U.usd(Math.abs(x.usd)) + '</b></div></div>').join('') + '</section>' : '';
     const ct = closedTrades(L.fills), won = ct.filter((x) => x.pnl > 0).length, sorted = ct.slice().sort((a, b) => b.pnl - a.pnl);
-    const cal = calCard(ct), ends = endsCard(ct);
+    const dc = H && !H.err && H.deep && H.deep.cal && H.deep.cal.length ? H.deep.cal.filter((c) => c[2] || c[1]).map((c) => ({ t: new Date(c[0] + 'T12:00:00').getTime(), pnl: c[1] })) : null;
+    const cal = calCard(dc || ct), ends = H && !H.err && H.deep ? '' : endsCard(ct);
     const ds = deepStats([['account value', U.usd(L.value)], ['available', U.usd(L.free)], ['trades closed', ct.length ? U.int(ct.length) : null, 'in their recent fills'], ['win rate', ct.length ? Math.round(won / ct.length * 100) + '%' : null, ct.length ? won + ' won · ' + (ct.length - won) + ' lost' : ''],
       ['best trade', sorted[0] && sorted[0].pnl > 0 ? e(sorted[0].coin) + ' ' + U.usd(sorted[0].pnl, { sign: true }) : null], ['worst trade', sorted.length && sorted[sorted.length - 1].pnl < 0 ? e(sorted[sorted.length - 1].coin) + ' ' + U.usd(sorted[sorted.length - 1].pnl, { sign: true }) : null],
       ['markets traded', new Set(L.fills.map((f) => f.coin)).size || null], ['open positions', L.positions.length]]);
-    return topRow(tops) + '<div class="tp-g2">' + pos + '<div class="tp-col">' + act + money + '</div></div>' + (cal || ends ? '<div class="tp-g2 tp-g2e">' + (cal || '<div></div>') + (ends || '<div></div>') + '</div>' : '') + ds;
+    return topRow(tops) + '<div class="tp-g2">' + pos + '<div class="tp-col">' + act + money + '</div></div>' + (cal || ends ? '<div class="tp-g2 tp-g2e">' + (cal || '<div></div>') + (ends || '<div></div>') + '</div>' : '') + deep + ds;
+  }
+  // ---- a hyperliquid wallet's copy.top read, saved in the repo (terminal/hl/<address>.json, tools/copytop/hl_build.py)
+  const HLB = [['lt5', '≤ −5%', '#C94B4E'], ['m5', '−5 to −1%', '#E07B7D'], ['m1', '−1 to 0%', '#E8A3A3'], ['p1', '0 to +1%', '#9EDCC0'], ['p5', '+1 to +5%', '#4fd18f'], ['gt5', '≥ +5%', '#2fbf78']];
+  const PARTS = [['performance', 'performance'], ['regularity', 'regularity'], ['risk', 'risk'], ['copyability', 'how copyable'], ['activity', 'activity']], PC = ['#8f8dff', '#5b9cf5', '#3fbf7f', '#c9a14a', '#e0794f'];
+  const pc1 = (v) => (v == null ? null : Math.round(v * 100) + '%');
+  const kv = (rows) => '<div class="tdeep-g">' + rows.filter((r) => r[1] != null).map((r) => '<div><span>' + r[0] + '</span><b class="num">' + r[1] + '</b>' + (r[2] ? '<small>' + r[2] + '</small>' : '') + '</div>').join('') + '</div>';
+  function hlDeep(t, H) {
+    const m = H.m || {}, D2 = H.deep || null, P2 = H.parts || null, W = H.win || {};
+    let h = '';
+    if (P2 || t.score != null) {
+      h += '<section class="tp-card hl-sc"><div class="row tp-ch"><h3>copy.top score</h3><span class="dim">out of 100: risk, regularity, performance, how copyable, activity</span></div><div class="row hl-sc-r">' + scoreG(m.score != null ? m.score : t.score, 84) +
+        (P2 ? '<div class="hl-sc-b"><div class="hl-sc-bar">' + PARTS.map((p, i) => (P2[p[0]] > 0 ? '<i style="width:' + P2[p[0]] + '%;background:' + PC[i] + '" title="' + p[1] + ' ' + P2[p[0]] + '"></i>' : '')).join('') + '</div>' +
+          '<div class="hl-sc-k">' + PARTS.map((p, i) => '<span><i class="dot" style="background:' + PC[i] + '"></i>' + p[1] + ' <b class="num">' + (P2[p[0]] == null ? '—' : P2[p[0]]) + '</b></span>').join('') + '</div>' + (P2.thin ? '<p class="tpf-n">few trades so far, so the score leans on less data.</p>' : '') + '</div>' : '') + '</div></section>';
+    }
+    const k = [['profit factor', m.profitFactor == null ? null : (+m.profitFactor).toFixed(2), 'won over lost, capped at 10'], ['max drawdown', m.maxDd30dPct == null ? null : Math.round(m.maxDd30dPct) + '%', m.currentDdPct > .05 ? Math.round(m.currentDdPct) + '% below the peak now' : 'last 30 days'],
+      ['median hold', m.medianHoldMin == null ? null : U.hold(m.medianHoldMin)], ['leverage', m.leverageUsual == null ? null : (+m.leverageUsual).toFixed(1) + '×', m.leveragePeak ? 'peak ' + (+m.leveragePeak).toFixed(1) + '×' : ''],
+      ['long share', pc1(m.longShare), 'of what they trade'], ['trades a day', m.tradesPerDay == null ? null : (+m.tradesPerDay).toFixed(1)], ['avg trade', m.avgTradeUsd == null ? null : U.usd(m.avgTradeUsd)], ['roi 7d', m.roi7d == null ? null : U.roi(m.roi7d * 100)],
+      ['pnl 7d', W['7d'] ? U.usd(W['7d'].pnl, { sign: true }) : null], ['pnl all time', W.all ? U.usd(W.all.pnl, { sign: true }) : null], ['volume 30d', W['30d'] ? U.usd(W['30d'].vol) : null], ['taker', pc1(m.takerRatio), 'of fills that take liquidity']];
+    if (k.some((r) => r[1] != null)) h += '<section class="tp-card"><div class="row tp-ch"><h3>how they trade</h3><span class="dim tp-src"><i class="dot"></i>from copy.top</span></div>' + kv(k) + '</section>';
+    if (!D2) return h;
+    const T2 = D2.tot || {}, ic = (c) => '<span class="tl" style="width:22px;height:22px"><span class="tl-i"><img src="' + D.perpLogo(c) + '" alt="" loading="lazy" onerror="this.parentNode.textContent=\'' + e(String(c).slice(0, 1)) + '\'"></span></span>';
+    const sd = D2.sides || {}, lg = sd.long || {}, sh = sd.short || {};
+    h += '<section class="tp-card"><div class="row tp-ch"><h3>last ' + ((D2.cov && D2.cov.days) || 60) + ' days</h3><span class="dim">' + U.int(T2.closed) + ' closed · ' + U.int(T2.won) + ' won · ' + U.int(T2.lost) + ' lost</span></div>' +
+      kv([['net', T2.net == null ? null : '<span class="' + U.cls(T2.net) + '">' + U.usd(T2.net, { sign: true }) + '</span>', 'after fees and funding'], ['fees', T2.fees == null ? null : U.usd(T2.fees)], ['funding', T2.funding == null ? null : U.usd(T2.funding, { sign: true })], ['volume', T2.volume == null ? null : U.usd(T2.volume)],
+        ['longs', lg.closed ? '<span class="' + U.cls(lg.net) + '">' + U.usd(lg.net, { sign: true }) + '</span>' : null, lg.closed ? lg.won + ' of ' + lg.closed + ' won' : ''], ['shorts', sh.closed ? '<span class="' + U.cls(sh.net) + '">' + U.usd(sh.net, { sign: true }) + '</span>' : null, sh.closed ? sh.won + ' of ' + sh.closed + ' won' : '']]) + '</section>';
+    const E2 = D2.ends, bk = E2 && E2.buckets ? E2.buckets : [], mx = Math.max.apply(null, bk.map((b) => b.n).concat(1)), ex = E2 && E2.exits;
+    if (bk.some((b) => b.n)) h += '<section class="tp-card tend"><div class="row tp-ch"><h3>how trades end</h3><span class="dim">' + (E2.winRate == null ? '' : Math.round(E2.winRate * 100) + '% won') + (E2.medianHoldMin != null ? ' · ' + U.hold(E2.medianHoldMin) + ' median hold' : '') + '</span></div><div class="tend-g">' +
+      HLB.map((b) => { const n = (bk.find((x) => x.key === b[0]) || {}).n || 0; return '<div class="tend-c" title="' + b[1] + ' · ' + n + ' trade' + (n === 1 ? '' : 's') + '"><b class="num">' + n + '</b><i style="height:' + (n ? Math.max(2, n / mx * 100) : 0) + '%;background:' + b[2] + '"></i><span>' + b[1] + '</span></div>'; }).join('') +
+      '</div><p class="tpf-n">return on the position’s size.' + (ex ? ' exits: ' + [['tp', 'take profit'], ['sl', 'stop loss'], ['hand', 'by hand'], ['liq', 'liquidated'], ['flip', 'flipped']].filter((x) => ex[x[0]]).map((x) => ex[x[0]] + ' ' + x[1]).join(' · ') : '') + '</p></section>';
+    const mk = (D2.markets || []).slice().sort((a, b) => Math.abs(b.net || 0) - Math.abs(a.net || 0));
+    if (mk.length) h += '<section class="tp-card"><div class="row tp-ch"><h3>markets <span class="dim">' + mk.length + '</span></h3></div><div class="tbl-w tp-tw"><table class="tbl"><thead><tr><th class="l">market</th><th>closed</th><th>won</th><th>net</th><th>long</th><th>short</th><th>volume</th></tr></thead><tbody>' +
+      mk.slice(0, S.hlMk || 10).map((x) => '<tr><td class="l"><span class="row" style="gap:8px">' + ic(x.coin) + '<b>' + e(x.coin) + '</b></span></td><td class="num">' + U.int(x.closed) + '</td><td class="num">' + U.int(x.won) + '</td><td class="num ' + U.cls(x.net) + '"><b>' + U.usd(x.net, { sign: true }) + '</b></td>' +
+        '<td class="num ' + U.cls(x.long && x.long.net) + '">' + (x.long && x.long.closed ? U.usd(x.long.net, { sign: true }) : '<span class="fade">—</span>') + '</td><td class="num ' + U.cls(x.short && x.short.net) + '">' + (x.short && x.short.closed ? U.usd(x.short.net, { sign: true }) : '<span class="fade">—</span>') + '</td><td class="num dim">' + U.usd(x.volume) + '</td></tr>').join('') + '</tbody></table></div>' +
+      (mk.length > (S.hlMk || 10) ? '<button type="button" class="tp-more" data-h="hlMk">show all ' + mk.length + '</button>' : '') + '</section>';
+    const rc = D2.recent || [];
+    if (rc.length) h += '<section class="tp-card"><div class="row tp-ch"><h3>closed trades <span class="dim">' + rc.length + '</span></h3><span class="dim tp-src"><i class="dot"></i>from copy.top</span></div><div class="tbl-w tp-tw"><table class="tbl"><thead><tr><th class="l">market</th><th class="l">side</th><th>entry → exit</th><th>size</th><th>net</th><th>return</th><th>held</th><th class="l">exit</th><th>closed</th></tr></thead><tbody>' +
+      rc.slice(0, S.hlRc || 12).map((x) => '<tr><td class="l"><span class="row" style="gap:8px">' + ic(x.coin) + '<b>' + e(x.coin) + '</b></span></td><td class="l"><span class="tp-act ' + (x.side === 'long' ? 'b' : 's') + '">' + e(x.side) + '</span></td><td class="num dim">' + U.price(x.entryPx) + ' → ' + U.price(x.exitPx) + '</td><td class="num">' + U.usd(x.maxUsd) + '</td>' +
+        '<td class="num ' + U.cls(x.net) + '"><b>' + U.usd(x.net, { sign: true }) + '</b></td><td class="num ' + U.cls(x.ret) + '">' + (x.ret == null ? '—' : U.pct(x.ret * 100)) + '</td><td class="num dim">' + U.hold(x.holdMin) + '</td><td class="l dim">' + e(({ tp: 'take profit', sl: 'stop loss', hand: 'by hand', liq: 'liquidated', flip: 'flipped' })[x.exit] || x.exit || '') + '</td><td class="num dim">' + U.ago(x.closedAt) + '</td></tr>').join('') + '</tbody></table></div>' +
+      (rc.length > (S.hlRc || 12) ? '<button type="button" class="tp-more" data-h="hlRc">show more</button>' : '') + '</section>';
+    const mo = D2.money;
+    if (mo && mo.rows && mo.rows.length) h += '<section class="tp-card tpm"><div class="row tp-ch"><h3>money in &amp; out</h3><span class="dim">since ' + U.day(new Date(mo.since)) + '</span></div>' +
+      mo.rows.slice(0, 8).map((x) => '<div class="tp-pos"><span class="tp-ci">⇄</span><div class="tp-pl"><b class="mono">' + e(U.short(x.cp)) + '</b><small>' + U.int(x.n) + ' transfer' + (x.n === 1 ? '' : 's') + (x.last ? ' · last ' + U.ago(x.last) + ' ago' : '') + '</small></div><div class="tp-pr">' + (x.in ? '<b class="num up">+' + U.usd(x.in) + '</b>' : '') + (x.out ? '<b class="num down">−' + U.usd(x.out) + '</b>' : '') + '</div></div>').join('') + '</section>';
+    return h;
   }
   // ---- realized by day, how trades end, who trades with them, theses & calls, deep stats
   const ymd = (d) => d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();
@@ -904,8 +971,8 @@
       const L = t.kind === 'perps' ? (S.tpLive && S.tpLive.id === t.id ? S.tpLive.d : null) : null;
       const F = t.kind !== 'perps' && t.full ? D.traderFull(t.id) : null, full = F && !F.err;
       const wait = t.full && !F ? '<div class="tp-g2"><section class="tp-card"><p class="tp-none">loading their trades from the snapshot…</p></section><section class="tp-card"></section></div>' : null;
-      return '<div class="page tp"><div class="row tp-back"><a class="backarrow" href="/terminal/traders" data-link aria-label="back"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m10 3-5 5 5 5"/></svg></a><span class="sp"></span>' + (full ? '<a class="btn ghost sm" href="https://copy.top/traders/' + encodeURIComponent(F.h || t.slug) + '" target="_blank" rel="noopener">on copy.top ↗</a>' : '<a class="btn ghost sm" href="' + e(t.src) + '" target="_blank" rel="noopener">' + (t.kind === 'perps' ? 'explorer' : 'on fomo.family') + ' ↗</a>') + '</div>' +
-        '<div class="tp-grid"><div class="tp-main">' + (full ? fullHero(t, F) + fullBody(t, F) : trHero(t, L && !L.err ? L : null) + (t.kind === 'perps' ? hlBody(t, L) : wait || spotBody(t))) + '</div>' +
+      return '<div class="page tp"><div class="row tp-back"><a class="backarrow" href="/terminal/traders" data-link aria-label="back"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m10 3-5 5 5 5"/></svg></a><span class="sp"></span>' + (full ? '<a class="btn ghost sm" href="https://copy.top/traders/' + encodeURIComponent(F.h || t.slug) + '" target="_blank" rel="noopener">on copy.top ↗</a>' : (t.kind === 'perps' && t.full ? '<a class="btn ghost sm" href="https://copy.top/t/hl/' + e(t.addr) + '" target="_blank" rel="noopener">on copy.top ↗</a>' : '') + '<a class="btn ghost sm" href="' + e(t.src) + '" target="_blank" rel="noopener">' + (t.kind === 'perps' ? 'explorer' : 'on fomo.family') + ' ↗</a>') + '</div>' +
+        '<div class="tp-grid"><div class="tp-main">' + (full ? fullHero(t, F) + fullBody(t, F) : trHero(t, L && !L.err ? L : null) + (t.kind === 'perps' ? hlBody(t, L, D.hlFull(t.addr)) : wait || spotBody(t))) + '</div>' +
         '<aside class="tp-side">' + copyPanel(t) + askBox(t) + (full ? fullFair(F) : fairPlay(t, L && !L.err ? L : null)) + '</aside></div></div>';
     },
     mount(root, p) {
@@ -914,11 +981,14 @@
       if (t.kind === 'perps' && !(S.tpLive && S.tpLive.id === t.id && S.tpLive.d)) {
         D.hlTrader(t.addr).then((d) => { S.tpLive = { id: t.id, d }; }, (err) => { S.tpLive = { id: t.id, d: { err: String(err && err.message || err).slice(0, 60) } }; }).then(() => { if (location.pathname.indexOf(encodeURIComponent(t.id)) >= 0 || location.pathname.indexOf(t.id) >= 0) re(); });
       }
+      if (t.kind === 'perps' && t.full && !D.hlFull(t.addr)) D.loadHl(t.addr).then(() => { if (location.pathname.indexOf(t.addr) >= 0) re(); });
       if (t.kind !== 'perps' && t.full && !D.traderFull(t.id)) D.loadFull(t.id).then(() => { if (location.pathname.indexOf(encodeURIComponent(t.id)) >= 0 || location.pathname.indexOf(t.id) >= 0) re(); });
       S.tpv = S.tpv || { sort: 'size', act: 'all' };
       const c = tpcDraft(t);
       Object.assign(UI.h, {
         tpPer(v) { S.tpPer = v; re(); },
+        hlMk() { S.hlMk = 1e3; re(); },
+        hlRc() { S.hlRc = (S.hlRc || 12) + 25; re(); },
         tpSort(v) { S.tpv.sort = v; S.tpPN = 25; re(); },
         tpPst(v) { S.tpv.pst = v; S.tpv.sort = v === 'open' ? 'size' : 'date'; S.tpPN = 25; re(); },
         tpPMore() { S.tpPN = (S.tpPN || 25) + 50; re(); },

@@ -43,12 +43,19 @@
   const ordKey = (t) => (t.rank >= 0 ? -1e15 + t.rank : t.pnl[30] != null ? -t.pnl[30] : 1e15);
   D.traders.sort((a, b) => ordKey(a) - ordKey(b) || a.name.localeCompare(b.name));
   (S.hl || []).forEach((r) => {
+    // the copy.top hyperliquid board (tools/copytop/hl_build.py): score, tags, style and markets as copy.top shows them
     const t = { id: 'hl/' + r.addr, addr: r.addr, name: U.short(r.addr), venues: ['hyperliquid'], chains: ['hyperliquid'], kind: 'perps',
-      pnl: { 7: null, 30: nz(r.pnl30), all: null }, roi: { 7: null, 30: nz(r.roi30), all: null }, win: null, equity: null, style: null, tags: [], coins: [],
-      copiers: null, upnl: null, trades: null, holdMin: null, pfp: r.pfp, src: 'https://app.hyperliquid.xyz/explorer/address/' + r.addr, snap: true };
+      pnl: { 7: nz(r.pnl7), 30: nz(r.pnl30), all: nz(r.pnlAll) }, roi: { 7: null, 30: nz(r.roi30), all: null }, win: nz(r.win), equity: nz(r.equity), score: nz(r.score), style: r.style || null,
+      tags: r.tags || [], mk: r.mk || [], coins: (r.mk || []).map((x) => x[0]), spark: r.spark || null, hlRank: r.rank == null ? 1e9 : r.rank, master: r.master || null,
+      copiers: null, upnl: null, trades: nz(r.trades), holdMin: nz(r.holdMin), pfp: r.pfp, src: 'https://app.hyperliquid.xyz/explorer/address/' + r.addr, snap: true, full: !!r.full };
     D.hl.push(t); D.PF[t.id] = t;
   });
-  D.hl.sort((a, b) => (b.pnl[30] || 0) - (a.pnl[30] || 0));
+  D.hl.sort((a, b) => a.hlRank - b.hlRank || (b.pnl[30] || 0) - (a.pnl[30] || 0));
+  // a wallet's copy.top profile, saved in the repo (terminal/hl/<address>.json)
+  const HF = {};
+  D.hlFull = (addr) => HF[addr] || null;
+  D.loadHl = (addr) => HF[addr] && !HF[addr].err ? Promise.resolve(HF[addr]) : fetch('/terminal/hl/' + addr + '.json', { cache: 'force-cache' }).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then((d) => (HF[addr] = d), (err) => (HF[addr] = { err: String(err && err.message || err) }));
   // one hyperliquid wallet, live from the public info api: positions, fills, pnl history, deposits and withdrawals
   const HLC = {};
   D.hlTrader = (addr) => {
