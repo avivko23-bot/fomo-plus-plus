@@ -163,12 +163,10 @@
     if (A === undefined) return pick + '<div class="dp-addr dp-load"><div class="spin"></div><b>getting your deposit address…</b><span class="dim">from fomo+ secure storage</span></div>';
     if (!A || A.err) return pick + '<div class="dp-addr dp-load"><b>' + (A && A.err ? 'couldn’t load your deposit address' : 'no ' + e(c.n) + ' deposits yet') + '</b><span class="dim">' + (A && A.err ? e(A.err) + ' · close this window and try again.' : 'pick another network for now.') + '</span></div>';
     const addr = A.address, shared = !!A.shared;
-    const sent = !st.sentForm ? '<button type="button" class="btn ghost lg dp-block" data-sent>i’ve sent the funds</button><span class="dim dp-center">' + (shared ? 'tell us once sent · you’ll paste the transaction hash so we can credit you' : 'tell us once sent · arrivals are announced for the next 6 hours') + '</span>'
-      : '<form class="dp-txf" data-txf><label class="dim" for="dpTx">paste the transaction hash</label><input id="dpTx" autocomplete="off" spellcheck="false" placeholder="' + (c.vm === 'sol' ? 'e.g. 5hY…k3Q' : '0x…') + '"><button type="submit" class="btn lg dp-block dp-white">confirm deposit</button><span class="dim dp-center" id="dpTxMsg">your wallet or exchange shows it after sending</span></form>';
     return pick + '<div class="dp-addr"><div class="row dp-top">' + qr(addr, LG[c.id]) + '<div class="dp-t"><span class="dp-big">' + ic(TK[k.s], 46) + '<span class="dp-bigb">' + ic(LG[c.id], 20) + '</span></span><b>send ' + k.s + ' on ' + c.n + '</b><span class="dim">to the address below · ' + c.n + ' network only</span></div></div>' +
       '<div class="dp-line"></div><span class="dim">to</span><span class="dp-mono">' + e(addr) + '</span>' + (A.memo ? '<span class="dim">memo / tag (required)</span><span class="dp-mono">' + e(A.memo) + '</span>' : '') +
       '<button type="button" class="btn ghost dp-block" data-copyaddr="' + e(addr) + '">' + U.copyIc + 'copy address</button>' +
-      '</div>' + sent + '<div id="depWatch" class="dp-watch"></div>';
+      '</div>' + '<div id="depWatch" class="dp-watch"></div>';
   }
   // how-to-buy-sol video, as a sheet over the deposit window
   function sheet(m, html) {
