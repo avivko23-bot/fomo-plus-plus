@@ -43,7 +43,9 @@ export default async (req) => {
   if (prev) return json(prev.user === sub ? 200 : 409, prev.user === sub ? { ok: true, again: true } : { error: 'this transaction was already claimed' });
 
   const rec = {
+    // the Privy account is the owner: every login method linked to it (email, google, wallet…) lands on the same sub
     user: sub, email: typeof b.email === 'string' ? b.email.slice(0, 200) : null,
+    method: typeof b.method === 'string' ? b.method.slice(0, 30) : null, handle: typeof b.handle === 'string' ? b.handle.slice(0, 100) : null,
     chain: b.chain, coin: b.coin, amount: Number.isFinite(+b.amount) ? +b.amount : null, // amount as the browser read it on-chain; re-check before crediting
     tx, address: String(b.address || '').slice(0, 100), at: new Date().toISOString(), credited: false
   };
