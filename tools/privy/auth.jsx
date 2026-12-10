@@ -1,6 +1,6 @@
 /* Fomo+ terminal · Privy auth bridge.
    Mounts Privy (React) off-screen and exposes a tiny plain-JS API on window.FomoAuth, so the vanilla
-   terminal can drive Google / Apple / email login with its own buttons and open Privy's wallet modal.
+   terminal can drive Google / Discord / Telegram / email / SMS login with its own buttons and open Privy's wallet modal.
    Only the public App ID lives here. The App Secret is server-side only and must never be bundled. */
 import React, { useEffect, useRef } from 'react';
 import { createRoot } from 'react-dom/client';
@@ -61,7 +61,7 @@ function Bridge() {
 }
 
 const config = {
-  loginMethods: ['email', 'sms', 'google', 'apple', 'discord', 'telegram', 'wallet'],
+  loginMethods: ['email', 'sms', 'google', 'discord', 'telegram', 'wallet'],
   appearance: {
     theme: 'dark', accentColor: '#5b5df2', logo: location.origin + '/logo/icon-192.png', landingHeader: 'log in or sign up',
     walletList: ['phantom', 'metamask', 'solflare'], walletChainType: 'ethereum-and-solana', showWalletLoginFirst: true

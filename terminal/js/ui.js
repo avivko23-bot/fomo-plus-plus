@@ -111,7 +111,6 @@
     const pk = (res && res.publicKey) || p.publicKey;
     return pk && pk.toString();
   }
-  const AP = '<svg viewBox="0 0 24 24"><path fill="currentColor" d="M16.4 12.6c0-2.4 2-3.6 2.1-3.7a4.6 4.6 0 0 0-3.6-1.9c-1.5-.2-3 .9-3.8.9-.8 0-2-.9-3.3-.9a4.9 4.9 0 0 0-4.1 2.5c-1.8 3-.5 7.6 1.2 10.1.9 1.2 1.9 2.6 3.2 2.5 1.3 0 1.8-.8 3.3-.8s2 .8 3.3.8c1.4 0 2.3-1.2 3.1-2.5a11 11 0 0 0 1.4-2.9 4.4 4.4 0 0 1-2.8-4.1zM14 5.4A4.4 4.4 0 0 0 15 2a4.5 4.5 0 0 0-2.9 1.5 4.2 4.2 0 0 0-1.1 3.2A3.7 3.7 0 0 0 14 5.4z"/></svg>';
   const GO = '<svg viewBox="0 0 24 24"><path fill="#4285f4" d="M22.6 12.3c0-.8-.1-1.5-.2-2.2H12v4.2h5.9a5 5 0 0 1-2.2 3.3v2.7h3.6c2.1-1.9 3.3-4.8 3.3-8z"/><path fill="#34a853" d="M12 23c3 0 5.5-1 7.3-2.7l-3.6-2.7c-1 .7-2.2 1.1-3.7 1.1-2.9 0-5.3-1.9-6.2-4.5H2.1v2.8A11 11 0 0 0 12 23z"/><path fill="#fbbc05" d="M5.8 14.2a6.6 6.6 0 0 1 0-4.3V7.1H2.1a11 11 0 0 0 0 9.9z"/><path fill="#ea4335" d="M12 5.4c1.6 0 3.1.6 4.2 1.7l3.2-3.2A11 11 0 0 0 2.1 7.1l3.7 2.8C6.7 7.3 9.1 5.4 12 5.4z"/></svg>';
   const MAIL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3.5" y="5.5" width="17" height="13" rx="2.5"/><path d="m4.5 7 7.5 6 7.5-6"/></svg>';
   const TGI = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="#2aabee"/><path fill="#fff" d="m5.4 11.7 11.6-4.5c.5-.2 1 .1.8.9l-2 9.3c-.1.7-.5.8-1.1.5l-3-2.2-1.5 1.4c-.2.2-.3.3-.6.3l.2-3.1 5.6-5c.2-.2 0-.3-.4-.1l-6.9 4.3-3-.9c-.6-.2-.6-.7.3-.9z"/></svg>';
@@ -164,8 +163,7 @@
     const codeHead = () => kind === 'sms' ? PH_I : MAIL;
     const steps = {
       home: () => '<div class="mhead"><img class="mlogo-s" src="/logo/mark.svg" alt=""><b>fomo+</b></div><h2 class="lg-h">copy the best.<br><em>never miss out.</em></h2><p class="lead">the leaders you follow, copied to the second. discovery, copies and portfolio in one place.</p>' +
-        '<div class="lopts wh"><button type="button" class="lopt" data-oauth="apple"><span class="ic">' + AP + '</span>Continue with Apple</button>' +
-        '<button type="button" class="lopt" data-tg><span class="ic">' + TGI + '</span>continue with telegram</button>' +
+        '<div class="lopts wh"><button type="button" class="lopt" data-tg><span class="ic">' + TGI + '</span>continue with telegram</button>' +
         '<button type="button" class="lopt" data-oauth="google"><span class="ic">' + GO + '</span>continue with google</button>' +
         '<button type="button" class="lopt" data-wallet><span class="ic">' + WIC + '</span>continue with a wallet</button></div>' +
         '<div class="lor"><span>or</span></div><div class="lmini"><button type="button" data-step="email"><span class="ic">' + MAIL + '</span>email</button><button type="button" data-step="sms"><span class="ic">' + PH_I + '</span>phone</button><button type="button" data-oauth="discord"><span class="ic">' + DC + '</span>discord</button></div>' +
