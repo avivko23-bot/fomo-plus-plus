@@ -122,3 +122,9 @@ footer { margin: clamp(8px, 1.1vw, 16px) clamp(8px, 1.1vw, 16px) 0; padding: cla
 article pre { background: var(--ink); color: #d7dbf5; border-radius: 16px; padding: 18px 20px; overflow: auto; } article pre code { background: none; color: inherit; padding: 0; }
 article h2:first-child { margin-top: 0; } article b { color: var(--ink); }
 div.row:hover { transform: none; box-shadow: 0 0 0 1px var(--ln); }
+.row.lgr { display: flex; align-items: center; gap: 16px; }
+.row.lgr .rt { min-width: 0; flex: 1; }
+.lg { flex: none; display: grid; place-items: center; border-radius: 10px; overflow: hidden; box-shadow: 0 1px 2px rgba(0,0,0,.12), inset 0 0 0 1px rgba(255,255,255,.08); }
+.lg > img, .lg > svg { width: 100%; height: 100%; display: block; }
+.lg.mono { color: #fff; font: 700 16px/1 var(--sans); letter-spacing: -.02em; }
+.ven .lg.vl { border-radius: 50%; font-size: 11px; }

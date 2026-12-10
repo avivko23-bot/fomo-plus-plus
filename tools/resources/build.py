@@ -5,7 +5,7 @@ Pages are static HTML (good for search); the calculators and live tools run in /
 import html, json, os
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
-V = '1'  # cache-buster for resources.css / tools.js
+V = '2'  # cache-buster for resources.css / tools.js
 E = html.escape
 
 # ------------------------------------------------------------------ the tools
@@ -163,7 +163,7 @@ def hub():
 
 # ------------------------------------------------------------------ research
 VEN = {'fomo': ('fomo', '#ff5a3c'), 'pumpfun': ('pump.fun', '#22c55e'), 'hl': ('hyperliquid', '#0fbf9f'), 'pm': ('polymarket', '#2e5cff')}
-def ven(k): n, c = VEN[k]; return '<span class="ven"><i style="background:%s">%s</i>%s</span>' % (c, E(n[0]), E(n))
+def ven(k): n, c = VEN[k]; return '<span class="ven">%s%s</span>' % (logo(n, 24).replace('class="lg', 'class="lg vl'), E(n))
 STUDIES = [
   dict(v=['fomo', 'pumpfun'], title='how much of a memecoin trader\'s edge survives a copy',
        stats=[('copy slippage vs. the trader', 'median'), ('entries filled within one block', 'share'), ('trades still green after fees', 'share')],
@@ -201,7 +201,7 @@ FACTS = [
   ('sign in', 'email, phone, google, discord or telegram. no wallet connection and never a seed phrase.'),
   ('copy settings', 'amount per trade, a daily cap, stop loss and take profit, per trader.'),
   ('automatic execution', 'not live yet. your copy settings are saved today, and execution switches on with the fomo+ copy engine.'),
-  ('trader data', 'the trader board is sample data, marked as such, while the fomo+ indexer is finished. coin data is live.'),
+  ('trader data', 'a dated snapshot of the public fomo.family leaderboard: real traders, real names, the date shown on every page. coin prices refresh live from dexscreener.'),
   ('referrals', '3 levels: 15%, 10% and 5% of the fees friends pay, and 10% off fees for anyone who joins with a link.'),
 ]
 CATS = [
@@ -218,9 +218,20 @@ CATS = [
 ]
 ASK = ['who holds the money: you, or the app?', 'what exactly gets copied: buys only, or sells and size changes too?', 'how fast a copy lands after the trader, and what that costs in price.',
        'what the fees are on every trade, including priority fees.', 'whether the trader numbers are real, live and include losing trades.']
+# filled brand tiles: our own marks for the venues fomo+ reads, a brand-colour monogram for everyone else
+PF_SVG = '<svg viewBox="0 0 24 24"><rect width="24" height="24" fill="#0f1a12"/><g transform="rotate(-45 12 12)"><rect x="4" y="8.4" width="16" height="7.2" rx="3.6" fill="#fff"/><path d="M12 8.4h4.4a3.6 3.6 0 0 1 0 7.2H12z" fill="#53d38c"/></g></svg>'
+HL_SVG = '<svg viewBox="0 0 24 24"><rect width="24" height="24" fill="#0f2a27"/><path fill="#97fce4" d="M4 13c1.8-4.3 4.2-4.3 6-1.7 1.6 2.2 2.8 2.3 4.1.1 1.4-2.3 3.4-3.8 6-1.1-.7 3.7-3.5 5.1-5.7 2.8-1.5-1.6-2.6-1.9-4.1.1C8.1 16 5.3 15.9 4 13z"/></svg>'
+PM_SVG = '<svg viewBox="0 0 24 24"><rect width="24" height="24" fill="#2e5cff"/><path fill="#fff" d="M7 5.5 17 8.4v7.2L7 18.5zM9 8.2v7.6l6-1.7V9.9z"/></svg>'
+MARKS = {'fomo': '<img src="/logo/mark.svg" alt="">', 'pump.fun': PF_SVG, 'hyperliquid': HL_SVG, 'hyperliquid leaderboard': HL_SVG, 'hypurrscan': HL_SVG, 'polymarket': PM_SVG}
+BRAND = {'axiom': '#17181d', 'gmgn': '#10b981', 'bullx': '#2563eb', 'bonkbot': '#f59e0b', 'nansen': '#1e3a8a', 'cielo': '#7c3aed', 'birdeye': '#ea580c', 'dexscreener': '#18181b'}
+def logo(n, size=36):
+    m = MARKS.get(n)
+    if m: return '<span class="lg" style="width:%dpx;height:%dpx" aria-hidden="true">%s</span>' % (size, size, m)
+    return '<span class="lg mono" style="width:%dpx;height:%dpx;background:%s" aria-hidden="true">%s</span>' % (size, size, BRAND.get(n, '#3f3f46'), E(n[0].upper()))
 def crow(h, n, t):
-    if not h: return '<div class="row"><b>%s</b><small>%s</small></div>' % (E(n), E(t))
-    return '<a class="row x" href="%s" target="_blank" rel="noopener nofollow"><b>%s</b><small>%s</small></a>' % (h, E(n), E(t))
+    inner = '%s<span class="rt"><b>%s</b><small>%s</small></span>' % (logo(n), E(n), E(t))
+    if not h: return '<div class="row lgr">%s</div>' % inner
+    return '<a class="row x lgr" href="%s" target="_blank" rel="noopener nofollow">%s</a>' % (h, inner)
 def compare():
     desc = 'how fomo+ compares with trading terminals, telegram bots, wallet trackers and hyperliquid explorers. the facts about fomo+, and the questions to ask any tool.'
     body = (top('compare') + '<header class="hd"><div class="wrap wide"><div class="crumb"><a href="/">fomo+</a> / compare</div><h1>fomo+ next to the alternatives.</h1>'

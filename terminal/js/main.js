@@ -8,7 +8,7 @@
     [/^\/terminal\/?$/, 'home'], [/^\/terminal\/traders\/?$/, 'traders'], [/^\/terminal\/coins\/?$/, 'coins'],
     [/^\/terminal\/portfolio\/?$/, 'portfolio'], [/^\/terminal\/inbox\/?$/, 'inbox'], [/^\/terminal\/token\/?$/, 'token'],
     [/^\/terminal\/t\/(.+?)\/?$/, 'trader', ['id']], [/^\/terminal\/c\/([^/]+)\/([^/]+)\/?$/, 'coin', ['chain', 'addr']], [/^\/terminal\/p\/([^/]+)\/?$/, 'perp', ['sym']],
-    [/^\/terminal\/help\/?$/, 'help'], [/^\/terminal\/(login|signin)\/?$/, 'login'], [/^\/terminal\/(invite|rewards)\/?$/, 'invite'], [/^\/terminal\/resources\/?$/, 'resources'], [/^\/terminal\/support\/?$/, 'support'], [/^\/terminal\/settings\/?$/, 'settings']
+    [/^\/terminal\/help\/?$/, 'help'], [/^\/terminal\/(login|signin)\/?$/, 'login'], [/^\/terminal\/(invite|rewards)\/?$/, 'invite'], [/^\/terminal\/resources\/?$/, 'resources'], [/^\/terminal\/support\/?$/, 'support'], [/^\/terminal\/(account|settings)\/?$/, 'account']
   ];
   let cur = null, curParams = {};
   const scrollMem = {};
@@ -61,7 +61,7 @@
   document.getElementById('topSearchBtn').addEventListener('click', () => UI.search());
   document.querySelectorAll('.top .si[data-v]').forEach((el) => { el.innerHTML = U.VENUES[el.dataset.v].svg; });
   M.src = () => { const hl = document.getElementById('srcHl'), ok = D.live.perps !== false; hl.classList.toggle('off', !ok); hl.title = ok ? 'hyperliquid is live: perps prices streaming' : 'hyperliquid: showing a snapshot, live feed unreachable'; };
-  document.getElementById('navAccount').addEventListener('click', () => UI.accountMenu());
+  document.getElementById('navAccount').addEventListener('click', () => (UI.user ? UI.go('/terminal/account') : UI.login()));
   document.getElementById('askBtn').addEventListener('click', () => UI.ask());
 
   M.badge = () => {

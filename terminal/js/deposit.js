@@ -230,17 +230,18 @@
     const pf = { name: u.name || defName(), pfp: u.pfp != null ? u.pfp : U.avIdx(UI.uSeed(u)) };
     pf.picks = roll(pf.pfp);
     const A = {}; // chain id → address result for this window
-    const m = UI.modal('', 'ob');
+    const inl = opts.el || null, m = inl || UI.modal('', 'ob');
+    if (inl) { step = 1; inl.classList.add('dp-inline'); }
     const finish = () => {
       if (done) return; done = true; U.save('ob:' + u.id, true); mo.disconnect(); window.removeEventListener('fomo:deposit', onDep);
       if (then) setTimeout(then, 0);
     };
     const mo = new MutationObserver(() => { if (!m.isConnected) finish(); });
-    mo.observe(document.getElementById('layer'), { childList: true });
+    if (!inl) mo.observe(document.getElementById('layer'), { childList: true });
     const load = () => {
       const c = chain(st.chain), k = coin(c, st.coin);
       if (mode() === 'off' || A[c.id] !== undefined) return;
-      A[c.id] = depositAddr(c, k).then((r) => { A[c.id] = r; }, (err) => { A[c.id] = { err: String(err && err.message || err).slice(0, 80) }; }).then(() => { if (!done && step === 1) render(); });
+      A[c.id] = depositAddr(c, k).then((r) => { A[c.id] = r; }, (err) => { A[c.id] = { err: String(err && err.message || err).slice(0, 80) }; }).then(() => { if (inl && !inl.isConnected) return finish(); if (!done && step === 1) render(); });
     };
     const addrNow = () => { const r = A[chain(st.chain).id]; return r && typeof r.then !== 'function' ? r : (r === null ? null : undefined); };
     const render = () => {
@@ -257,6 +258,7 @@
         const fresh = mode() === 'personal' && !U.load('depMade:' + u.id, false);
         if (!fresh) load();
         const a = fresh ? 'create' : addrNow();
+        if (inl) { m.innerHTML = '<div class="dp-body">' + cryptoBody(a) + '</div>'; paintWatch(); if (a && a.address && !a.shared) baseline(a.address); return; }
         m.innerHTML = '<div class="ob-head">' + (opts.topup ? '<b class="ob-ht">deposit</b>' : dots(4, 6)) + '<button type="button" class="mx" data-x aria-label="close">' + U.closeIc + '</button></div><div class="ob-body">' +
           (opts.topup ? '' : '<span class="tag ob-tag">step 2 · fund your copy wallet</span>') +
           '<div class="ob-t"><b>deposit to start copying.</b><span>your deposit is the cash your copies and buys run on. start small, you can top up any time from the sidebar.</span></div>' +
@@ -356,6 +358,7 @@
     });
   };
   UI.deposit = () => UI.onboard(null, { topup: true });
+  UI.depMode = mode;
   setTimeout(() => { const q = new URLSearchParams(location.search).get('deposit'); if (q === 'sol' && UI.user) { st.chain = 'solana'; st.coin = 'sol'; UI.deposit(); history.replaceState(null, '', location.pathname); } }, 1200);
   UI.cash = async () => {
     const ep = CFG().balanceEndpoint; if (!ep || !UI.user) return null;

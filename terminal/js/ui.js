@@ -209,7 +209,7 @@
     if (!UI.user) return UI.login();
     const u = UI.user;
     const m = UI.modal('<div style="text-align:center">' + UI.uAv(u, 64).replace('class="av"', 'class="av" style="margin:4px auto 12px;width:64px;height:64px;border-radius:50%"') + '<h2 class="ell">' + e(UI.uName(u)) + '</h2><p class="lead">' + e(UI.uVia(u)) + '</p></div>' +
-      '<div class="lopts"><button type="button" class="lopt" data-a="dep">deposit</button><button type="button" class="lopt" data-a="pf">portfolio</button><a class="lopt" href="/terminal/invite" data-link data-a="inv">invite friends</a>' + (u.addr ? '<button type="button" class="lopt" data-a="cp">copy address</button>' : '') + '<button type="button" class="lopt" data-a="out" style="color:var(--down)">sign out</button></div>');
+      '<div class="lopts"><button type="button" class="lopt" data-a="dep">deposit</button><button type="button" class="lopt" data-a="pf">portfolio</button><a class="lopt" href="/terminal/account" data-link data-a="ac">account &amp; settings</a><a class="lopt" href="/terminal/invite" data-link data-a="inv">invite friends</a>' + (u.addr ? '<button type="button" class="lopt" data-a="cp">copy address</button>' : '') + '<button type="button" class="lopt" data-a="out" style="color:var(--down)">sign out</button></div>');
     m.addEventListener('click', (ev) => {
       const a = ev.target.closest('[data-a]'); if (!a) return;
       UI.closeModal();
@@ -235,7 +235,8 @@
   UI.copyModal = (id) => {
     const t = D.trader(id); if (!t) return;
     if (!UI.user) return UI.login(() => UI.copyModal(id));
-    const cur = UI.copyOf(id) || { amt: t.kind === 'perps' ? 100 : 25, maxDay: 250, sl: 40, tp: 150, sells: true };
+    const dfl = UI.sets ? UI.sets().cp : { amt: 25, maxDay: 250, sl: 40, tp: 150, sells: true };
+    const cur = UI.copyOf(id) || Object.assign({}, dfl, t.kind === 'perps' && dfl.amt === 25 ? { amt: 100 } : {});
     const m = UI.modal('<h2>copy ' + e(UI.tName(t)) + '</h2><p class="lead">every time they buy, fomo+ mirrors it at your size.</p>' +
       '<div class="cpw">' + U.av(t.id, 44) + '<div style="flex:1;min-width:0"><b>' + e(UI.tName(t)) + '</b><div class="dim" style="font-size:12px">' + U.usd(t.pnl[30], { sign: true }) + ' last 30d · ' + (t.win == null ? '—' : t.win + '% win') + '</div></div>' + U.marks(t.venues, 18) + '</div>' +
       '<form class="frm" id="cpf"><label>amount per trade<div class="amts">' + [10, 25, 50, 100].map((a) => '<button type="button" data-amt="' + a + '" class="' + (cur.amt === a ? 'on' : '') + '">$' + a + '</button>').join('') + '</div><div class="inp-w"><input class="inp" name="amt" type="number" min="1" step="1" value="' + cur.amt + '" required><span>usd</span></div></label>' +

@@ -363,7 +363,7 @@
       const hero = '<section class="pv-hero"><div class="pv-top"><div class="pv-id">' +
         (u ? '<button type="button" class="pv-av" data-h="editProfile" title="edit profile">' + UI.uAv(u, 88) + '<span class="pv-pen">' + PEN + '</span></button>' : '<span class="pv-av"><img src="/logo/mark.svg" alt="" style="width:56%;opacity:.55;border-radius:12px"></span>') +
         '<div style="min-width:0"><div class="pv-nm"><h1 class="ell">' + (u ? e(UI.uName(u)) : 'your portfolio') + '</h1>' +
-        (u ? '<a class="pv-ib" href="/terminal/settings" data-link title="settings" aria-label="settings">' + GEAR + '</a><a class="pv-ib" href="/terminal/invite" data-link title="invite friends" aria-label="invite friends">' + GIFT + '</a>' : '') + '</div>' +
+        (u ? '<a class="pv-ib" href="/terminal/account" data-link title="account & settings" aria-label="account and settings">' + GEAR + '</a><a class="pv-ib" href="/terminal/invite" data-link title="invite friends" aria-label="invite friends">' + GIFT + '</a>' : '') + '</div>' +
         '<small>' + (u ? 'joined <b>' + joined + '</b>' : 'sign in to see your balance, your copies and your trades.') + '</small></div></div>' +
         '<div class="pv-pnl"><div class="pv-pr"><span class="pv-d">$0.00</span>' + UI.seg('pvWin', Object.keys(WIN).map((k) => [k, k]), st.win) + '</div><b class="pv-big num">$0.00</b><small>realized pnl · ' + WIN[st.win] + ' <span class="pv-i" title="profit from positions the engine closed for you in this window, after fees. open positions count once they close.">' + INFO + '</span></small></div></div>' +
         '<div class="pv-curve"><p>nothing sold in this window yet: the curve moves when a position closes.</p></div>' +
@@ -389,47 +389,106 @@
     }
   };
 
-  // ------------------------------------------------------------------ settings
-  const SETS = () => Object.assign({ copying: true, man: { amt: 25, tp: 100, sl: 30 }, ex: { mev: true, impact: 15, rebuy: false, maxPos: 10, cool: 0, exit: 'mirror' } }, U.load('settings', {}));
+  // ------------------------------------------------------------------ account (who you are, your money, your settings, keys)
+  const SETS = () => {
+    const d = { copying: true, cp: { amt: 25, maxDay: 250, tp: 150, sl: 40, sells: true }, man: { amt: 25, tp: 100, sl: 30 }, zap: 25,
+      ex: { mev: true, impact: 15, slip: 15, speed: 'fast', rebuy: false, maxPos: 10, cool: 0, exit: 'mirror' }, nt: { inbox: true, browser: false, low: 10 } };
+    const s = U.load('settings', {});
+    return Object.assign({}, d, s, { cp: Object.assign({}, d.cp, s.cp), man: Object.assign({}, d.man, s.man), ex: Object.assign({}, d.ex, s.ex), nt: Object.assign({}, d.nt, s.nt) });
+  };
+  UI.sets = SETS;
   const sw = (id, on, label) => '<label class="pv-sw"><input type="checkbox" id="' + id + '"' + (on ? ' checked' : '') + '><i></i>' + (label ? '<span>' + label + '</span>' : '') + '</label>';
   const nin = (id, label, v, unit) => '<label class="st-f"><span>' + label + '</span><div class="inp-w"><input class="inp" id="' + id + '" type="number" min="0" step="any" value="' + v + '"><span>' + unit + '</span></div></label>';
-  P.settings = {
-    title: 'settings', nav: 'portfolio',
+  const sel = (id, label, v, opts) => '<label class="st-f"><span>' + label + '</span><select class="inp" id="' + id + '">' + opts.map((o) => '<option value="' + o[0] + '"' + (v === o[0] ? ' selected' : '') + '>' + o[1] + '</option>').join('') + '</select></label>';
+  const strow = (t, s, ctl) => '<div class="st-row"><div><b>' + t + '</b><small>' + s + '</small></div>' + ctl + '</div>';
+  const CHEV = '<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m4 6 4 4 4-4"/></svg>';
+  const acCopy = (v, label) => '<span class="row ac-lr"><span class="mono ac-mono ell">' + e(v) + '</span><button type="button" class="ac-copy" data-h="copyText" data-v="' + e(v) + '" aria-label="copy ' + (label || '') + '">' + U.copyIc + '</button></span>';
+  const acLine = (k, v) => '<div class="ac-line"><span class="dim">' + k + '</span>' + v + '</div>';
+  P.account = {
+    title: 'account', nav: 'portfolio',
     render() {
-      if (!UI.user) return '<div class="page"><div class="st-hd"><a href="/terminal/portfolio" data-link class="backarrow" aria-label="back"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m10 3-5 5 5 5"/></svg></a><h1>settings</h1></div>' + P.empty('sign in to change your settings', '<button type="button" class="btn sm" data-h="signin" style="margin-top:12px">sign in</button>') + '</div>';
+      const u = UI.user;
+      const head = '<div class="ac-title"><h1>account</h1><p class="dim">who you are, your money, your settings. keys at the bottom.</p></div>';
+      if (!u) return '<div class="page ac">' + head + P.empty('sign in to see your account', '<button type="button" class="btn sm" data-h="signin" style="margin-top:12px">sign in</button>') + '</div>';
       const c = SETS(), cps = UI.copies.map((x) => ({ c: x, t: D.trader(x.trader) })).filter((x) => x.t);
-      const sec = (k, t, s, body) => '<details class="st-s" data-k="' + k + '"' + (S.stOpen === k ? ' open' : '') + '><summary><div><b>' + t + '</b><span>' + s + '</span></div><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m4 6 4 4 4-4"/></svg></summary><div class="st-b">' + body + '</div></details>';
+      let j = u.joined || U.load('joined:' + u.id, null); if (!j) { j = Date.now(); U.save('joined:' + u.id, j); }
+      const since = new Date(j).toLocaleString('en-US', { month: 'short', year: 'numeric' }).toLowerCase();
+      const dm = UI.depMode ? UI.depMode() : 'off', code = rwCode(u), link = rwLink(u).replace(/^https?:\/\//, '');
+      const how = u.addr ? (u.wallet || 'wallet') + ' · ' + U.short(u.addr) : (u.method || 'email') + (u.email ? ' · ' + u.email : u.handle ? ' · @' + String(u.handle).replace(/^@/, '') : '');
+      const me = '<section class="card ac-me"><div class="row ac-mehead"><div class="row ac-meid"><button type="button" class="ac-pfp" data-h="editProfile" title="edit profile">' + UI.uAv(u, 64) + '<span class="pv-pen">' + PEN + '</span></button><div class="ac-mename"><div class="ac-name ell">' + e(UI.uName(u)) + '</div>' +
+        '<div class="row ac-tags"><span class="tag ' + (dm === 'off' ? '' : 'g') + '">' + (dm === 'off' ? 'deposits open soon' : 'copy wallet ready') + '</span><span class="dim">member since ' + since + '</span></div></div></div>' +
+        '<button type="button" class="btn ghost ac-out" data-h="acOut">sign out</button></div>' +
+        '<div class="ac-lines">' + acLine('signs in with', '<b class="ell">' + e(how) + '</b>') + acLine('invite code', '<b>' + e(code) + '</b>') + acLine('invite link', acCopy(link, 'invite link')) + acLine('build', '<span class="mono dim">terminal · v11</span>') + '</div>' +
+        '<span class="dim ac-meline">your name is your invite code. change it, or your picture, from <button type="button" class="ac-lnk" data-h="editProfile">edit profile</button>.</span></section>';
+      const grp = (k, t, s, body, extra) => '<details class="ac-g" data-k="' + k + '"' + (S.stOpen === k ? ' open' : '') + '><summary class="card ac-gh"><span class="ac-gt"><b>' + t + '</b><span class="dim">' + s + '</span></span><span class="ac-gr">' + (extra || '') + CHEV + '</span></summary><div class="ac-gb">' + body + '</div></details>';
       const saved = '<p class="st-n">saved in this browser. the copy engine uses them when it switches on.</p>';
-      return '<div class="page st"><div class="st-hd"><a href="/terminal/portfolio" data-link class="backarrow" aria-label="back"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m10 3-5 5 5 5"/></svg></a><h1>settings</h1></div>' +
-        sec('copying', 'copying', 'turn every copy on or off at once, or edit all your copies together.',
-          '<div class="st-row"><div><b>all copies</b><small>' + (cps.length ? cps.length + ' trader' + (cps.length === 1 ? '' : 's') : 'you are not copying anyone yet') + '</small></div>' + sw('stCopying', c.copying) + '</div>' +
-          (cps.length ? cps.map((x) => '<div class="pl-row">' + who(x.t, 28) + '<div class="r"><b>$' + x.c.amt + ' / trade</b><small>max $' + x.c.maxDay + '/day · sl ' + x.c.sl + '% · tp ' + x.c.tp + '%</small></div><button type="button" class="btn sm ghost" data-h="copy" data-v="' + e(x.t.id) + '">edit</button></div>').join('') : '<a class="btn sm" href="/terminal/traders" data-link>find a trader</a>') + saved) +
-        sec('limits', 'limit orders', 'every order you set: armed, paused, filled, cancelled. cancel or resume.', pvEmpty('no limit orders', 'set one from any coin page and it shows up here.', '')) +
-        sec('tpsl', 'take profit & stop loss', 'what watches each open position, its cost, who opened it, sell or change it.', pvEmpty('no open position', 'each position the engine opens gets its take profit and stop loss here.', '')) +
-        sec('manual', 'manual buys', 'your defaults when you buy on your own: size, take profit, stop loss.',
-          '<div class="st-grid">' + nin('stAmt', 'size per buy', c.man.amt, 'usd') + nin('stTp', 'take profit', c.man.tp, '%') + nin('stSl', 'stop loss', c.man.sl, '%') + '</div>' + saved) +
-        sec('exec', 'execution', 'anti-mev, impact guard, re-buys, max positions, cooldown, exit style.',
-          '<div class="st-row"><div><b>anti-mev</b><small>send buys through protected routes so they are harder to sandwich.</small></div>' + sw('stMev', c.ex.mev) + '</div>' +
-          '<div class="st-row"><div><b>re-buys</b><small>copy a trader when they buy more of a coin you already hold.</small></div>' + sw('stRebuy', c.ex.rebuy) + '</div>' +
-          '<div class="st-grid">' + nin('stImpact', 'impact guard · skip if price impact is over', c.ex.impact, '%') + nin('stMax', 'max open positions', c.ex.maxPos, '') + nin('stCool', 'cooldown between buys of one coin', c.ex.cool, 'min') +
-          '<label class="st-f"><span>exit style</span><select class="inp" id="stExit">' + [['mirror', 'mirror the trader’s sells'], ['tpsl', 'only my take profit and stop loss'], ['both', 'whichever comes first']].map((o) => '<option value="' + o[0] + '"' + (c.ex.exit === o[0] ? ' selected' : '') + '>' + o[1] + '</option>').join('') + '</select></label></div>' + saved) +
-        sec('export', 'export', 'every buy and sell the engine ran for you, as a spreadsheet.', '<div class="st-row"><div><b>trades.csv</b><small>no trades yet. the file has every column ready, and fills up once the engine runs.</small></div><button type="button" class="btn sm ghost" data-h="stCsv">download</button></div>') +
-        sec('cards', 'trade cards', 'the replays of your closed trades: play, share, save.', pvEmpty('no closed trades yet', 'every closed trade gets a card you can share.', '')) + '</div>';
+      const groups = '<h2 class="ac-h2">settings</h2><div class="ac-groups">' +
+        grp('copy', 'default copy', 'your defaults when you copy a trader: size per buy, sell with them, take profit, stop loss.',
+          strow('all copies', cps.length ? cps.length + ' trader' + (cps.length === 1 ? '' : 's') + ', on or off at once' : 'you are not copying anyone yet', sw('stCopying', c.copying)) +
+          (cps.length ? cps.map((x) => '<div class="pl-row">' + who(x.t, 28) + '<div class="r"><b>$' + x.c.amt + ' / trade</b><small>max $' + x.c.maxDay + '/day · sl ' + x.c.sl + '% · tp ' + x.c.tp + '%</small></div><button type="button" class="btn sm ghost" data-h="copy" data-v="' + e(x.t.id) + '">edit</button></div>').join('') : '') +
+          '<div class="st-grid">' + nin('cpAmt', 'size per buy', c.cp.amt, 'usd') + nin('cpMax', 'max spend per day', c.cp.maxDay, 'usd') + nin('cpTp', 'take profit', c.cp.tp, '%') + nin('cpSl', 'stop loss', c.cp.sl, '%') + '</div>' +
+          strow('sell with them', 'when the trader sells, your copy sells the same share.', sw('cpSells', c.cp.sells)) + saved) +
+        grp('zap', 'instant buy', 'what ⚡ buys in one tap: the same dollar amount on every chain.',
+          '<div class="st-grid">' + nin('zapAmt', '⚡ amount per tap', c.zap, 'usd') + nin('stTp', 'take profit', c.man.tp, '%') + nin('stSl', 'stop loss', c.man.sl, '%') + '</div>' + saved, '<span class="ac-zap">' + U.zapSvg + '<b class="num">$' + e(c.zap) + '</b></span>') +
+        grp('exec', 'execution', 'slippage, speed, what your copies do when they sell.',
+          '<div class="st-grid">' + nin('stSlip', 'max slippage', c.ex.slip, '%') + sel('stSpeed', 'speed', c.ex.speed, [['normal', 'normal · lowest fee'], ['fast', 'fast'], ['turbo', 'turbo · highest priority fee']]) +
+          nin('stImpact', 'skip if price impact is over', c.ex.impact, '%') + nin('stMax', 'max open positions', c.ex.maxPos, '') + nin('stCool', 'cooldown between buys of one coin', c.ex.cool, 'min') +
+          sel('stExit', 'when a copy sells', c.ex.exit, [['mirror', 'mirror the trader’s sells'], ['tpsl', 'only my take profit and stop loss'], ['both', 'whichever comes first']]) + '</div>' +
+          strow('anti-mev', 'send buys through protected routes so they are harder to sandwich.', sw('stMev', c.ex.mev)) +
+          strow('re-buys', 'copy a trader when they buy more of a coin you already hold.', sw('stRebuy', c.ex.rebuy)) + saved) +
+        grp('nt', 'notifications', 'where alerts land, and the low balance alert.',
+          strow('inbox', 'buys, theses and confluence from the traders you follow.', sw('ntInbox', c.nt.inbox)) +
+          strow('browser', 'a notification on this device when one of your traders buys.', sw('ntBrowser', c.nt.browser)) +
+          '<div class="st-grid">' + nin('ntLow', 'low balance alert under', c.nt.low, 'usd') + '</div>' + saved) +
+        grp('sec', 'security', '2fa and how you sign in.',
+          strow('sign-in', e(UI.uVia(u)) + (u.privy ? '. every sign-in is checked by privy, a one-time code or your google / apple login.' : '.'), '') +
+          strow('two-step sign-in', 'an authenticator app on top of your sign-in. it switches on with withdrawals from fomo+ secure storage.', '<span class="tag">soon</span>') +
+          strow('sign out', 'ends your session in this browser.', '<button type="button" class="btn sm ghost" data-h="acOut">sign out</button>')) +
+        grp('api', 'api keys', 'connect your ai agents: read-only data, or trading within a budget you set.',
+          strow('api keys', 'read-only keys first, then trading keys with a daily budget. none issued yet.', '<span class="tag">soon</span>') +
+          strow('trades.csv', 'every buy and sell the engine ran for you. fills up once the engine runs.', '<button type="button" class="btn sm ghost" data-h="stCsv">download</button>')) + '</div>';
+      const A = (window.FOMO_DEPOSIT || {}).addresses || {};
+      const addrs = dm === 'shared' ? [['solana · fomo+ secure storage', A.solana, 'usdc and sol sent on solana.'], ['evm chains · fomo+ secure storage', A.evm, 'the same address on ethereum, base, arbitrum, bnb chain, hyperevm and robinhood chain.']].filter((x) => x[1]) : [];
+      const keys = '<section class="card ac-keys"><div class="row"><h2>keys</h2><span class="tag r">sensitive</span></div>' +
+        '<span class="dim ac-keyline">fomo+ holds your cash in secure storage, not in a wallet only you can open. there is no private key or seed phrase to export, and nobody from fomo+ will ever ask you for one.</span>' +
+        (addrs.length ? '<div class="ac-addrs"><p class="ac-note"><b>where deposits go.</b> every deposit is matched to your account by its transaction hash.</p>' + addrs.map((x) => '<div class="ac-addr"><span class="dim ac-addr-r">' + x[0] + '</span>' + acCopy(x[1], x[0]) + '<span class="dim">' + x[2] + '</span></div>').join('') + '</div>' : '') +
+        '<div class="row ac-keyrow"><span class="mono ac-dots">••••••••••••••••••••••••</span><button type="button" class="btn ghost" data-h="withdraw">withdraw</button></div>' +
+        '<span class="dim">to move money out, withdraw. we confirm every withdrawal with you before anything moves.</span></section>';
+      const st = S.ac || (S.ac = { tab: 'deposit' });
+      const money = '<aside class="ac-aside"><section class="card ac-money"><div class="row ac-mh"><h2>money</h2>' + UI.seg('acTab', [['deposit', 'deposit'], ['withdraw', 'withdraw']], st.tab) + '</div>' +
+        '<div class="ac-cash"><span class="dim">cash</span><b class="num" id="acCash">—</b></div>' +
+        (st.tab === 'deposit' ? '<div id="acDep" class="ac-dep"></div>' : '<div class="ac-wd"><b>withdrawals go through support for now.</b><span class="dim">tell us the amount, the coin and the address to send to. we confirm every withdrawal with you before anything moves, and we never ask for a seed phrase or a password.</span><button type="button" class="btn lg dp-block" data-h="withdraw">withdraw</button></div>') + '</section></aside>';
+      return '<div class="page ac">' + head + '<div class="ac-cols"><div class="ac-left">' + me + groups + keys + '</div>' + money + '</div><p class="pv-fine">fomo+ · trading involves risk. not financial advice.</p></div>';
     },
     mount(root) {
-      const save = (fn) => { const c = SETS(); fn(c); U.save('settings', c); UI.toast('saved'); };
-      root.querySelectorAll('details.st-s').forEach((d) => d.addEventListener('toggle', () => { if (d.open) { S.stOpen = d.dataset.k; root.querySelectorAll('details.st-s').forEach((o) => { if (o !== d) o.open = false; }); } }));
+      if (!UI.user) return;
+      const re = () => UI.nav(location.pathname, true);
+      const save = (fn) => { const c = SETS(); fn(c); U.save('settings', c); UI.toast('saved'); const z = root.querySelector('.ac-zap b'); if (z) z.textContent = '$' + c.zap; };
+      root.querySelectorAll('details.ac-g').forEach((d) => d.addEventListener('toggle', () => { if (d.open) { S.stOpen = d.dataset.k; root.querySelectorAll('details.ac-g').forEach((o) => { if (o !== d) o.open = false; }); } else if (S.stOpen === d.dataset.k) S.stOpen = null; }));
       const on = (id, fn) => { const el = root.querySelector('#' + id); if (el) el.addEventListener('change', () => save((c) => fn(c, el.type === 'checkbox' ? el.checked : el.tagName === 'SELECT' ? el.value : Math.max(0, +el.value || 0)))); };
-      on('stCopying', (c, v) => { c.copying = v; }); on('stMev', (c, v) => { c.ex.mev = v; }); on('stRebuy', (c, v) => { c.ex.rebuy = v; });
-      on('stAmt', (c, v) => { c.man.amt = v; }); on('stTp', (c, v) => { c.man.tp = v; }); on('stSl', (c, v) => { c.man.sl = v; });
-      on('stImpact', (c, v) => { c.ex.impact = v; }); on('stMax', (c, v) => { c.ex.maxPos = Math.round(v); }); on('stCool', (c, v) => { c.ex.cool = v; }); on('stExit', (c, v) => { c.ex.exit = v; });
+      on('stCopying', (c, v) => { c.copying = v; }); on('cpAmt', (c, v) => { c.cp.amt = v; }); on('cpMax', (c, v) => { c.cp.maxDay = v; }); on('cpTp', (c, v) => { c.cp.tp = v; }); on('cpSl', (c, v) => { c.cp.sl = v; }); on('cpSells', (c, v) => { c.cp.sells = v; });
+      on('zapAmt', (c, v) => { c.zap = v; }); on('stTp', (c, v) => { c.man.tp = v; }); on('stSl', (c, v) => { c.man.sl = v; });
+      on('stSlip', (c, v) => { c.ex.slip = v; }); on('stSpeed', (c, v) => { c.ex.speed = v; }); on('stImpact', (c, v) => { c.ex.impact = v; }); on('stMax', (c, v) => { c.ex.maxPos = Math.round(v); }); on('stCool', (c, v) => { c.ex.cool = v; }); on('stExit', (c, v) => { c.ex.exit = v; });
+      on('stMev', (c, v) => { c.ex.mev = v; }); on('stRebuy', (c, v) => { c.ex.rebuy = v; });
+      on('ntInbox', (c, v) => { c.nt.inbox = v; }); on('ntLow', (c, v) => { c.nt.low = v; });
+      const nb = root.querySelector('#ntBrowser');
+      if (nb) nb.addEventListener('change', () => {
+        if (!nb.checked) return save((c) => { c.nt.browser = false; });
+        if (!('Notification' in window)) { nb.checked = false; return UI.toast('this browser doesn’t do notifications', 'bad'); }
+        Notification.requestPermission().then((p) => { if (p !== 'granted') { nb.checked = false; UI.toast('notifications are blocked for this site in your browser settings', 'bad'); return; } save((c) => { c.nt.browser = true; }); });
+      });
+      UI.h.acTab = (v) => { S.ac.tab = v; re(); };
+      UI.h.acOut = () => { UI.logout(); UI.go('/terminal'); };
       UI.h.stCsv = () => {
         const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['time,side,coin,chain,amount_usd,price,tokens,fee_usd,trader,tx\n'], { type: 'text/csv' }));
         a.download = 'fomo-plus-trades.csv'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
       };
-      UI.onCopy = () => UI.nav(location.pathname, true);
+      const dep = root.querySelector('#acDep'); if (dep && UI.onboard) UI.onboard(null, { topup: true, el: dep });
+      if (UI.cash) UI.cash().then((v) => { const el = document.getElementById('acCash'); if (el && v != null) el.textContent = U.usd(v); });
+      UI.onCopy = re;
     }
   };
+  P.settings = P.account;
 
   // ------------------------------------------------------------------ $FOMO+ token page
   P.token = {
