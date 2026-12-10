@@ -221,12 +221,27 @@
   };
   UI.renderAccount = () => {
     const w = $('#sideWallet'), u = UI.user;
-    if (u) w.innerHTML = '<div class="sw-user" data-h="acct" title="' + e(u.addr || u.email || '') + '">' + UI.uAv(u, 30) + '<div class="sw-meta" style="min-width:0"><div class="ell"><b>' + e(UI.uName(u)) + '</b></div><div class="dim ell" style="font-size:11px">' + e(u.addr ? u.wallet : u.method || 'account') + '</div></div></div>' +
-      '<button type="button" class="sw-mini" data-h="deposit" aria-label="deposit"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M8 2.5v8M4.5 7 8 10.5 11.5 7M3 13.5h10"/></svg></button><button type="button" class="sw-btn sw-dep" data-h="deposit">deposit</button>';
+    if (u) {
+      const at = String(u.name || u.handle || String(u.email || '').split('@')[0] || '').replace(/^@/, '');
+      w.innerHTML = '<div class="sw-card"><div class="sw-user" data-h="acct" title="' + e(u.addr || u.email || '') + '">' + UI.uAv(u, 30) + '<div class="sw-meta" style="min-width:0"><div class="ell"><b>' + e(UI.uName(u)) + '</b></div><div class="dim ell" style="font-size:11px">' + (at ? '@' + e(at) : e(u.method || 'account')) + '</div></div></div>' +
+        '<a class="sw-bal" href="/terminal/account" data-link title="your account balance"><span><small>positions</small><b class="num" id="swPos">—</b></span><span><small>cash</small><b class="num" id="swCash">—</b></span></a>' +
+        '<button type="button" class="sw-btn sw-dep" data-h="deposit">deposit</button></div>' +
+        '<button type="button" class="sw-mini" data-h="deposit" aria-label="deposit"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M8 2.5v8M4.5 7 8 10.5 11.5 7M3 13.5h10"/></svg></button>';
+      UI.paintBal();
+      if (UI.refreshBal) UI.refreshBal();
+    }
     else w.innerHTML = '<p class="sw-txt">sign in to copy traders, save favourites and get alerts.</p><button type="button" class="sw-mini" data-h="signin" aria-label="sign in"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 3H3.5v10H6M10 5l3 3-3 3M13 8H6"/></svg></button><button type="button" class="sw-btn" data-h="signin">sign in</button>';
     $('#navAccountLbl').textContent = u ? 'account' : 'sign in';
     $('#navAccount').title = u ? 'account' : 'sign in';
   };
+  // the sidebar's balance: real numbers from the ledger (deposit.js → UI.bal), "—" until they're known
+  UI.money = (n) => (n == null || !isFinite(+n) ? '—' : '$' + (+n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
+  UI.paintBal = () => {
+    const b = UI.bal, p = document.getElementById('swPos'), c = document.getElementById('swCash');
+    if (c) c.textContent = b ? UI.money(b.cash) : '—';
+    if (p) p.textContent = b ? UI.money(b.positions) : '—';
+  };
+  window.addEventListener('fomo:bal', () => UI.paintBal());
   GLOBAL.acct = () => UI.accountMenu();
 
   // ------------------------------------------------------------------ copies
@@ -273,7 +288,7 @@
       '<div class="cpw" style="margin:6px 0 14px"><div style="flex:1"><div class="dim" style="font-size:11.5px">liquidity</div><b>' + U.usd(c.liq) + '</b></div><div style="flex:1"><div class="dim" style="font-size:11.5px">1h buys</div><b>' + U.int(c.buys1h || 0) + '</b></div><div style="flex:1"><div class="dim" style="font-size:11.5px">24h vol</div><b>' + U.usd(c.vol.h24) + '</b></div></div>' +
       '<div class="lopts"><a class="btn pri lg" href="' + e(UI.tradeUrl(c)) + '" target="_blank" rel="noopener">trade on ' + (c.chain === 'solana' && c.pair ? 'axiom' : 'dexscreener') + ' ' + U.arrowR + '</a>' +
       '<button type="button" class="btn ghost" data-h="copyText" data-v="' + e(c.addr) + '">' + U.copyIc + ' copy contract</button></div>' +
-      '<p class="mfine">deposits are held in fomo+ secure storage and withdrawals go through support.<br>memecoins are extremely risky, only use money you can lose.</p>');
+      '<p class="mfine">deposits are held in fomo+ secure storage. withdrawals are requested on your account page and sent by our team.<br>memecoins are extremely risky, only use money you can lose.</p>');
     m.addEventListener('click', (ev) => { const a = ev.target.closest('[data-a]'); if (a) $$('[data-a]', m).forEach((b) => b.classList.toggle('on', b === a)); });
   };
 

@@ -121,30 +121,6 @@
       .then((r) => r.ok ? r.json().catch(() => ({})) : r.json().catch(() => ({})).then((j) => { throw new Error(j && j.error || 'deposit service answered ' + r.status); }));
   };
 
-  // check a transaction hash on-chain: how much of this coin reached the deposit address in it
-  const TRANSFER = '0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef';
-  async function verifyTx(c, k, addr, tx) {
-    if (!c.rpc) return null;
-    if (c.vm === 'sol') {
-      const t = await rpc(c.rpc, 'getTransaction', [tx, { encoding: 'jsonParsed', maxSupportedTransactionVersion: 0, commitment: 'confirmed' }]);
-      if (!t || !t.meta || t.meta.err) return 0;
-      if (k.mint) {
-        const sum = (arr) => (arr || []).filter((b) => b.owner === addr && b.mint === k.mint).reduce((s, b) => s + (+b.uiTokenAmount.uiAmountString || 0), 0);
-        return sum(t.meta.postTokenBalances) - sum(t.meta.preTokenBalances);
-      }
-      const i = t.transaction.message.accountKeys.findIndex((a) => (a.pubkey || a) === addr);
-      return i < 0 ? 0 : (t.meta.postBalances[i] - t.meta.preBalances[i]) / 1e9;
-    }
-    const to = addr.toLowerCase();
-    if (k.ca) {
-      const r = await rpc(c.rpc, 'eth_getTransactionReceipt', [tx]);
-      if (!r || r.status !== '0x1') return 0;
-      return r.logs.filter((l) => l.address.toLowerCase() === k.ca.toLowerCase() && l.topics[0] === TRANSFER && l.topics[2] && '0x' + l.topics[2].slice(26).toLowerCase() === to)
-        .reduce((s, l) => s + big(l.data, k.d), 0);
-    }
-    const [t, r] = await Promise.all([rpc(c.rpc, 'eth_getTransactionByHash', [tx]), rpc(c.rpc, 'eth_getTransactionReceipt', [tx])]);
-    return t && r && r.status === '0x1' && (t.to || '').toLowerCase() === to ? big(t.value, k.d) : 0;
-  }
   const txOk = (c, tx) => (c.vm === 'sol' ? /^[1-9A-HJ-NP-Za-km-z]{64,90}$/ : /^0x[0-9a-fA-F]{64}$/).test(tx);
 
   // ---------------------------------------------------------------- the modal
@@ -153,7 +129,7 @@
   const dd = (name, cur, opts) => '<div class="dp-drop"><span class="dim">' + name + '</span><button type="button" class="dp-dtrig" data-dd="' + name + '" aria-haspopup="listbox" aria-expanded="false"><span class="row">' + cur + '</span>' + U.chev + '</button><div class="dp-menu" role="listbox" hidden>' + opts + '</div></div>';
   const soon = (what) => '<div class="dp-addr dp-load"><span class="dp-big">' + ic(TK.usdc, 48) + '</span><b>' + what + ' open soon</b><span class="dim">we’re connecting fomo+ secure storage. once it’s live your deposit address shows up right here.</span></div>';
 
-  function cryptoBody(A) {
+  function cryptoBody(A, inline) {
     const c = chain(st.chain), k = coin(c, st.coin);
     const chOpts = CH.map((x) => '<button type="button" role="option" data-ch="' + x.id + '" class="' + (x.id === c.id ? 'on' : '') + '">' + ic(LG[x.id], 18) + x.n + '</button>').join('');
     const kOpts = c.coins.map((x) => '<button type="button" role="option" data-coin="' + x.s + '" class="' + (x.s === k.s ? 'on' : '') + '">' + ic(TK[x.s], 18) + x.s + '</button>').join('');
@@ -166,8 +142,10 @@
     return pick + '<div class="dp-addr"><div class="row dp-top">' + qr(addr, LG[c.id]) + '<div class="dp-t"><span class="dp-big">' + ic(TK[k.s], 46) + '<span class="dp-bigb">' + ic(LG[c.id], 20) + '</span></span><b>send ' + k.s + ' on ' + c.n + '</b><span class="dim">to the address below · ' + c.n + ' network only</span></div></div>' +
       '<div class="dp-line"></div><span class="dim">to</span><span class="dp-mono">' + e(addr) + '</span>' + (A.memo ? '<span class="dim">memo / tag (required)</span><span class="dp-mono">' + e(A.memo) + '</span>' : '') +
       '<button type="button" class="btn ghost dp-block" data-copyaddr="' + e(addr) + '">' + U.copyIc + 'copy address</button>' +
-      '</div>' + '<div id="depWatch" class="dp-watch"></div>';
+      '</div>' + (shared ? (inline ? claimForm(c) : '<a class="dim dp-center dp-cl" href="/terminal/account" data-link>sent it? credit it to your account →</a>') : '') + '<div id="depWatch" class="dp-watch"></div>';
   }
+  // shared address: the transaction hash is what ties a deposit to this account. the server checks it on-chain before crediting.
+  const claimForm = (c) => '<form class="dp-txf" data-txf><label class="dim" for="dpTx">sent it? paste the transaction hash to credit your account</label><input id="dpTx" autocomplete="off" spellcheck="false" placeholder="' + (c.vm === 'sol' ? 'e.g. 5hY…k3Q' : '0x…') + '"><button type="submit" class="btn lg dp-block dp-white">credit my deposit</button><span class="dim dp-center" id="dpTxMsg">we check it on ' + e(c.n) + ' before crediting. your wallet or exchange shows the hash after sending.</span></form>';
   // how-to-buy-sol video, as a sheet over the deposit window
   function sheet(m, html) {
     const old = m.querySelector('.dp-sheet'); if (old) old.remove();
@@ -255,7 +233,7 @@
         const fresh = mode() === 'personal' && !U.load('depMade:' + u.id, false);
         if (!fresh) load();
         const a = fresh ? 'create' : addrNow();
-        if (inl) { m.innerHTML = '<div class="dp-body">' + cryptoBody(a) + '</div>'; paintWatch(); if (a && a.address && !a.shared) baseline(a.address); return; }
+        if (inl) { m.innerHTML = '<div class="dp-body">' + cryptoBody(a, true) + '</div>'; paintWatch(); if (a && a.address && !a.shared) baseline(a.address); return; }
         m.innerHTML = '<div class="ob-head">' + (opts.topup ? '<b class="ob-ht">deposit</b>' : dots(4, 6)) + '<button type="button" class="mx" data-x aria-label="close">' + U.closeIc + '</button></div><div class="ob-body">' +
           (opts.topup ? '' : '<span class="tag ob-tag">step 2 · fund your copy wallet</span>') +
           '<div class="ob-t"><b>deposit to start copying.</b><span>your deposit is the cash your copies and buys run on. start small, you can top up any time from the sidebar.</span></div>' +
@@ -299,6 +277,7 @@
         if (BL[key] != null && BL[key] >= 0) go(BL[key]); else balanceOf(c, k, a.address).then((v) => go(v || 0)).catch(() => go(0));
         return;
       }
+      if (!inl && t.closest('a[data-link]')) { UI.closeModal(); return; }
       if (t.closest('[data-sheetx]')) { t.closest('.dp-sheet').remove(); return; }
       if (t.closest('[data-howsol]')) { howSol(m); return; }
       if (t.closest('[data-gosol]')) { st.chain = 'solana'; st.coin = 'sol'; st.sentForm = false; if (mode() === 'personal') U.save('depMade:' + u.id, true); render(); return; }
@@ -325,18 +304,15 @@
       const c = chain(st.chain), k = coin(c, st.coin), a = addrNow(), tx = m.querySelector('#dpTx').value.trim(), msg = m.querySelector('#dpTxMsg'), btn = ev.target.querySelector('button');
       const say = (s, cls) => { msg.textContent = s; msg.className = 'dim dp-center ' + (cls || ''); };
       if (!txOk(c, tx)) return say('that doesn’t look like a ' + c.n + ' transaction hash', 'down');
-      const used = U.load('depTx', []); if (used.includes(tx)) return say('this deposit was already reported', 'down');
+      if (!UI.user || !UI.user.privy) return say('sign in again to credit deposits', 'down');
       btn.disabled = true; say('checking ' + c.n + '…');
-      verifyTx(c, k, a.address, tx).catch(() => undefined).then((amt) => {
-        if (amt === 0) throw new Error('no ' + k.s + ' to the fomo+ address in that transaction yet. if it’s still confirming, try again in a minute.');
-        say('found it, crediting your account…');
-        return claim({ chain: c.id, coin: k.s, amount: amt == null ? null : amt, tx, address: a.address }).then(() => amt);
-      }).then((amt) => {
-        U.save('depTx', used.concat(tx).slice(-50));
-        const s = amt ? fmtAmt(amt, k.s) : k.s.toUpperCase();
-        say('deposit confirmed · ' + s + ' on ' + c.n, 'up'); UI.toast('deposit confirmed: ' + s + ' on ' + c.n, 'ok', 7000);
-        window.dispatchEvent(new CustomEvent('fomo:deposit', { detail: { chain: c.id, coin: k.s, amount: amt, tx } }));
-      }).catch((err) => { btn.disabled = false; say(String(err && err.message || err).slice(0, 140), 'down'); });
+      claim({ chain: c.id, coin: k.s, tx }).then((j) => {
+        const s = j && j.amount ? fmtAmt(j.amount, k.s) : k.s.toUpperCase();
+        say((j && j.again ? 'already credited · ' : 'deposit credited · ') + s + ' on ' + c.n, 'up'); btn.disabled = false; m.querySelector('#dpTx').value = '';
+        if (!(j && j.again)) UI.toast('deposit credited: ' + s + ' on ' + c.n, 'ok', 7000);
+        window.dispatchEvent(new CustomEvent('fomo:deposit', { detail: { chain: c.id, coin: k.s, amount: j && j.amount, tx } }));
+        if (UI.refreshBal) UI.refreshBal(true);
+      }).catch((err) => { btn.disabled = false; say(String(err && err.message || err).slice(0, 160), 'down'); });
     });
     m.addEventListener('input', (ev) => {
       if (ev.target.id !== 'pfName') return;
@@ -357,18 +333,33 @@
   UI.deposit = () => UI.onboard(null, { topup: true });
   UI.depMode = mode;
   setTimeout(() => { const q = new URLSearchParams(location.search).get('deposit'); if (q === 'sol' && UI.user) { st.chain = 'solana'; st.coin = 'sol'; UI.deposit(); history.replaceState(null, '', location.pathname); } }, 1200);
-  UI.cash = async () => {
-    const ep = CFG().balanceEndpoint; if (!ep || !UI.user) return null;
-    try { const t = await tokenP(); const r = await fetch(ep, { headers: hdrs(t) }); if (!r.ok) return null; const j = await r.json(); return isFinite(+j.cash) ? +j.cash : null; } catch (_) { return null; }
+  // ---------------------------------------------------------------- the ledger: balance and withdrawals (netlify/functions)
+  // UI.bal: the account from /api/balance, null while unknown. every number on screen comes from here or shows "—".
+  UI.bal = null;
+  let balP = null, balAt = 0, balFor = null;
+  UI.refreshBal = (force) => {
+    const ep = CFG().balanceEndpoint, u = UI.user;
+    if (!ep || !u || !u.privy) { if (UI.bal) { UI.bal = null; window.dispatchEvent(new Event('fomo:bal')); } return Promise.resolve(null); }
+    if (balFor !== u.id) { UI.bal = null; balAt = 0; balFor = u.id; }
+    if (balP) return balP;
+    if (!force && UI.bal && Date.now() - balAt < 20e3) return Promise.resolve(UI.bal);
+    balP = tokenP().then((t) => (t ? fetch(ep, { headers: hdrs(t), cache: 'no-store' }) : null))
+      .then((r) => (r && r.ok ? r.json() : null)).catch(() => null)
+      .then((j) => { balP = null; if (j && isFinite(+j.cash) && UI.user && UI.user.id === balFor) { UI.bal = j; balAt = Date.now(); } window.dispatchEvent(new Event('fomo:bal')); return UI.bal; });
+    return balP;
   };
-  UI.G.withdraw = () => {
-    const w = CFG().withdrawUrl;
-    if (w) { window.open(w, '_blank', 'noopener'); return; }
-    const m = UI.modal('', 'ob');
-    m.innerHTML = ('<div class="ob-head"><b class="ob-ht">withdraw</b><button type="button" class="mx" data-x aria-label="close">' + U.closeIc + '</button></div><div class="ob-body"><div class="ob-t"><b>withdrawals go through support for now.</b><span>tell us the amount, the coin and the address to send to. we confirm every withdrawal with you before anything moves, and we never ask for a seed phrase or a password.</span></div></div>' +
-      '<div class="ob-foot"><span></span><a class="btn lg ob-next" href="/terminal/support" data-link>contact support</a></div>');
-    m.addEventListener('click', (ev) => { if (ev.target.closest('[data-x]')) UI.closeModal(); if (ev.target.closest('a[data-link]')) UI.closeModal(); });
+  UI.cash = () => UI.refreshBal().then((b) => (b ? +b.cash : null));
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && UI.user) UI.refreshBal(); });
+  UI.withdrawReq = (body) => {
+    const ep = CFG().withdrawEndpoint; if (!ep) return Promise.reject(new Error('withdrawals aren’t open yet'));
+    return tokenP().then((t) => { if (!t) throw new Error('sign in again to withdraw'); return fetch(ep, { method: 'POST', headers: hdrs(t, true), body: JSON.stringify(body) }); })
+      .then((r) => r.json().catch(() => ({})).then((j) => { if (!r.ok) throw new Error(j && j.error || 'withdrawals answered ' + r.status); return j; }))
+      .then((j) => { UI.refreshBal(true); return j; });
   };
+  UI.withdrawTime = () => CFG().withdrawTime || '24 hours';
+  UI.CH = CH; UI.coinIc = (s, px) => ic(TK[s] || '', px || 18); UI.chainIc = (id, px) => ic(LG[id] || '', px || 18);
+  // withdraw lives on the account page, on the money panel
+  UI.G.withdraw = () => { UI.acTab = 'withdraw'; if (/^\/terminal\/(account|settings)\/?$/.test(location.pathname)) UI.nav(location.pathname, true); else UI.go('/terminal/account'); };
   UI.G.editProfile = () => UI.onboard(null, { step: 0, edit: true });
   UI.G.deposit = () => UI.deposit();
 })();

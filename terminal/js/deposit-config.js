@@ -22,13 +22,17 @@ window.FOMO_DEPOSIT = {
   //    Required for B (without it the page can't tell you who sent what). Optional for A.
   claimEndpoint: '/api/deposit-claim', // netlify/functions/deposit-claim.mjs
 
-  // The account's cash balance on the portfolio page (what deposits credited, minus what copies and buys spent).
+  // The account ledger (netlify/functions/balance.mjs): cash, positions, deposits and withdrawals of the signed-in account.
   //    GET  {balanceEndpoint}   header Authorization: Bearer <privy access token>
-  //    →    { "cash": 123.45 }   (usd). Empty shows "—" instead of a number, so nobody sees a balance that isn't real.
-  balanceEndpoint: '',
+  //    →    { cash, positions, tokens: [{ coin, amount, usd }], deposits: [...], withdrawals: [...] }
+  //    Empty shows "—" instead of a number, so nobody sees a balance that isn't real.
+  balanceEndpoint: '/api/balance',
 
-  // Where "withdraw" sends people. A support or withdrawal form URL. Empty opens the support page.
-  withdrawUrl: '',
+  // Withdrawal requests (netlify/functions/withdraw.mjs). A request is recorded and the fomo+ team sends it from the
+  // company wallet, then marks it sent with its transaction (netlify/functions/ledger-admin.mjs).
+  withdrawEndpoint: '/api/withdraw',
+  // How long the team takes to send a withdrawal. Shown next to the withdraw button, so keep it true.
+  withdrawTime: '24 hours',
 
   // The "how to buy solana" video. A YouTube/Vimeo/Loom EMBED url (…/embed/…) or a direct .mp4. Empty shows a placeholder.
   howToBuySolVideo: '',

@@ -48,3 +48,26 @@ copy and buy flows, search, hover cards, the "ask fomo+" assistant), `js/pages.j
   `data.js` for the real feed.
 - Sign-in connects Phantom, Solflare, Backpack or MetaMask (public address only). Copies, favourites and the
   signed-in wallet live in `localStorage` (`fp.*`). Buy hands off to Axiom (Solana) or DexScreener.
+
+## Account ledger (deposits, balance, withdrawals)
+
+Netlify functions in `netlify/functions`, shared code in `netlify/lib/ledger.mjs`, data in the Netlify Blobs store `ledger`.
+Every request is tied to the signed-in Privy account (access token checked against Privy's public keys, no secret needed).
+
+- `POST /api/deposit-claim` — the user pastes a transaction hash on the account page. The server reads that transaction on-chain
+  and credits exactly what reached the fomo+ deposit address. A transaction is credited once, to one account.
+- `GET /api/balance` — cash (usdc + usdt), other coins held, positions value (live coingecko price), deposit and withdrawal history.
+  The sidebar and the account page show only these numbers, or "—".
+- `POST /api/withdraw` — records a withdrawal request and holds the amount. Nothing is sent automatically.
+- `/api/ledger-admin` — the team's side. Set `LEDGER_ADMIN_KEY` (any long random string) in Netlify env vars, never in the repo.
+
+      # what's waiting
+      curl -H "x-admin-key: $KEY" https://<site>/api/ledger-admin
+      # after sending it from the company wallet
+      curl -X POST -H "x-admin-key: $KEY" -d '{"key":"u/…/w/…","status":"sent","sentTx":"<tx hash>"}' https://<site>/api/ledger-admin
+      # or give it back to the account
+      curl -X POST -H "x-admin-key: $KEY" -d '{"key":"u/…/w/…","status":"rejected","note":"why"}' https://<site>/api/ledger-admin
+
+Before sending, check the deposit's sender (`from` on the deposit record, `?all=1`) looks right: the deposit addresses are shared,
+so a transaction hash is public and the first account to paste it gets it.
+The promised processing time is `withdrawTime` in `terminal/js/deposit-config.js`.
