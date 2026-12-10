@@ -3,11 +3,10 @@
   'use strict';
   const e = U.e, P = {};
   window.P = P;
-  const PERIODS = [['7', '7D'], ['30', '30D'], ['all', 'ALL']];
   const CHAIN_OPTS = [['all', 'all chains'], ['solana', 'solana'], ['ethereum', 'ethereum'], ['bsc', 'bnb chain'], ['base', 'base'], ['robinhood', 'robinhood']];
   const S = { // page state kept between visits
-    tr: { tab: 'tracked', venue: 'all', chain: 'all', sort: 'pnl', p: '30', view: U.load('trView', 'cards'), q: '', n: 24, dir: -1 },
-    co: { w: 'h1', chain: 'all', minT: '', mcMin: '', mcMax: '', view: U.load('coView', 'table'), sort: 'attention', dir: -1, n: 40 },
+    tr: { tab: 'tracked', venue: 'all', chain: 'all', sort: 'board', p: '30', view: U.load('trView', 'table'), q: '', n: 50, dir: -1 },
+    co: { w: 'h1', chain: 'all', minT: '', mcMin: '', mcMax: '', view: U.load('coView', 'table'), sort: 'order', dir: -1, n: 60 },
     ib: { f: 'all' }, tk: { tvl: 'all', fee: '30' }, td: { p: '30' }
   };
 
@@ -21,11 +20,11 @@
   P.empty = (t, s) => '<div class="empty"><b>' + t + '</b>' + (s || '') + '</div>';
 
   function traderTile(t, p, label, line) {
-    p = p || 30;
-    const c = U.avColor(t.id), pn = t.pnl[p];
-    const sub = line === 'hold' ? 'holds <b>' + U.hold(t.holdMin) + '</b>' + (t.roi[p] != null ? ' · roi <b>' + U.roi(t.roi[p]) + '</b>' : '')
-      : line === 'copiers' ? '<b>' + U.count(t.copiers) + '</b> copiers' + (t.roi[p] != null ? ' · roi <b>' + U.roi(t.roi[p]) + '</b>' : '')
-      : (t.roi[p] != null ? 'roi <b>' + U.roi(t.roi[p]) + '</b> · ' : (t.win != null ? 'win <b>' + t.win + '%</b> · ' : '')) + (p === 'all' ? 'all time' : p + 'd');
+    p = 30;
+    const c = U.avColor(t.id), pn = t.pnl[30], roi = t.roi[30];
+    const sub = line === 'hold' ? 'holds <b>' + U.hold(t.holdMin) + '</b>' + (roi != null ? ' · roi <b>' + U.roi(roi) + '</b>' : '')
+      : line === 'copiers' ? '<b>' + U.count(t.copiers) + '</b> copiers' + (roi != null ? ' · roi <b>' + U.roi(roi) + '</b>' : '')
+      : (roi != null ? 'roi <b>' + U.roi(roi) + '</b> · ' : (t.win != null ? 'win <b>' + t.win + '%</b> · ' : '')) + '30d';
     return '<div class="tile" data-go="' + UI.tHref(t) + '" data-hc="t:' + e(t.id) + '" style="--c0:' + c[0] + ';--c1:' + c[1] + '">' +
       '<div class="tile-av">' + U.av(t.id) + '</div>' +
       '<div class="tile-rk">' + (label ? '<span class="dim">' + label + '</span>' : '') + '<span class="ell">' + e(UI.tName(t)) + '</span>' + UI.star('t', t.id, 12) + '</div>' +
@@ -35,13 +34,13 @@
   P.traderTile = traderTile;
   const heatWord = (a) => (a >= 80 ? 'very hot' : a >= 60 ? 'hot' : a >= 40 ? 'warm' : 'mild');
   function tokTile(c, mode) {
-    const ch = c.ch.h1, glow = U.tokColor(c.addr).replace('42%)', '45% / .35)');
-    let right = '', meta = '', foot = 'mcap <b>' + U.usd(c.mcap) + '</b>';
-    if (mode === 'gauge') { right = U.gauge(c.attention, 70); meta = '<div class="tok-meta"><b>' + heatWord(c.attention) + '</b> · ' + c.bought24 + ' bought · ' + c.theses + ' theses</div>'; }
-    else if (mode === 'paid') right = '<div class="tok-side"><span>vol <b>' + U.usd(c.vol.h24) + '</b></span><span>' + (c.boosts ? '<b>' + c.boosts + '</b> boosts' : 'paid <b>' + (c.created ? U.ago(c.created) : 'today') + '</b>') + '</span></div>';
-    else if (mode === 'fav') { foot += ' · <b>' + c.favAdds + '</b> add' + (c.favAdds === 1 ? '' : 's'); }
-    else right = U.spark(c.series, { w: 160, h: 50 });
-    if (mode === 'dip') meta = '<div class="tok-meta">leaders still holding · since entry <b class="' + U.cls(c.sinceEntry) + '">' + U.pct(c.sinceEntry) + '</b></div>';
+    const ch = c.ch.h1, glow = c.bg ? c.bg + '59' : U.tokColor(c.addr).replace('42%)', '45% / .35)');
+    let right = '', meta = '', foot = c.mcap != null ? 'mcap <b>' + U.usd(c.mcap) + '</b>' : '';
+    if (mode === 'gauge') { right = U.gauge(c.attention, 70); if (c.attention != null) meta = '<div class="tok-meta"><b>' + heatWord(c.attention) + '</b> · ' + U.int(c.bought24) + ' bought · ' + U.int(c.theses) + ' theses</div>'; }
+    else if (mode === 'paid') right = '<div class="tok-side"><span>vol <b>' + U.usd(c.vol.h24) + '</b></span>' + (c.paidAgo ? '<span>paid <b>' + e(c.paidAgo) + '</b> ago</span>' : '') + '</div>';
+    else if (mode === 'fav') { if (c.favAdds != null) foot += (foot ? ' · ' : '') + '<b>' + c.favAdds + '</b> add' + (c.favAdds === 1 ? '' : 's'); }
+    else right = c.series ? U.spark(c.series, { w: 160, h: 50 }) : '';
+    if (mode === 'dip' && c.sinceEntry != null) meta = '<div class="tok-meta">leaders still in · since their entry <b class="' + U.cls(c.sinceEntry) + '">' + U.pct(c.sinceEntry) + '</b></div>';
     return '<div class="tok" data-go="' + UI.cHref(c) + '" data-hc="c:' + e(c.id) + '"><div class="tok-glow" style="background:' + glow + '"></div>' +
       '<div class="tok-hd">' + U.tl(c, 34) + '<b class="ell">' + e(c.sym) + '</b>' + UI.star('c', c.id, 14) + '</div>' +
       '<div class="tok-mid"><div class="tok-ch num ' + U.cls(ch) + '">' + U.pct(ch) + '<small>1h</small></div>' + right + '</div>' + meta +
@@ -53,13 +52,17 @@
       '<div class="mj-px num"><b>' + U.price(p.price) + '</b><span class="' + U.cls(p.ch) + '">' + U.pct(p.ch) + '</span></div><div class="sub">up to ' + p.lev + '× · ' + U.usd(p.vol) + ' traded 24h</div></div>';
   }
   function thesisCard(th, open) {
-    const t = D.trader(th.trader), c = D.tokenById(th.token); if (!t || !c) return '';
-    const long = th.text.length > 220 && !open, pnl = th.bag * th.pnlPct / 100, nowM = th.entryMcap * (1 + th.pnlPct / 100);
+    const t = D.trader(th.trader); if (!t) return '';
+    const c = th.token ? D.tokenById(th.token) : null;
+    const long = th.text.length > 220 && !open, v = th.pnlUsd != null ? th.pnlUsd : th.pnlPct;
+    const pl = th.pnlUsd != null ? U.usd(th.pnlUsd, { sign: true }) + (th.pnlPct != null ? ' <small>(' + U.pct(th.pnlPct) + ')</small>' : '') : U.pct(th.pnlPct);
+    const right = th.entryMcap != null ? 'entry <b>' + U.usd(th.entryMcap) + '</b> → <b>' + U.usd(th.nowMcap) + '</b>' : th.nowMcap != null ? 'mcap <b>' + U.usd(th.nowMcap) + '</b>' : '';
+    const vn = U.VENUES[th.venue] ? th.venue : 'fomo';
     return '<article class="th' + (th.featured ? ' feat' : '') + '">' + (th.featured ? '<span class="th-k">featured</span>' : '') +
-      '<div class="th-h"><a href="' + UI.tHref(t) + '" data-link data-hc="t:' + e(t.id) + '" class="avw">' + U.av(t.id, 36, true) + '<span class="avb">' + U.vi(th.venue) + '</span></a><div class="th-who"><a href="' + UI.tHref(t) + '" data-link><b>' + e(UI.tName(t)) + '</b></a><span class="th-when">' + (th.featured ? U.day(th.t) : U.ago(th.t) + ' ago') + '</span><span class="pftag">' + U.vi(th.venue) + U.VENUES[th.venue].n + '</span></div>' +
-      '<a class="th-tok" href="' + UI.cHref(c) + '" data-link data-hc="c:' + e(c.id) + '">' + U.tl(c, 22, true) + '<b>' + e(c.sym) + '</b></a></div>' +
-      '<p class="th-q"><i>“</i><span' + (long ? ' class="clamp"' : '') + '>' + e(th.text) + '</span></p>' +
-      '<div class="th-strip"><span class="pnl num ' + U.cls(pnl) + '">' + U.usd(pnl, { sign: true }) + ' <small>(' + U.pct(th.pnlPct) + ')</small><em>at post</em></span><span>entry <b>' + U.usd(th.entryMcap) + '</b> → <b>' + U.usd(nowM) + '</b></span></div></article>';
+      '<div class="th-h"><a href="' + UI.tHref(t) + '" data-link data-hc="t:' + e(t.id) + '" class="avw">' + U.av(t.id, 36, true) + '<span class="avb">' + U.marks(t.venues) + '</span></a><div class="th-who"><a href="' + UI.tHref(t) + '" data-link><b>' + e(UI.tName(t)) + '</b></a><span class="th-when">' + (th.featured ? U.day(th.t) : U.ago(th.t) + ' ago') + '</span><span class="pftag" title="' + (vn === 'pumpfun' ? 'a call posted on pump.fun' : 'a thesis posted on fomo') + '">' + U.vi(vn) + U.VENUES[vn].n + '</span></div>' +
+      (c ? '<a class="th-tok" href="' + UI.cHref(c) + '" data-link data-hc="c:' + e(c.id) + '">' + U.tl(c, 22, true) + '<b>' + e(c.sym) + '</b></a>' : '') + '</div>' +
+      '<p class="th-q"><i>“</i><span' + (long ? ' class="clamp"' : '') + '>' + e(th.text) + '</span></p>' + (long ? '<button type="button" class="th-more" data-h="thMore">more</button>' : '') +
+      '<div class="th-strip"><span class="pnl num ' + U.cls(v) + '">' + pl + '<em>' + (th.since === 'call' ? 'since call' : 'at post') + '</em></span><span>' + right + '</span></div></article>';
   }
 
   // interactive chart: area or bars, with hover tooltip
@@ -90,88 +93,104 @@
   };
   const xLabels = (data, n, fmt) => { n = n || 5; const out = []; for (let i = 0; i < n; i++) { const d = data[Math.round(i / (n - 1) * (data.length - 1))]; out.push('<span>' + (fmt || U.day)(d.t) + '</span>'); } return '<div class="chart-x">' + out.join('') + '</div>'; };
 
-  // ------------------------------------------------------------------ home
-  const pill = (ev, fresh) => {
+  // ------------------------------------------------------------------ home (the fomo.family front page, from the snapshot)
+  const pill = (ev) => {
     const t = D.trader(ev.trader), c = D.tokenById(ev.token); if (!t || !c) return '';
-    return '<a class="pill' + (fresh ? ' new' : '') + '" href="' + UI.cHref(c) + '" data-link data-hc="c:' + e(c.id) + '" title="' + e(UI.tName(t)) + (ev.side === 'buy' ? ' bought ' : ' sold ') + e(c.sym) + '">' + U.tl(c, 30) + '<b>' + e(c.sym) + '</b><span class="num ' + (ev.side === 'buy' ? 'up' : 'down') + '">' + U.usd(ev.usd) + '</span>' + U.av(t.id, 22, true) + '<span class="dim">' + U.ago(ev.t) + '</span></a>';
+    return '<a class="pill" href="' + UI.cHref(c) + '" data-link data-hc="c:' + e(c.id) + '" title="' + e(UI.tName(t)) + ' bought ' + U.usd(ev.usd) + ' of ' + e(c.sym) + '">' + U.tl(c, 30) + '<b>' + e(c.sym) + '</b><span class="num up">' + U.usd(ev.usd) + '</span>' + U.av(t.id, 22, true) + '<span class="dim">' + U.ago(ev.t) + '</span></a>';
   };
-  const mq = () => { const h = D.activity.slice(0, 24).map((x) => pill(x)).join(''); return '<div class="mq" aria-label="live trades"><div class="mq-track" style="animation-duration:' + (D.activity.slice(0, 24).length * 4.5) + 's">' + h + h + '</div></div>'; };
+  const mq = () => { const l = D.activity.slice(0, 24), h = l.map(pill).join(''); return h ? '<div class="mq" aria-label="what the traders just bought"><div class="mq-track" style="animation-duration:' + Math.max(36, l.length * 4.3) + 's">' + h + h + '</div></div>' : ''; };
+  const railT = (name) => D.rail(name).map(D.trader).filter(Boolean);
+  const railC = (name) => D.rail(name).map(D.tokenById).filter(Boolean);
   const homeRails = {
-    hot: () => D.tokens.slice().sort((a, b) => b.attention - a.attention).slice(0, 12).map((c) => tokTile(c, 'gauge')).join(''),
+    hot: () => railC('hot coins').map((c) => tokTile(c, 'gauge')).join(''),
     perps: () => D.perps.slice(0, 10).map(perpCard).join(''),
-    paid: () => { const l = D.tokens.filter((c) => c.paid || c.boosts).sort((a, b) => (b.boosts || 0) - (a.boosts || 0)).slice(0, 12); return l.map((c) => tokTile(c, 'paid')).join('') || P.empty('no fresh paid profiles'); },
-    trending: () => D.tokens.slice().sort((a, b) => b.vol.h24 - a.vol.h24).slice(0, 12).map((c) => tokTile(c)).join(''),
-    dip: () => { const l = D.tokens.filter((c) => c.ch.h1 < -3 && c.leaders >= 3).sort((a, b) => a.ch.h1 - b.ch.h1).slice(0, 10); return l.length ? l.map((c) => tokTile(c, 'dip')).join('') : '<div class="empty" style="grid-column:1/-1"><b>no dips right now</b>nothing the leaders hold is down more than 3% this hour.</div>'; },
-    favs: () => D.tokens.slice().sort((a, b) => b.favAdds - a.favAdds).slice(0, 10).map((c) => tokTile(c, 'fav')).join('')
+    paid: () => railC('just paid dexscreener').map((c) => tokTile(c, 'paid')).join('') || P.empty('no fresh paid profiles'),
+    trending: () => railC('trending coins').map((c) => tokTile(c)).join(''),
+    dip: () => railC('dip alert').map((c) => tokTile(c, 'dip')).join('') || '<div class="empty" style="grid-column:1/-1"><b>no dips right now</b></div>',
+    favs: () => railC('most added to favorites').map((c) => tokTile(c, 'fav')).join('')
   };
+  const thFeed = () => { const h = D.theses.map((x) => thesisCard(x)).join(''); return '<div class="th-auto"><div class="th-track">' + h + '</div><div class="th-track" aria-hidden="true">' + h + '</div></div>'; };
   P.home = {
     title: 'home', nav: 'home',
     render() {
-      const tr = D.traders;
-      const feat = tr.slice().sort((a, b) => b.pnl[7] - a.pnl[7])[0];
-      const fs = D.series(feat, 7);
-      const rail = (list, p, lab, line) => '<div class="rail">' + list.map((t, i) => traderTile(t, p, lab ? '#' + (i + 1) : '', line)).join('') + '</div>';
+      const feat = D.trader(D.featured) || D.traders[0];
+      const rail = (list, lab, line) => '<div class="rail">' + list.map((t, i) => traderTile(t, 30, lab ? '#' + (i + 1) : '', line)).join('') + '</div>';
       return '<div class="page">' + mq() + '<div class="cols"><div class="hm-main">' +
         '<div class="deskask"><button type="button" class="deskask-in" data-h="ask"><img src="/logo/mark.svg" alt="">ask fomo+ who to copy, what’s hot, or about any coin…</button><div class="deskask-qs">' + UI.askQs.filter((q) => !/what’s hot right now/.test(q)).slice(0, 3).map((q) => '<button type="button" data-h="ask" data-v="' + e(q) + '">' + e(q) + '</button>').join('') + '</div></div>' +
-        '<div class="hero"><div class="hero-glow"></div><div class="hero-curve">' + U.area(fs, { w: 1000, h: 170, color: '#4FE08B', op: .28, dot: true }) + '</div><span class="hero-mark">' + U.marks(feat.venues, 22) + '</span>' +
-        '<div class="hero-row"><div class="hero-id"><a class="hero-av" href="' + UI.tHref(feat) + '" data-link>' + U.av(feat.id) + '</a><div style="min-width:0"><span class="hero-k">featured today · a top 5 trader, 7 d ' + UI.sample() + '</span><div class="hero-h"><a href="' + UI.tHref(feat) + '" data-link class="ell">' + e(UI.tName(feat)) + '</a><span class="chev">›</span></div><div class="row hero-acts">' + UI.copyBtn(feat, '') + UI.star('t', feat.id, 16) + '</div></div></div>' +
-        '<div class="hero-nums"><span>pnl · 7 days</span><b class="big up num">' + U.usd(feat.pnl[7], { sign: true }) + '</b><div class="row hero-chips"><span class="chip">roi <b class="up">' + (feat.roi[7] == null ? '—' : U.roi(feat.roi[7])) + '</b></span><span class="chip">win rate <b>' + feat.win + '%</b></span></div></div></div></div>' +
-        sec('top earners', '7 days', '/terminal/traders', rail(tr.slice().sort((a, b) => b.pnl[7] - a.pnl[7]).slice(0, 12), 7), '', UI.sample()) +
-        sec('hot coins', 'traders buying, theses and x talking, 24 h', '/terminal/coins', '<div class="rail" id="r-hot">' + homeRails.hot() + '</div>', '', UI.live(D.live.tokens)) +
-        sec('top on hyperliquid', 'perps traders, pnl over 30 days · long or short, with a multiplier', '/terminal/traders?venue=hyperliquid', rail(D.hl.slice(0, 12), 30), '', UI.sample()) +
+        (feat ? '<div class="hero"><div class="hero-glow"></div><span class="hero-mark">' + U.marks(feat.venues, 22) + '</span>' +
+        '<div class="hero-row"><div class="hero-id"><a class="hero-av" href="' + UI.tHref(feat) + '" data-link>' + U.av(feat.id) + '</a><div style="min-width:0"><span class="hero-k">featured today · a top 5 trader, 30 d</span><div class="hero-h"><a href="' + UI.tHref(feat) + '" data-link class="ell">' + e(UI.tName(feat)) + '</a><span class="chev">›</span></div><div class="row hero-acts">' + UI.copyBtn(feat, '') + UI.star('t', feat.id, 16) + '</div></div></div>' +
+        '<div class="hero-nums"><span>pnl · 30 days</span><b class="big num ' + U.cls(feat.pnl[30]) + '">' + U.usd(feat.pnl[30], { sign: true }) + '</b><div class="row hero-chips"><span class="chip">roi <b class="' + U.cls(feat.roi[30]) + '">' + (feat.roi[30] == null ? '—' : U.roi(feat.roi[30])) + '</b></span><span class="chip">win rate <b>' + (feat.win == null ? '—' : feat.win + '%') + '</b></span></div></div></div></div>' : '') +
+        sec('top earners', '30 days', '/terminal/traders', rail(railT('top earners')), '', UI.snap()) +
+        sec('top on hyperliquid', 'perps traders, pnl over 30 days · long or short, with a multiplier', '/terminal/traders?venue=hyperliquid', rail(railT('top on hyperliquid'))) +
+        sec('hot coins', 'traders buying, theses and x talking, 24 h', '/terminal/coins', '<div class="rail" id="r-hot">' + homeRails.hot() + '</div>') +
+        sec('patient & clean', 'hold hours, not minutes', '/terminal/traders', rail(railT('patient & clean'), false, 'hold')) +
         sec('perps', 'bitcoin, ethereum, solana… long or short with a multiplier, on hyperliquid', '/terminal/coins', '<div class="rail" id="r-perps">' + homeRails.perps() + '</div>', '', UI.live(D.live.perps)) +
-        sec('patient & clean', 'hold hours, not minutes', '/terminal/traders', rail(tr.filter((t) => t.holdMin > 60 && t.win >= 58 && t.pnl[30] > 0).sort((a, b) => b.win - a.win).slice(0, 12), 30, false, 'hold')) +
-        sec('just paid dexscreener', 'paid in the last 24 h, ranked by volume', '/terminal/coins', '<div class="rail" id="r-paid">' + homeRails.paid() + '</div>') +
-        sec('most copied', 'people copying them on fomo+, right now', '/terminal/traders', rail(tr.slice().sort((a, b) => b.copiers - a.copiers).slice(0, 12), 30, false, 'copiers')) +
-        sec('trending coins', 'what the leaders are buying, 1h · % since the leaders’ entry', '/terminal/coins', '<div class="rail" id="r-trending">' + homeRails.trending() + '</div>') +
-        sec('biggest roi', 'trades closed, last 30 days', '/terminal/traders', rail(tr.filter((t) => t.roi[30] != null).sort((a, b) => b.roi[30] - a.roi[30]).slice(0, 12), 30)) +
+        sec('just paid dexscreener', 'paid in the last 24 h, ranked by volume', '', '<div class="rail" id="r-paid">' + homeRails.paid() + '</div>') +
+        sec('most copied', 'people copying them on copy, fomo’s copy app', '/terminal/traders', rail(railT('most copied'), false, 'copiers')) +
+        sec('trending coins', 'what the leaders are buying, 1h', '/terminal/coins', '<div class="rail" id="r-trending">' + homeRails.trending() + '</div>') +
+        sec('biggest roi', 'trades closed, last 30 days', '/terminal/traders', rail(railT('biggest roi'))) +
         sec('dip alert', 'leaders buying coins still under $5m market cap, 24 h', '', '<div class="rail" id="r-dip">' + homeRails.dip() + '</div>') +
-        sec('most added to favourites', 'starred in the last 24 h', '', '<div class="rail" id="r-favs">' + homeRails.favs() + '</div>') +
-        '</div><aside class="aside"><div class="sec-h"><div class="sec-t"><h2>latest theses</h2></div>' + UI.sample() + '</div><div class="aside-scroll" id="theses">' + D.theses.slice(0, 8).map((x) => thesisCard(x)).join('') + '<button type="button" class="btn ghost" data-h="moreTh">more theses</button></div></aside></div></div>';
+        sec('most added to favorites', 'starred in the last 24 h', '', '<div class="rail" id="r-favs">' + homeRails.favs() + '</div>') +
+        '<p class="note" style="margin-top:22px">traders, theses and the coins they hold are a snapshot of the public <a class="lnk" href="https://fomo.family" target="_blank" rel="noopener" style="text-decoration:underline">fomo.family</a> leaderboard, saved ' + U.day(D.asOf) + '. coin prices refresh live from dexscreener.</p>' +
+        '</div><aside class="aside"><div class="sec-h"><div class="sec-t"><h2>latest theses</h2></div></div><div class="aside-scroll auto" id="theses">' + thFeed() + '</div></aside></div></div>';
     },
     mount(root) {
-      UI.h.moreTh = (v, el) => { el.insertAdjacentHTML('beforebegin', D.theses.slice(8).map((x) => thesisCard(x)).join('')); el.remove(); };
-      root.addEventListener('click', (ev) => { const q = ev.target.closest('.th-q span.clamp'); if (q) q.classList.remove('clamp'); });
+      UI.h.thMore = (v, el) => { const s = el.previousElementSibling && el.previousElementSibling.querySelector('.clamp'); if (s) s.classList.remove('clamp'); el.remove(); };
+      root.addEventListener('click', (ev) => { const q = ev.target.closest('.th-q span.clamp'); if (q) { q.classList.remove('clamp'); const b = q.closest('.th').querySelector('.th-more'); if (b) b.remove(); } });
+      // the theses column scrolls itself; hovering, focusing or touching it pauses so it can be read and clicked
+      const box = root.querySelector('#theses'), auto = box && box.querySelector('.th-auto');
+      if (auto) {
+        const tracks = auto.querySelectorAll('.th-track');
+        const set = () => { const h = tracks[0].offsetHeight; auto.style.setProperty('--th-h', h + 'px'); auto.style.setProperty('--th-d', Math.max(60, Math.round(h / 22)) + 's'); };
+        set(); if (window.ResizeObserver) new ResizeObserver(set).observe(tracks[0]);
+      }
     },
     on: {
       tokens() { ['hot', 'paid', 'trending', 'dip', 'favs'].forEach((k) => { const el = document.getElementById('r-' + k); if (el) el.innerHTML = homeRails[k](); }); },
-      perps() { const el = document.getElementById('r-perps'); if (el) el.innerHTML = homeRails.perps(); },
-      activity(ev) { const tr = document.querySelector('.mq-track'); if (!tr) return; const h = pill(ev, true); const half = tr.children.length / 2; tr.insertAdjacentHTML('afterbegin', h); tr.children[half + 1].insertAdjacentHTML('beforebegin', h); if (tr.children.length > 60) { tr.children[half].remove(); tr.lastElementChild.remove(); } }
+      perps() { const el = document.getElementById('r-perps'); if (el) el.innerHTML = homeRails.perps(); }
     }
   };
 
   // ------------------------------------------------------------------ traders
+  const nullsLast = (key, dir) => (a, b) => { const x = key(a), y = key(b); if (x == null && y == null) return 0; if (x == null) return 1; if (y == null) return -1; return (x < y ? -1 : x > y ? 1 : 0) * dir; };
   function trList() {
-    const s = S.tr, p = s.p;
+    const s = S.tr;
     let l = s.venue === 'hyperliquid' ? D.hl.slice() : D.traders.filter((t) => s.venue === 'all' || t.venues.includes(s.venue));
     if (s.chain !== 'all' && s.venue !== 'hyperliquid') l = l.filter((t) => t.chains.includes(s.chain));
-    if (s.q) l = l.filter((t) => t.name.toLowerCase().includes(s.q) || (t.wallet || t.addr || '').toLowerCase().includes(s.q));
-    const key = { pnl: (t) => t.pnl[p], roi: (t) => t.roi[p] == null ? -1e9 : t.roi[p], win: (t) => t.win || 0, copiers: (t) => t.copiers, upnl: (t) => t.upnl, trades: (t) => t.trades, hold: (t) => t.holdMin, vol: (t) => t.vol || t.equity || 0, name: (t) => t.name.toLowerCase() }[s.sort] || ((t) => t.pnl[p]);
-    l.sort((a, b) => { const x = key(a), y = key(b); return (x < y ? -1 : x > y ? 1 : 0) * s.dir; });
+    if (s.q) l = l.filter((t) => (t.name + ' ' + (t.slug || '') + ' ' + (t.handle || '') + ' ' + (t.addr || '')).toLowerCase().includes(s.q));
+    const key = { board: (t) => (t.rank >= 0 ? t.rank : null), pnl: (t) => t.pnl[30], roi: (t) => t.roi[30], win: (t) => t.win, copiers: (t) => t.copiers, upnl: (t) => t.upnl, trades: (t) => t.trades, hold: (t) => t.holdMin, bags: (t) => t.bags, vol: (t) => t.vol, name: (t) => t.name.toLowerCase() }[s.sort] || ((t) => t.pnl[30]);
+    const dir = s.sort === 'board' ? -s.dir : s.dir;
+    l.sort(nullsLast(key, dir));
+    if (s.sort === 'board') { const rest = l.filter((t) => !(t.rank >= 0)).sort(nullsLast((t) => t.pnl[30], -1)); l = l.filter((t) => t.rank >= 0).concat(rest); }
     return l;
   }
-  const th = (k, lab, l) => '<th class="s' + (l ? ' l' : '') + (S.tr.sort === k ? ' on' + (S.tr.dir > 0 ? ' asc' : '') : '') + '" data-h="trSort" data-v="' + k + '">' + lab + '</th>';
-  function trCard(t, p) {
-    const col = U.avColor(t.id);
+  const th = (k, lab, l, tip) => '<th class="s' + (l ? ' l' : '') + (S.tr.sort === k ? ' on' + (S.tr.dir > 0 ? ' asc' : '') : '') + '" data-h="trSort" data-v="' + k + '"' + (tip ? ' title="' + tip + '"' : '') + '>' + lab + '</th>';
+  const style = (t) => (t.holdMin == null ? '' : t.holdMin < 1 ? 'scalper' : t.holdMin < 90 ? 'day trader' : 'holder');
+  const whoSub = (t) => t.kind === 'perps' ? 'hyperliquid' : [t.handle ? '@' + e(t.handle) : '', e((t.chains || []).map((c) => U.chain(c).n).join(', '))].filter(Boolean).join(' · ');
+  const whoT = (t, s) => '<a class="who" href="' + UI.tHref(t) + '" data-link data-hc="t:' + e(t.id) + '">' + U.av(t.id, s || 32) + '<div style="min-width:0"><span class="row" style="gap:5px"><b class="ell">' + e(UI.tName(t)) + '</b>' + U.marks(t.venues, 14) + '</span><span class="sub">' + whoSub(t) + '</span></div></a>';
+  function trCard(t) {
+    const col = U.avColor(t.id), sty = style(t);
+    const st = (k, v, c) => '<div class="st"><span>' + k + '</span><b class="' + (c || '') + '">' + v + '</b></div>';
     return '<div class="tcard" data-go="' + UI.tHref(t) + '"><div class="tcard-glow" style="background:radial-gradient(80% 90% at 20% 0%,' + col[0] + ',transparent 70%)"></div>' +
-      '<div class="tcard-h">' + U.av(t.id, 52, true) + '<div class="tcard-n"><a href="' + UI.tHref(t) + '" data-link data-hc="t:' + e(t.id) + '"><span class="ell">' + e(UI.tName(t)) + '</span>' + U.marks(t.venues, 15) + '</a><div class="tags">' + (t.kind === 'perps' ? '<span class="tag">' + t.style + '</span>' + t.tags.map((x) => '<span class="tag">' + x + '</span>').join('') : '<span class="tag">' + (t.holdMin < 1 ? 'scalper' : t.holdMin < 90 ? 'day trader' : 'holder') + '</span>' + (t.verified ? '<span class="tag thesis">verified</span>' : '')) + '</div></div>' +
-      '<div class="tcard-p"><span class="big num ' + U.cls(t.pnl[p]) + '">' + U.usd(t.pnl[p], { sign: true }) + '</span><small class="' + U.cls(t.roi[p]) + '">' + (t.roi[p] == null ? '' : U.roi(t.roi[p]) + ' roi') + '</small></div></div>' +
-      '<div class="tcard-ch">' + U.area(D.series(t, p === 'all' ? 'all' : +p), { w: 300, h: 112, color: t.pnl[p] >= 0 ? '#4fe08b' : '#f4646f', op: .26, sw: 2.2, hdot: true }) + '</div>' +
-      '<div class="tcard-st"><div class="st"><span>win rate</span><b>' + (t.win == null ? '—' : t.win + '%') + '</b></div><div class="st"><span>' + (t.kind === 'perps' ? 'equity' : 'avg hold') + '</span><b>' + (t.kind === 'perps' ? U.usd(t.equity) : U.hold(t.holdMin)) + '</b></div><div class="st"><span>' + (t.kind === 'perps' ? 'upnl' : 'trades') + '</span><b class="' + (t.kind === 'perps' ? U.cls(t.upnl) : '') + '">' + (t.kind === 'perps' ? U.usd(t.upnl, { sign: true }) : U.int(t.trades)) + '</b></div></div>' +
-      '<div class="tcard-ft"><span class="tcard-cp">' + U.count(t.copiers) + ' copiers</span><div class="row">' + UI.star('t', t.id, 14) + UI.copyBtn(t) + '</div></div></div>';
+      '<div class="tcard-h">' + U.av(t.id, 52, true) + '<div class="tcard-n"><a href="' + UI.tHref(t) + '" data-link data-hc="t:' + e(t.id) + '"><span class="ell">' + e(UI.tName(t)) + '</span>' + U.marks(t.venues, 15) + '</a><div class="tags">' + (t.rank >= 0 ? '<span class="tag">#' + (t.rank + 1) + ' on fomo</span>' : '') + (sty ? '<span class="tag">' + sty + '</span>' : '') + (t.handle ? '<span class="tag">@' + e(t.handle) + '</span>' : '') + '</div></div>' +
+      '<div class="tcard-p"><span class="big num ' + U.cls(t.pnl[30]) + '">' + U.usd(t.pnl[30], { sign: true }) + '</span><small class="' + U.cls(t.roi[30]) + '">' + (t.roi[30] == null ? '30d' : U.roi(t.roi[30]) + ' roi') + '</small></div></div>' +
+      '<div class="tcard-st tcard-st2">' + st('unrealised', U.usd(t.upnl, { sign: true }), U.cls(t.upnl)) + st('volume', U.usd(t.vol)) + st('bags', U.int(t.bags)) + '</div>' +
+      '<div class="tcard-st">' + st('win rate', t.win == null ? '—' : t.win + '%') + st('holds', U.hold(t.holdMin)) + st('trades', U.int(t.trades)) + '</div>' +
+      '<div class="tcard-ft"><span class="tcard-cp">' + (t.copiers == null ? '30d · snapshot' : U.count(t.copiers) + ' copiers on copy') + '</span><div class="row">' + UI.star('t', t.id, 14) + UI.copyBtn(t) + '</div></div></div>';
   }
   function trBody() {
-    const s = S.tr, p = s.p;
+    const s = S.tr;
     if (s.tab === 'new') return nwTable();
     const l = trList(), shown = l.slice(0, s.n);
     if (!l.length) return P.empty('no traders match', 'try another venue or chain.');
     const more = l.length > s.n ? '<div class="more-row"><button type="button" class="btn ghost" data-h="trMore">show more · ' + (l.length - s.n) + ' left</button></div>' : '';
-    if (s.view === 'cards') return '<div class="tgrid">' + shown.map((t) => trCard(t, p)).join('') + '</div>' + more;
-    const perps = s.venue === 'hyperliquid';
-    return '<div class="tbl-w"><table class="tbl"><thead><tr><th class="l">#</th>' + th('name', 'trader', true) + th('pnl', 'pnl') + th('roi', 'roi') + th('win', 'win rate') + (perps ? th('vol', 'equity') + '<th class="l">style</th>' : th('hold', 'avg hold') + th('trades', 'trades')) + th('upnl', 'unrealised') + th('copiers', 'copiers') + '<th>' + (p === 'all' ? 'all time' : p + 'd') + '</th><th></th></tr></thead><tbody>' +
-      shown.map((t, i) => '<tr data-href="' + UI.tHref(t) + '"><td class="rk">' + (i + 1) + '</td><td class="l">' + who(t) + '</td><td class="num ' + U.cls(t.pnl[p]) + '"><b>' + U.usd(t.pnl[p], { sign: true }) + '</b></td><td class="num ' + U.cls(t.roi[p]) + '">' + (t.roi[p] == null ? '<span class="fade">—</span>' : U.roi(t.roi[p])) + '</td><td class="num">' + (t.win == null ? '<span class="fade">—</span>' : t.win + '%') + '</td>' +
-        (perps ? '<td class="num">' + U.usd(t.equity) + '</td><td class="l">' + t.style + (t.tags.length ? ' <span class="dim">· ' + t.tags.join(', ') + '</span>' : '') + '</td>' : '<td>' + U.hold(t.holdMin) + '</td><td class="num">' + U.int(t.trades) + '</td>') +
-        '<td class="num ' + U.cls(t.upnl) + '">' + U.usd(t.upnl, { sign: true }) + '</td><td class="num">' + U.count(t.copiers) + '</td><td style="width:110px">' + U.spark(D.series(t, p === 'all' ? 'all' : +p), { w: 100, h: 28, cls: 'tok-spark', fill: false }) + '</td><td><div class="act">' + UI.star('t', t.id, 13) + UI.copyBtn(t) + '</div></td></tr>').join('') + '</tbody></table></div>' + more;
+    if (s.view === 'cards') return '<div class="tgrid">' + shown.map(trCard).join('') + '</div>' + more;
+    const perps = s.venue === 'hyperliquid', fd = (v) => (v == null ? '<span class="fade">—</span>' : v);
+    if (perps) return '<div class="tbl-w"><table class="tbl"><thead><tr><th class="l">#</th>' + th('name', 'wallet', true) + th('pnl', 'pnl 30d') + th('roi', 'roi') + '<th></th></tr></thead><tbody>' +
+      shown.map((t, i) => '<tr data-href="' + UI.tHref(t) + '"><td class="rk">' + (i + 1) + '</td><td class="l">' + whoT(t) + '</td><td class="num ' + U.cls(t.pnl[30]) + '"><b>' + U.usd(t.pnl[30], { sign: true }) + '</b></td><td class="num ' + U.cls(t.roi[30]) + '">' + fd(t.roi[30] == null ? null : U.roi(t.roi[30])) + '</td><td><div class="act">' + UI.star('t', t.id, 13) + UI.copyBtn(t) + '</div></td></tr>').join('') + '</tbody></table></div>' + more;
+    return '<div class="tbl-w"><table class="tbl tr-t"><thead><tr><th class="l">#</th>' + th('name', 'trader', true) + th('pnl', 'realized 30d') + th('upnl', 'upnl', false, 'unrealized: their open positions at the price when the snapshot was saved') + th('roi', 'roi') + th('win', 'win rate') + th('hold', 'holds') + th('trades', 'trades') + th('bags', 'bags') + th('vol', 'volume') + th('copiers', 'copiers', false, 'people copying them on copy, fomo’s copy app') + '<th></th></tr></thead><tbody>' +
+      shown.map((t, i) => '<tr data-href="' + UI.tHref(t) + '"><td class="rk">' + (i + 1) + '</td><td class="l">' + whoT(t) + '</td><td class="num ' + U.cls(t.pnl[30]) + '"><b>' + U.usd(t.pnl[30], { sign: true }) + '</b></td><td class="num ' + U.cls(t.upnl) + '">' + U.usd(t.upnl, { sign: true }) + '</td><td class="num ' + U.cls(t.roi[30]) + '">' + fd(t.roi[30] == null ? null : U.roi(t.roi[30])) + '</td><td class="num">' + fd(t.win == null ? null : t.win + '%') + '</td>' +
+        '<td>' + U.hold(t.holdMin) + '</td><td class="num">' + U.int(t.trades) + '</td><td class="num">' + U.int(t.bags) + '</td><td class="num dim">' + U.usd(t.vol) + '</td><td class="num">' + U.count(t.copiers) + '</td><td><div class="act">' + UI.star('t', t.id, 13) + UI.copyBtn(t) + '</div></td></tr>').join('') + '</tbody></table></div>' + more;
   }
   function nwTable() {
     const tracked = U.load('tracked', []);
@@ -184,70 +203,72 @@
     render() {
       const s = S.tr, q = new URLSearchParams(location.search);
       if (q.get('venue')) s.venue = q.get('venue');
-      const cnt = { all: D.traders.length, fomo: D.traders.filter((t) => t.venues.includes('fomo')).length, pumpfun: D.traders.filter((t) => t.venues.includes('pumpfun')).length, hyperliquid: D.hl.length };
-      return '<div class="page"><div class="ph ph-row"><div><h1>traders. <small>' + (s.tab === 'new' ? D.newWallets.length + ' new wallets' : (cnt.all + cnt.hyperliquid) + ' tracked') + '</small></h1><p>who we track, what they really make, who moves with them. ' + UI.sample('sample board') + '</p></div>' + UI.seg('trTab', [['tracked', 'tracked'], ['new', 'new wallets']], s.tab) + '</div>' +
-        '<div class="bar" id="trBar">' + trBar(cnt) + '</div><div id="trBody">' + trBody() + '</div></div>';
+      const cnt = trCnt();
+      return '<div class="page"><div class="ph ph-row"><div><h1>traders. <small>' + (s.tab === 'new' ? D.newWallets.length + ' new wallets' : (cnt.all + cnt.hyperliquid) + ' on the board') + '</small></h1><p>who we track, what they really make, who moves with them. ' + (s.tab === 'new' ? UI.sample() : UI.snap()) + '</p></div>' + UI.seg('trTab', [['tracked', 'tracked'], ['new', 'new wallets']], s.tab) + '</div>' +
+        '<div class="bar" id="trBar">' + trBar(cnt) + '</div><div id="trBody">' + trBody() + '</div>' +
+        (s.tab === 'new' ? '' : '<p class="note" style="margin-top:16px">every trader from the public <a class="lnk" href="https://fomo.family" target="_blank" rel="noopener" style="text-decoration:underline">fomo.family</a> leaderboard snapshot of ' + U.day(D.asOf) + ': its ranked table, its home page rails, the theses column and the top traders on each coin' + (D.trackedTotal ? ' (fomo.family tracks ' + U.int(D.trackedTotal) + ' in all)' : '') + '. a dash means that number wasn’t on the pages saved.</p>') + '</div>';
     },
     mount(root) {
       const s = S.tr, redraw = (bar) => { if (bar) root.querySelector('#trBar').innerHTML = trBar(); root.querySelector('#trBody').innerHTML = trBody(); };
       Object.assign(UI.h, {
         trTab(v) { s.tab = v; UI.go('/terminal/traders'); },
-        trVenue(v) { s.venue = v; s.n = 24; history.replaceState(null, '', '/terminal/traders' + (v === 'hyperliquid' ? '?venue=hyperliquid' : '')); redraw(1); },
-        trChain(v) { s.chain = v; s.n = 24; redraw(1); },
-        trP(v) { s.p = v; redraw(1); },
+        trVenue(v) { s.venue = v; s.n = 50; history.replaceState(null, '', '/terminal/traders' + (v === 'hyperliquid' ? '?venue=hyperliquid' : '')); redraw(1); },
+        trChain(v) { s.chain = v; s.n = 50; redraw(1); },
         trView(v) { s.view = v; U.save('trView', v); redraw(1); },
         trSortDD(v) { s.sort = v; s.dir = -1; redraw(1); },
         trSort(v) { if (s.sort === v) s.dir = -s.dir; else { s.sort = v; s.dir = v === 'name' ? 1 : -1; } redraw(1); },
-        trMore() { s.n += 24; redraw(); },
-        track(v, el) { let tr = U.load('tracked', []); const on = !tr.includes(v); tr = on ? tr.concat(v) : tr.filter((x) => x !== v); U.save('tracked', tr); el.textContent = on ? 'tracking' : 'track'; el.classList.toggle('ghost', on); UI.toast(on ? 'tracking ' + U.short(v) + ', its moves land in your inbox' : 'stopped tracking', on ? 'ok' : ''); }
+        trMore() { s.n += 50; redraw(); },
+        track(v, el) { let tr = U.load('tracked', []); const on = !tr.includes(v); tr = on ? tr.concat(v) : tr.filter((x) => x !== v); U.save('tracked', tr); el.textContent = on ? 'tracking' : 'track'; el.classList.toggle('ghost', on); UI.toast(on ? 'tracking ' + U.short(v) : 'stopped tracking', on ? 'ok' : ''); }
       });
-      root.addEventListener('input', (ev) => { if (ev.target.id === 'trQ') { s.q = ev.target.value.trim().toLowerCase(); s.n = 24; root.querySelector('#trBody').innerHTML = trBody(); } });
+      root.addEventListener('input', (ev) => { if (ev.target.id === 'trQ') { s.q = ev.target.value.trim().toLowerCase(); s.n = 50; root.querySelector('#trBody').innerHTML = trBody(); } });
     }
   };
+  const trCnt = () => ({ all: D.traders.length, fomo: D.traders.filter((t) => t.venues.includes('fomo')).length, pumpfun: D.traders.filter((t) => t.venues.includes('pumpfun')).length, hyperliquid: D.hl.length });
   function trBar(cnt) {
     const s = S.tr;
-    cnt = cnt || { all: D.traders.length, fomo: D.traders.filter((t) => t.venues.includes('fomo')).length, pumpfun: D.traders.filter((t) => t.venues.includes('pumpfun')).length, hyperliquid: D.hl.length };
+    cnt = cnt || trCnt();
     if (s.tab === 'new') return UI.dd('trChain', '', CHAIN_OPTS, s.chain);
     return UI.seg('trVenue', [['all', 'all <span class="cnt">' + cnt.all + '</span>'], ['fomo', U.vi('fomo') + 'fomo <span class="cnt">' + cnt.fomo + '</span>'], ['pumpfun', U.vi('pumpfun') + 'pump.fun <span class="cnt">' + cnt.pumpfun + '</span>'], ['hyperliquid', U.vi('hyperliquid') + 'hyperliquid <span class="cnt">' + cnt.hyperliquid + '</span>']], s.venue) +
       (s.venue === 'hyperliquid' ? '' : UI.dd('trChain', '', CHAIN_OPTS, s.chain)) +
-      UI.dd('trSortDD', 'sort', [['pnl', 'pnl'], ['roi', 'roi'], ['win', 'win rate'], ['copiers', 'copiers'], ['upnl', 'unrealised'], ['trades', 'trades']], s.sort) +
-      '<label class="fld"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="7" cy="7" r="5"/><path d="m11 11 3 3"/></svg><input id="trQ" placeholder="name / wallet" value="' + e(s.q) + '" style="width:120px;background:none;border:0"></label>' +
-      '<span class="sp"></span>' + UI.seg('trP', PERIODS, s.p) + UI.seg('trView', [['cards', 'cards'], ['table', 'table']], s.view);
+      UI.dd('trSortDD', 'sort by', [['board', 'fomo ranking'], ['pnl', 'highest pnl'], ['roi', 'roi'], ['win', 'win rate'], ['upnl', 'unrealised'], ['trades', 'trades'], ['vol', 'volume'], ['copiers', 'copiers']], s.sort) +
+      '<label class="fld"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="7" cy="7" r="5"/><path d="m11 11 3 3"/></svg><input id="trQ" placeholder="name / @handle" value="' + e(s.q) + '" style="width:130px;background:none;border:0"></label>' +
+      '<span class="sp"></span><span class="dim" style="font-size:12px">last 30 days · saved ' + U.day(D.asOf) + '</span>' + UI.seg('trView', [['cards', 'cards'], ['table', 'table']], s.view);
   }
 
   // ------------------------------------------------------------------ coins
   function coList() {
     const s = S.co;
-    let l = D.tokens.filter((c) => (s.chain === 'all' || c.chain === s.chain) && (!s.minT || c.leaders >= +s.minT) && (!s.mcMin || c.mcap >= +s.mcMin * 1e3) && (!s.mcMax || c.mcap <= +s.mcMax * 1e3));
-    const key = { attention: (c) => c.attention, mcap: (c) => c.mcap, ch: (c) => c.ch[s.w], vol: (c) => s.w === 'h24' ? c.vol.h24 : s.w === 'h6' ? (c.vol.h6 || c.vol.h24 / 4) : (c.vol.h1 || c.vol.h24 / 24), liq: (c) => c.liq, buys: (c) => c.buys1h || 0, leaders: (c) => c.leaders, since: (c) => c.sinceEntry, theses: (c) => c.theses, price: (c) => c.price, age: (c) => -(c.created || 0), sym: (c) => c.sym.toLowerCase() }[s.sort];
-    l.sort((a, b) => { const x = key(a), y = key(b); return (x < y ? -1 : x > y ? 1 : 0) * s.dir; });
+    let l = D.tokens.filter((c) => (s.chain === 'all' || c.chain === s.chain) && (!s.minT || (c.leaders || 0) >= +s.minT) && (!s.mcMin || (c.mcap || 0) >= +s.mcMin * 1e3) && (!s.mcMax || (c.mcap != null && c.mcap <= +s.mcMax * 1e3)));
+    const key = { order: (c) => c.order, attention: (c) => c.attention, mcap: (c) => c.mcap, ch: (c) => c.ch[s.w], vol: (c) => c.vol.h24, liq: (c) => c.liq, buys: (c) => c.buys1h, leaders: (c) => c.leaders, since: (c) => c.sinceEntry, price: (c) => c.price, sym: (c) => c.sym.toLowerCase() }[s.sort] || ((c) => c.order);
+    l.sort(nullsLast(key, s.sort === 'order' ? -s.dir : s.dir));
     return l;
   }
   const cth = (k, lab, l) => '<th class="s' + (l ? ' l' : '') + (S.co.sort === k ? ' on' + (S.co.dir > 0 ? ' asc' : '') : '') + '" data-h="coSort" data-v="' + k + '">' + lab + '</th>';
+  const pileH = (c, s) => '<div class="stack">' + c.topTraders.slice(0, 3).map((id) => '<a href="' + UI.tHref(id) + '" data-link data-hc="t:' + e(id) + '" title="' + e(UI.tName(D.trader(id))) + '">' + U.av(id, s || 24, true) + '</a>').join('') + '</div>';
   function coBody() {
     const s = S.co, l = coList(), shown = l.slice(0, s.n), wl = { h1: '1h', h6: '6h', h24: '24h' }[s.w];
     if (!l.length) return P.empty('no coins match', 'loosen the filters.');
     const more = l.length > s.n ? '<div class="more-row"><button type="button" class="btn ghost" data-h="coMore">show more · ' + (l.length - s.n) + ' left</button></div>' : '';
     if (s.view === 'cards') return '<div class="ctile-grid">' + shown.map((c) => tokTile(c, 'gauge')).join('') + '</div>' + more;
-    return '<div class="tbl-w"><table class="tbl"><thead><tr><th class="l">#</th>' + cth('sym', 'coin', true) + cth('attention', 'heat') + cth('mcap', 'mcap') + cth('price', 'price') + cth('ch', wl) + '<th>' + wl + ' chart</th>' + cth('vol', 'vol ' + wl) + cth('liq', 'liquidity') + cth('buys', 'buys 1h') + cth('leaders', 'leaders in') + cth('since', 'since entry') + cth('age', 'age') + '<th></th></tr></thead><tbody>' +
-      shown.map((c, i) => '<tr data-href="' + UI.cHref(c) + '"><td class="rk">' + (i + 1) + '</td><td class="l"><div class="row">' + UI.star('c', c.id, 13) + coin(c) + '</div></td><td>' + U.gauge(c.attention, 44) + '</td><td class="num"><b>' + U.usd(c.mcap) + '</b></td><td class="num">' + U.price(c.price) + '</td><td class="num ' + U.cls(c.ch[s.w]) + '">' + U.pct(c.ch[s.w]) + '</td><td style="width:96px">' + U.spark(c.series.slice(s.w === 'h1' ? -9 : s.w === 'h6' ? -15 : 0), { w: 90, h: 26, fill: false }) + '</td><td class="num">' + U.usd(key4vol(c)) + '</td><td class="num">' + U.usd(c.liq) + '</td><td class="num">' + U.int(c.buys1h || 0) + '</td>' +
-        '<td class="lead"><div class="row" style="justify-content:flex-end"><div class="stack">' + c.topTraders.slice(0, 3).map((id) => U.av(id, 20, true)).join('') + '</div><b>' + c.leaders + '</b></div></td><td class="num ' + U.cls(c.sinceEntry) + '">' + U.pct(c.sinceEntry) + '</td><td class="dim">' + (c.created ? age(c.created) : '—') + '</td><td>' + actsC(c) + '</td></tr>').join('') + '</tbody></table></div>' + more;
-    function key4vol(c) { return s.w === 'h24' ? c.vol.h24 : s.w === 'h6' ? (c.vol.h6 || c.vol.h24 / 4) : (c.vol.h1 || c.vol.h24 / 24); }
+    return '<div class="tbl-w"><table class="tbl"><thead><tr><th class="l">#</th>' + cth('sym', 'token', true) + cth('price', 'price') + cth('ch', wl) + cth('since', 'since entry') + cth('mcap', 'mcap') + cth('liq', 'liquidity') + cth('leaders', 'leaders') + cth('buys', 'buys, 1h') + '<th class="l">top traders</th><th></th></tr></thead><tbody>' +
+      shown.map((c, i) => '<tr data-href="' + UI.cHref(c) + '"><td class="rk">' + (i + 1) + '</td><td class="l"><div class="row">' + UI.star('c', c.id, 13) + coin(c) + '</div></td><td class="num">' + U.price(c.price) + '</td><td class="num ' + U.cls(c.ch[s.w]) + '">' + U.pct(c.ch[s.w]) + '</td><td class="num ' + U.cls(c.sinceEntry) + '">' + U.pct(c.sinceEntry) + '</td><td class="num"><b>' + U.usd(c.mcap) + '</b></td><td class="num dim">' + U.usd(c.liq) + '</td>' +
+        '<td class="num" title="' + (c.leaders == null ? '' : c.leaders + ' top traders still in and ' + (c.leadersNew || 0) + ' other traders') + '">' + (c.leaders == null ? '<span class="fade">—</span>' : '<b>' + c.leaders + '</b> <span class="dim">+' + (c.leadersNew || 0) + '</span>') + '</td><td class="num">' + U.int(c.buys1h) + '</td><td class="l">' + pileH(c) + '</td><td>' + actsC(c) + '</td></tr>').join('') + '</tbody></table></div>' + more;
   }
   function coBar() {
     const s = S.co;
     return UI.seg('coW', [['h1', '1h'], ['h6', '6h'], ['h24', '24h']], s.w) + UI.dd('coChain', '', CHAIN_OPTS, s.chain) +
-      '<label class="fld">traders ≥<input data-f="minT" type="number" min="0" placeholder="any" value="' + e(s.minT) + '"></label>' +
+      '<label class="fld">leaders ≥<input data-f="minT" type="number" min="0" placeholder="any" value="' + e(s.minT) + '"></label>' +
       '<label class="fld">mcap<input data-f="mcMin" type="number" min="0" placeholder="min" value="' + e(s.mcMin) + '"><i>k</i>–<input data-f="mcMax" type="number" min="0" placeholder="max" value="' + e(s.mcMax) + '"><i>k</i></label>' +
-      UI.dd('coSortDD', 'sort', [['attention', 'heat'], ['mcap', 'market cap'], ['ch', 'change'], ['vol', 'volume'], ['buys', 'buys'], ['leaders', 'leaders in'], ['age', 'newest']], s.sort) +
-      '<span class="sp"></span>' + UI.live(D.live.tokens, 'dexscreener') + UI.seg('coView', [['table', 'table'], ['cards', 'cards']], s.view);
+      UI.dd('coSortDD', 'sort', [['order', 'fomo ranking'], ['leaders', 'leaders in'], ['since', 'since entry'], ['mcap', 'market cap'], ['ch', 'change'], ['buys', 'buys'], ['liq', 'liquidity']], s.sort) +
+      '<span class="sp"></span>' + UI.live(D.live.tokens, D.live.tokens ? 'live prices' : 'snapshot prices') + UI.seg('coView', [['table', 'table'], ['cards', 'cards']], s.view);
   }
   P.coins = {
     title: 'coins', nav: 'coins',
     render() {
-      return '<div class="page"><div class="ph ph-row"><div><h1>coins. <small id="coN">' + D.tokens.length + ' live</small></h1><p>what the leaders buy. find the next gem. ' + UI.sample('sample') + '</p></div></div>' +
+      return '<div class="page"><div class="ph ph-row"><div><h1>coins. <small id="coN">' + D.tokens.length + '</small></h1><p>what the leaders buy. find the next gem. ' + UI.snap() + '</p></div></div>' +
         '<div class="sec-h"><div class="sec-t"><h2>perps</h2><span class="dim">hyperliquid</span></div>' + UI.live(D.live.perps) + '</div><div class="prail" id="coPerps">' + D.perps.slice(0, 12).map(perpCard).join('') + '</div>' +
-        '<div class="bar" id="coBar">' + coBar() + '</div><div id="coBody">' + coBody() + '</div></div>';
+        '<div class="bar" id="coBar">' + coBar() + '</div><div id="coBody">' + coBody() + '</div>' +
+        '<p class="note" style="margin-top:16px">the coins, their leaders and since-entry numbers come from the public fomo.family coins board, saved ' + U.day(D.asOf) + '. prices, mcap and liquidity refresh live from dexscreener when it answers.</p></div>';
     },
     mount(root) {
       const s = S.co, redraw = (bar) => { if (bar) root.querySelector('#coBar').innerHTML = coBar(); root.querySelector('#coBody').innerHTML = coBody(); };
@@ -258,7 +279,7 @@
       root.addEventListener('input', (ev) => { const f = ev.target.dataset.f; if (f) { s[f] = ev.target.value; redraw(); } });
     },
     on: {
-      tokens() { const b = document.getElementById('coBody'); if (b && !document.querySelector('.dd.open')) b.innerHTML = coBody(); const n = document.getElementById('coN'); if (n) n.textContent = D.tokens.length + (D.live.tokens ? ' live' : ' (snapshot)'); },
+      tokens() { const b = document.getElementById('coBody'); if (b && !document.querySelector('.dd.open')) b.innerHTML = coBody(); const n = document.getElementById('coN'); if (n) n.textContent = D.tokens.length; const bar = document.getElementById('coBar'); if (bar && !document.querySelector('.dd.open')) bar.innerHTML = coBar(); },
       perps() { const el = document.getElementById('coPerps'); if (el) el.innerHTML = D.perps.slice(0, 12).map(perpCard).join(''); }
     }
   };
@@ -271,32 +292,24 @@
   const fiR = (c, t, tg) => '<div class="fi-r">' + (c ? '<button type="button" class="zap" data-h="buy" data-v="' + e(c.id) + '" aria-label="quick buy ' + e(c.sym) + '">' + U.zapSvg + '</button><button type="button" class="btn sm" data-h="buy" data-v="' + e(c.id) + '">buy ' + e(c.sym) + '</button>' : '') + '<span class="fi-t">' + U.ago(t) + '</span>' + (tg ? '<button type="button" class="fi-tg" data-h="fx" aria-label="details">' + U.chev + '</button>' : '') + '</div>';
   const evItem = (ev, fresh) => {
     const t = D.trader(ev.trader), c = D.tokenById(ev.token); if (!t || !c) return '';
-    const since = (c.mcap / ev.mcap - 1) * 100;
     return '<div class="fi ' + ev.side + (fresh ? ' new' : '') + '"><div class="fi-h">' + avb(t, 38) + '<div class="fi-n"><div class="row"><a class="fi-name" href="' + UI.tHref(t) + '" data-link data-hc="t:' + e(t.id) + '">' + e(UI.tName(t)) + '</a><span class="tag ' + ev.side + '">' + ev.side + '</span></div>' +
-      '<div class="fi-b">' + symRow(c, '<b class="num ' + (ev.side === 'buy' ? '' : 'down') + '">' + U.usd(ev.usd) + '</b><span class="meta">at ' + U.usd(ev.mcap) + ' <small>MC</small> · now <span class="' + U.cls(since) + '">' + U.pct(since) + '</span></span>') + '</div></div>' + fiR(ev.side === 'buy' ? c : null, ev.t, true) + '</div>' +
-      '<div class="fi-x"><div class="st"><span>their 30d pnl</span><b class="' + U.cls(t.pnl[30]) + '">' + U.usd(t.pnl[30], { sign: true }) + '</b></div><div class="st"><span>win rate</span><b>' + (t.win || '—') + '%</b></div><div class="st"><span>avg hold</span><b>' + U.hold(t.holdMin) + '</b></div><div class="st"><span>' + e(c.sym) + ' liquidity</span><b>' + U.usd(c.liq) + '</b></div><div class="row" style="margin-left:auto">' + UI.star('t', t.id, 14) + UI.copyBtn(t) + '</div></div></div>';
+      '<div class="fi-b">' + symRow(c, '<b class="num">' + U.usd(ev.usd) + '</b>' + (c.mcap != null ? '<span class="meta">mcap ' + U.usd(c.mcap) + '</span>' : '')) + '</div></div>' + fiR(ev.side === 'buy' ? c : null, ev.t, true) + '</div>' +
+      '<div class="fi-x"><div class="st"><span>their 30d pnl</span><b class="' + U.cls(t.pnl[30]) + '">' + U.usd(t.pnl[30], { sign: true }) + '</b></div><div class="st"><span>win rate</span><b>' + (t.win == null ? '—' : t.win + '%') + '</b></div><div class="st"><span>holds</span><b>' + U.hold(t.holdMin) + '</b></div><div class="st"><span>' + e(c.sym) + ' liquidity</span><b>' + U.usd(c.liq) + '</b></div><div class="row" style="margin-left:auto">' + UI.star('t', t.id, 14) + UI.copyBtn(t) + '</div></div></div>';
   };
   const thItem = (x) => {
-    const t = D.trader(x.trader), c = D.tokenById(x.token); if (!t || !c) return '';
-    return '<div class="fi thesis"><div class="fi-h">' + avb(t, 38) + '<div class="fi-n"><div class="row"><a class="fi-name" href="' + UI.tHref(t) + '" data-link>' + e(UI.tName(t)) + '</a><span class="tag thesis">thesis</span></div>' +
-      '<div class="fi-q">' + e(x.text) + '</div><div class="fi-b">' + symRow(c, '<span class="meta">posted a thesis · bag</span><b class="num">' + U.usd(x.bag) + '</b><span class="meta">·</span><b class="num">' + U.usd(c.mcap) + '</b><span class="meta"><small>MC</small> <span class="' + U.cls(x.pnlPct) + '">' + U.pct(x.pnlPct) + '</span></span>') + '</div></div>' + fiR(c, x.t, false) + '</div></div>';
-  };
-  const dipItem = (c, t, ts) => {
-    const entry = c.price / (1 + c.sinceEntry / 100), dip = -c.sinceEntry;
-    return '<div class="fi dip"><div class="fi-h"><span class="fi-bell"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 11V7a4 4 0 0 1 8 0v4l1.2 1.5H2.8L4 11Z"/><path d="M6.5 14a1.6 1.6 0 0 0 3 0"/></svg></span><b class="fi-name sm">dip watch</b><div class="fi-r"><span class="fi-t">' + U.ago(ts) + '</span></div></div>' +
-      '<div class="fi-lines"><div>🎯 <b>' + e(c.sym) + '</b> dipped <b>' + Math.round(dip) + '%</b> under ' + e(UI.tName(t)) + '’s entry</div><br><div>🏷️ their entry <b>' + U.price(entry) + '</b></div><div>📉 price now <b>' + U.price(c.price) + '</b></div><div>📊 mcap <b>' + U.usd(c.mcap) + '</b></div><div>✊ they still hold <b>yes</b></div>' +
-      '<a class="open" href="' + UI.cHref(c) + '" data-link>open ' + e(c.sym) + '</a></div></div>';
+    const t = D.trader(x.trader), c = x.token ? D.tokenById(x.token) : null; if (!t) return '';
+    const v = x.pnlUsd != null ? x.pnlUsd : x.pnlPct;
+    const pl = x.pnlUsd != null ? U.usd(x.pnlUsd, { sign: true }) + (x.pnlPct != null ? ' (' + U.pct(x.pnlPct) + ')' : '') : U.pct(x.pnlPct);
+    return '<div class="fi thesis"><div class="fi-h">' + avb(t, 38) + '<div class="fi-n"><div class="row"><a class="fi-name" href="' + UI.tHref(t) + '" data-link>' + e(UI.tName(t)) + '</a><span class="tag thesis">' + (x.venue === 'pumpfun' ? 'call' : 'thesis') + '</span></div>' +
+      '<div class="fi-q">' + e(x.text) + '</div>' + (c ? '<div class="fi-b">' + symRow(c, '<b class="num ' + U.cls(v) + '">' + pl + '</b><span class="meta">' + (x.since === 'call' ? 'since call' : 'at post') + '</span>') + '</div>' : '') + '</div>' + fiR(c, x.t, false) + '</div></div>';
   };
   const confItem = (c, ts) => {
-    const tr = c.topTraders.map(D.trader).filter(Boolean), n = Math.max(c.leaders, tr.length), more = n - Math.min(5, tr.length);
+    const tr = c.topTraders.map(D.trader).filter(Boolean), n = Math.max(c.leaders || 0, tr.length), more = n - Math.min(5, tr.length);
     return '<div class="fi conf"><div class="fi-h"><div class="fi-stack">' + tr.slice(0, 5).map((t) => avb(t, 34)).join('') + (more > 0 ? '<span class="more">+' + more + '</span>' : '') + '</div><div class="fi-n"><div class="row"><b class="fi-name">top traders</b><span class="tag conf">confluence</span></div>' +
-      '<div class="fi-b"><b>' + n + ' traders</b><span class="meta">bought</span>' + symRow(c, '<span class="meta">at</span><b class="num">' + U.usd(c.mcap / (1 + Math.max(c.sinceEntry, -50) / 100)) + '</b><span class="meta"><small>MC</small></span>') + '</div></div>' + fiR(c, ts, false) + '</div></div>';
+      '<div class="fi-b"><b>' + n + ' top traders</b><span class="meta">still in' + (c.leadersNew ? ', with ' + c.leadersNew + ' others' : '') + '</span>' + symRow(c, c.sinceEntry != null ? '<span class="meta">since entry</span><b class="num ' + U.cls(c.sinceEntry) + '">' + U.pct(c.sinceEntry) + '</b>' : '') + '</div></div>' + fiR(c, ts, false) + '</div></div>';
   };
   function alerts() {
-    const out = [], now = Date.now();
-    D.tokens.filter((c) => c.sinceEntry < -22 && c.topTraders && c.topTraders.length).slice(0, 4).forEach((c, i) => { const t = D.trader(c.topTraders[0]); if (t) out.push({ t: now - (25 + i * 410 + U.hash(c.id) % 300) * 1e3, k: 'dip', h: dipItem(c, t, now - (25 + i * 410 + U.hash(c.id) % 300) * 1e3) }); });
-    D.tokens.filter((c) => c.leaders >= 6 && c.topTraders && c.topTraders.length >= 3).slice(0, 5).forEach((c, i) => { const ts = now - (8 + i * 17 + U.hash('cf' + c.id) % 15) * 6e4; out.push({ t: ts, k: 'conf', h: confItem(c, ts) }); });
-    return out;
+    return D.tokens.filter((c) => (c.leaders || 0) >= 6 && c.topTraders.length >= 2).sort((a, b) => b.leaders - a.leaders).slice(0, 8).map((c) => ({ t: D.asOf, k: 'conf', h: confItem(c, D.asOf) }));
   }
   function ibFeed() {
     const f = S.ib.f, mine = new Set(UI.copies.map((c) => c.trader).concat(UI.favList('t')));
@@ -312,9 +325,9 @@
     title: 'inbox', nav: 'inbox',
     render() {
       U.save('inboxSeen', Date.now()); window.M && M.badge();
-      return '<div class="page"><div class="ph ph-row"><div><h1>inbox.</h1><p>every buy, sell, thesis and dip from the traders on the board, as it happens. ' + UI.sample('sample trades on live coins') + '</p></div>' + UI.live(true, 'streaming') + '</div>' +
+      return '<div class="page"><div class="ph ph-row"><div><h1>inbox.</h1><p>the latest buys, theses and confluence from the traders on the board. ' + UI.snap() + '</p></div></div>' +
         (UI.user ? '' : '<div class="lockbar"><span class="lk"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="7" width="10" height="7" rx="2"/><path d="M5 7V5a3 3 0 0 1 6 0v2"/></svg></span><div><b>sign in to filter by the traders you follow</b><span>and keep your copies and favourites across visits.</span></div><button type="button" class="btn" data-h="signin">sign in</button></div>') +
-        '<div class="bar">' + UI.seg('ibF', [['all', 'all'], ['buy', 'buys'], ['sell', 'sells'], ['thesis', 'theses'], ['alerts', 'dips & confluence'], ['following', 'following']], S.ib.f) + '</div><div class="feed" id="feed">' + ibFeed() + '</div></div>';
+        '<div class="bar">' + UI.seg('ibF', [['all', 'all'], ['buy', 'buys'], ['thesis', 'theses'], ['alerts', 'confluence'], ['following', 'following']], S.ib.f) + '</div><div class="feed" id="feed">' + ibFeed() + '</div></div>';
     },
     mount(root) {
       UI.h.ibF = (v) => { S.ib.f = v; root.querySelectorAll('[data-h=ibF]').forEach((b) => b.classList.toggle('on', b.dataset.v === v)); root.querySelector('#feed').innerHTML = ibFeed(); };
@@ -447,40 +460,28 @@
   };
 
   // ------------------------------------------------------------------ trader detail
-  function tradeHistory(t) {
-    const r = U.rng('hist' + t.id), out = D.activity.filter((x) => x.trader === t.id).map((x) => Object.assign({ live: true }, x));
-    const pool = D.tokens.slice(0, 30);
-    for (let i = 0; i < 14 && pool.length; i++) {
-      const c = pool[Math.floor(r() * pool.length)];
-      out.push({ t: Date.now() - (i + 1) * U.range(r, 1, 9) * 36e5, token: c.id, side: r() < .6 ? 'buy' : 'sell', usd: Math.round(U.range(r, 80, 3000)), mcap: c.mcap * U.range(r, .4, 1.5), trader: t.id });
-    }
-    return out.sort((a, b) => b.t - a.t);
-  }
   P.trader = {
     title: 'trader', nav: 'traders',
     render(p) {
       const t = D.trader(p.id);
       if (!t) return '<div class="page"><a class="back" href="/terminal/traders" data-link>← traders</a>' + P.empty('trader not found', 'they may have left the board.') + '</div>';
       this.title = UI.tName(t);
-      const hist = tradeHistory(t), holds = D.tokens.filter((c) => c.topTraders.includes(t.id)).slice(0, 8);
-      const ths = D.theses.filter((x) => x.trader === t.id);
-      const addr = t.wallet || t.addr;
-      return '<div class="page"><a class="back" href="/terminal/traders" data-link>← traders</a><div class="dt-h">' + U.av(t.id, 72, true) + '<div style="min-width:0"><h1><span class="ell">' + e(UI.tName(t)) + '</span>' + U.marks(t.venues, 20) + '</h1><div class="sub"><span>' + (t.kind === 'perps' ? t.style + ' perps trader' : (t.holdMin < 1 ? 'scalper' : t.holdMin < 90 ? 'day trader' : 'holder')) + '</span><span class="row" style="gap:4px">' + t.chains.map((c) => U.chain(c).svg(14)).join('') + '</span><span class="row" style="gap:4px;cursor:pointer" data-h="copyText" data-v="' + e(addr) + '">' + U.short(addr) + ' ' + U.copyIc + '</span>' + UI.sample() + '</div></div><span class="sp"></span>' + UI.star('t', t.id, 18, 'ibtn') + '<a class="btn ghost" href="' + (t.kind === 'perps' ? 'https://app.hyperliquid.xyz/explorer/address/' + addr : (t.chains[0] === 'solana' ? 'https://solscan.io/account/' + addr : 'https://etherscan.io/address/' + addr)) + '" target="_blank" rel="noopener">explorer</a>' + UI.copyBtn(t, 'pri lg') + '</div>' +
-        '<div class="kvs">' + [['30d pnl', '<span class="' + U.cls(t.pnl[30]) + '">' + U.usd(t.pnl[30], { sign: true }) + '</span>'], ['all-time pnl', '<span class="' + U.cls(t.pnl.all) + '">' + U.usd(t.pnl.all, { sign: true }) + '</span>'], ['roi 30d', t.roi[30] == null ? '—' : U.roi(t.roi[30])], ['win rate', t.win == null ? '—' : t.win + '%'], [t.kind === 'perps' ? 'equity' : 'avg hold', t.kind === 'perps' ? U.usd(t.equity) : U.hold(t.holdMin)], ['trades', U.int(t.trades)], ['unrealised', '<span class="' + U.cls(t.upnl) + '">' + U.usd(t.upnl, { sign: true }) + '</span>'], ['copiers', U.count(t.copiers)]].map((x) => '<div class="st"><span>' + x[0] + '</span><b class="num">' + x[1] + '</b></div>').join('') + '</div>' +
-        '<div class="dt-g"><div><div class="card dt-chart"><div class="card-h"><h3>pnl</h3>' + UI.seg('tdP', PERIODS, S.td.p) + '</div><div class="chart" id="tdC"></div><div id="tdX"></div></div>' +
-        '<div class="card"><div class="card-h"><h3>recent trades</h3></div><div class="list" style="padding:8px 0">' + hist.slice(0, 16).map((x) => { const c = D.tokenById(x.token); if (!c) return ''; return '<div class="pl-row"><span class="tag ' + x.side + '">' + x.side + '</span>' + coin(c, 26) + '<div class="r"><b class="num">' + U.usd(x.usd) + '</b><small>at ' + U.usd(x.mcap) + ' mcap · ' + U.ago(x.t) + '</small></div></div>'; }).join('') + '</div></div></div>' +
-        '<div>' + (t.bio ? '<div class="sidebox"><h3>about</h3><p style="margin:0;color:#d7d9f4">' + e(t.bio) + '</p></div>' : '') +
-        '<div class="sidebox"><h3>copy ' + e(UI.tName(t)) + '</h3>' + (UI.copyOf(t.id) ? '<p class="dim" style="margin:0 0 10px">you copy at <b style="color:var(--text)">$' + UI.copyOf(t.id).amt + '</b> a trade.</p>' : '<p class="dim" style="margin:0 0 10px">mirror every buy at a size you set, with a daily cap and stop loss.</p>') + UI.copyBtn(t, 'pri lg" style="width:100%') + '</div>' +
-        '<div class="sidebox"><h3>holding now</h3>' + (holds.length ? holds.map((c) => '<div class="pl-row">' + coin(c, 26) + '<div class="r"><b>' + U.usd(c.mcap) + '</b><small class="' + U.cls(c.ch.h24) + '">' + U.pct(c.ch.h24) + '</small></div></div>').join('') : '<p class="dim" style="margin:0">no open bags.</p>') + '</div>' +
-        (ths.length ? '<div class="sidebox"><h3>theses</h3>' + ths.map((x) => thesisCard(x, true)).join('') + '</div>' : '') + '</div></div></div>';
+      const buys = D.activity.filter((x) => x.trader === t.id), holds = D.tokens.filter((c) => c.topTraders.includes(t.id)).slice(0, 10);
+      const ths = D.theses.filter((x) => x.trader === t.id), sty = style(t);
+      const kv = t.kind === 'perps' ? [['pnl 30d', '<span class="' + U.cls(t.pnl[30]) + '">' + U.usd(t.pnl[30], { sign: true }) + '</span>'], ['roi 30d', t.roi[30] == null ? '—' : U.roi(t.roi[30])]]
+        : [['realized 30d', '<span class="' + U.cls(t.pnl[30]) + '">' + U.usd(t.pnl[30], { sign: true }) + '</span>'], ['unrealised', '<span class="' + U.cls(t.upnl) + '">' + U.usd(t.upnl, { sign: true }) + '</span>'], ['roi 30d', t.roi[30] == null ? '—' : U.roi(t.roi[30])], ['win rate', t.win == null ? '—' : t.win + '%'], ['holds', U.hold(t.holdMin)], ['trades', U.int(t.trades)], ['bags', U.int(t.bags)], ['volume', U.usd(t.vol)], ['copiers on copy', U.count(t.copiers)]];
+      return '<div class="page"><a class="back" href="/terminal/traders" data-link>← traders</a><div class="dt-h">' + U.av(t.id, 72, true) + '<div style="min-width:0"><h1><span class="ell">' + e(UI.tName(t)) + '</span>' + U.marks(t.venues, 20) + '</h1><div class="sub">' +
+        (t.rank >= 0 ? '<span>#' + (t.rank + 1) + ' on fomo, 30d</span>' : '') + (sty ? '<span>' + sty + '</span>' : '') + (t.handle ? '<a class="lnk" href="https://x.com/' + encodeURIComponent(t.handle) + '" target="_blank" rel="noopener nofollow">@' + e(t.handle) + '</a>' : '') +
+        (t.chains.length ? '<span class="row" style="gap:4px">' + t.chains.map((c) => U.chain(c).svg(14)).join('') + '</span>' : '') + (t.addr ? '<span class="row" style="gap:4px;cursor:pointer" data-h="copyText" data-v="' + e(t.addr) + '">' + U.short(t.addr) + ' ' + U.copyIc + '</span>' : '') + UI.snap() + '</div></div><span class="sp"></span>' +
+        UI.star('t', t.id, 18, 'ibtn') + '<a class="btn ghost" href="' + e(t.src) + '" target="_blank" rel="noopener">' + (t.kind === 'perps' ? 'explorer' : 'on fomo.family') + ' ↗</a>' + UI.copyBtn(t, 'pri lg') + '</div>' +
+        '<div class="kvs">' + kv.map((x) => '<div class="st"><span>' + x[0] + '</span><b class="num">' + x[1] + '</b></div>').join('') + '</div>' +
+        '<div class="dt-g"><div>' +
+        (ths.length ? '<div class="sec" style="margin-top:0"><div class="sec-h"><div class="sec-t"><h2>theses</h2></div></div><div style="display:grid;gap:10px">' + ths.map((x) => thesisCard(x, true)).join('') + '</div></div>' : '') +
+        '<div class="card"' + (ths.length ? ' style="margin-top:14px"' : '') + '><div class="card-h"><h3>latest buys</h3></div><div class="list" style="padding:8px 0">' + (buys.length ? buys.map((x) => { const c = D.tokenById(x.token); if (!c) return ''; return '<div class="pl-row"><span class="tag buy">buy</span>' + coin(c, 26) + '<div class="r"><b class="num">' + U.usd(x.usd) + '</b><small>' + U.ago(x.t) + ' ago</small></div></div>'; }).join('') : '<p class="dim" style="margin:0 16px 8px">no buys of theirs in this snapshot. their full trade history is on <a class="lnk" href="' + e(t.src) + '" target="_blank" rel="noopener" style="text-decoration:underline">fomo.family</a>.</p>') + '</div></div></div>' +
+        '<div><div class="sidebox"><h3>copy ' + e(UI.tName(t)) + '</h3>' + (UI.copyOf(t.id) ? '<p class="dim" style="margin:0 0 10px">you copy at <b style="color:var(--text)">$' + UI.copyOf(t.id).amt + '</b> a trade.</p>' : '<p class="dim" style="margin:0 0 10px">mirror every buy at a size you set, with a daily cap and stop loss.</p>') + UI.copyBtn(t, 'pri lg" style="width:100%') + '</div>' +
+        '<div class="sidebox"><h3>top trader on</h3>' + (holds.length ? holds.map((c) => '<div class="pl-row">' + coin(c, 26) + '<div class="r"><b>' + U.usd(c.mcap) + '</b><small class="' + U.cls(c.sinceEntry) + '">' + (c.sinceEntry == null ? '' : U.pct(c.sinceEntry) + ' since entry') + '</small></div></div>').join('') : '<p class="dim" style="margin:0">not among the top traders of any coin in this snapshot.</p>') + '</div></div></div></div>';
     },
-    mount(root, p) {
-      const t = D.trader(p.id); if (!t) return;
-      const draw = () => { const per = S.td.p === 'all' ? 'all' : +S.td.p, vals = D.series(t, per), span = (per === 'all' ? 120 : per) * 864e5; const d = vals.map((v, i) => ({ t: Date.now() - span + span * i / (vals.length - 1), v })); P.chart(root.querySelector('#tdC'), d, { color: t.pnl[S.td.p] >= 0 ? '#5EE49A' : '#FB7D7D', fmt: (v) => U.usd(v, { sign: true }) }); root.querySelector('#tdX').innerHTML = xLabels(d); };
-      draw();
-      UI.h.tdP = (v) => { S.td.p = v; root.querySelectorAll('[data-h=tdP]').forEach((b) => b.classList.toggle('on', b.dataset.v === v)); draw(); };
-      UI.onCopy = () => UI.go(location.pathname);
-    }
+    mount() { UI.onCopy = () => UI.go(location.pathname); }
   };
 
   // ------------------------------------------------------------------ coin detail
@@ -497,17 +498,17 @@
       const links = (c.links || []).slice(0, 4);
       return '<div class="page"><a class="back" href="/terminal/coins" data-link>← coins</a><div class="dt-h">' + U.tl(c, 64) + '<div style="min-width:0"><h1>' + e(c.sym) + ' <span class="dim" style="font-size:16px;font-weight:500">' + e(c.name) + '</span></h1><div class="sub"><span class="row" style="gap:5px">' + U.chain(c.chain).svg(14) + U.chain(c.chain).n + '</span><span class="row" style="gap:4px;cursor:pointer" data-h="copyText" data-v="' + e(c.addr) + '">' + U.short(c.addr) + ' ' + U.copyIc + '</span>' + links.map((l) => '<a class="lnk" href="' + e(l.url) + '" target="_blank" rel="noopener nofollow">' + e(l.type || 'link') + '</a>').join('') + UI.live(D.live.tokens) + '</div></div><span class="sp"></span>' + UI.star('c', c.id, 18, 'ibtn') + '<a class="btn ghost" href="' + e(c.url || 'https://dexscreener.com/' + c.chain + '/' + c.addr) + '" target="_blank" rel="noopener">dexscreener</a><button type="button" class="btn pri lg" data-h="buy" data-v="' + e(c.id) + '">buy ' + e(c.sym) + '</button></div>' +
         '<div class="kvs" id="cKvs">' + coinKvs(c) + '</div><div class="dt-g"><div>' +
-        (c.pair ? '<iframe class="embed" src="https://dexscreener.com/' + e(c.chain) + '/' + e(c.pair) + '?embed=1&theme=dark&trades=0&info=0" title="' + e(c.sym) + ' chart" loading="lazy" allow="clipboard-write"></iframe>' : '<div class="card dt-chart"><div class="card-h"><h3>price · 24h</h3></div><div class="chart" id="cC"></div><div class="chart-x"><span>24h ago</span><span>6h</span><span>1h</span><span>now</span></div></div>') +
-        (ths.length ? '<div class="sec" style="margin-top:14px"><div class="sec-h"><div class="sec-t"><h2>theses</h2></div>' + UI.sample() + '</div><div style="display:grid;gap:10px">' + ths.map((x) => thesisCard(x, true)).join('') + '</div></div>' : '') + '</div>' +
-        '<div><div class="sidebox"><h3>leaders in ' + e(c.sym) + ' ' + UI.sample() + '</h3><div class="row" style="justify-content:space-between;margin-bottom:8px"><span class="dim">leaders holding</span><b>' + c.leaders + '</b></div><div class="row" style="justify-content:space-between;margin-bottom:10px"><span class="dim">avg since their entry</span><b class="' + U.cls(c.sinceEntry) + '">' + U.pct(c.sinceEntry) + '</b></div>' + leaders.map((t) => '<div class="pl-row">' + who(t, 28) + '<div class="r"><b class="' + U.cls(t.pnl[30]) + '">' + U.usd(t.pnl[30], { sign: true }) + '</b><small>30d</small></div></div>').join('') + '</div>' +
-        '<div class="sidebox"><h3>heat</h3><div class="row" style="gap:16px">' + U.gauge(c.attention, 90) + '<p class="dim" style="margin:0;font-size:12.5px">' + U.int(c.buys1h || 0) + ' buys in the last hour, ' + U.usd(c.vol.h24) + ' traded today' + (c.boosts ? ', ' + c.boosts + ' dexscreener boosts' : '') + '.</p></div></div>' +
+        (c.pair ? '<iframe class="embed" src="https://dexscreener.com/' + e(c.chain) + '/' + e(c.pair) + '?embed=1&theme=dark&trades=0&info=0" title="' + e(c.sym) + ' chart" loading="lazy" allow="clipboard-write"></iframe>' : (c.series ? '<div class="card dt-chart"><div class="card-h"><h3>price · 24h</h3></div><div class="chart" id="cC"></div><div class="chart-x"><span>24h ago</span><span>6h</span><span>1h</span><span>now</span></div></div>' : '<div class="card" style="padding:18px"><p class="dim" style="margin:0">no live chart for this coin right now. <a class="lnk" href="https://dexscreener.com/' + e(c.chain) + '/' + e(c.addr) + '" target="_blank" rel="noopener" style="text-decoration:underline">open it on dexscreener</a>.</p></div>')) +
+        (ths.length ? '<div class="sec" style="margin-top:14px"><div class="sec-h"><div class="sec-t"><h2>theses</h2></div>' + UI.snap() + '</div><div style="display:grid;gap:10px">' + ths.map((x) => thesisCard(x, true)).join('') + '</div></div>' : '') + '</div>' +
+        '<div><div class="sidebox"><h3>top traders in ' + e(c.sym) + '</h3>' + (c.leaders == null ? '<p class="dim" style="margin:0">not on the fomo.family coins board when the snapshot was saved.</p>' : '<div class="row" style="justify-content:space-between;margin-bottom:8px"><span class="dim">top traders still in</span><b>' + c.leaders + ' <span class="dim">+' + (c.leadersNew || 0) + ' others</span></b></div><div class="row" style="justify-content:space-between;margin-bottom:10px"><span class="dim">since their entry</span><b class="' + U.cls(c.sinceEntry) + '">' + U.pct(c.sinceEntry) + '</b></div>') + leaders.map((t) => '<div class="pl-row">' + who(t, 28) + '<div class="r"><b class="' + U.cls(t.pnl[30]) + '">' + U.usd(t.pnl[30], { sign: true }) + '</b><small>30d</small></div></div>').join('') + '</div>' +
+        (c.attention != null ? '<div class="sidebox"><h3>heat</h3><div class="row" style="gap:16px">' + U.gauge(c.attention, 90) + '<p class="dim" style="margin:0;font-size:12.5px">' + U.int(c.bought24) + ' leaders bought it in 24 h, ' + U.int(c.theses) + ' theses, ' + U.int(c.xAccounts) + ' accounts talking about it on x.</p></div></div>' : '') +
         (c.desc ? '<div class="sidebox"><h3>about</h3><p style="margin:0;color:#c5c8e8;font-size:13px;line-height:1.55">' + e(c.desc) + '</p></div>' : '') + '</div></div></div>';
     },
     mount(root, p) {
       const c = D.token(p.chain, p.addr);
       if (!c) { D.fetchToken(p.chain, p.addr).then(() => UI.go(location.pathname, true)).catch(() => { const el = root.querySelector('#cLoad'); if (el) el.innerHTML = P.empty('coin not found', 'dexscreener has no pairs for this address.'); }); return; }
       const ch = root.querySelector('#cC');
-      if (ch) { const span = 864e5; P.chart(ch, c.series.map((v, i) => ({ t: Date.now() - span + span * i / (c.series.length - 1), v })), { color: c.ch.h24 >= 0 ? '#5EE49A' : '#FB7D7D', fmt: U.price, date: (t) => new Date(t).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }).toLowerCase() }); }
+      if (ch && c.series) { const span = 864e5; P.chart(ch, c.series.map((v, i) => ({ t: Date.now() - span + span * i / (c.series.length - 1), v })), { color: c.ch.h24 >= 0 ? '#5EE49A' : '#FB7D7D', fmt: U.price, date: (t) => new Date(t).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }).toLowerCase() }); }
       this._p = p;
     },
     on: { tokens() { const p = P.coin._p; if (!p) return; const c = D.token(p.chain, p.addr), k = document.getElementById('cKvs'); if (c && k) k.innerHTML = coinKvs(c); } }
@@ -523,7 +524,7 @@
       const trs = D.hl.filter((t) => t.coins.includes(x.sym)).slice(0, 6);
       return '<div class="page"><a class="back" href="/terminal/coins" data-link>← coins</a><div class="dt-h">' + perpLogo(x, 60) + '<div><h1>' + e(x.sym) + '-USD <span class="tag">' + x.lev + '× max</span></h1><div class="sub">' + U.vi('hyperliquid', 16) + ' hyperliquid perpetual ' + UI.live(D.live.perps) + '</div></div><span class="sp"></span><a class="btn pri lg" href="https://app.hyperliquid.xyz/trade/' + encodeURIComponent(x.sym) + '" target="_blank" rel="noopener">trade on hyperliquid ' + U.arrowR + '</a></div>' +
         '<div class="kvs" id="pKvs">' + perpKvs(x) + '</div><div class="dt-g"><div class="card dt-chart"><div class="card-h"><h3>price · 7d</h3><span class="dim" id="pSrc"></span></div><div class="chart" id="pC"></div><div id="pX"></div></div>' +
-        '<div><div class="sidebox"><h3>top traders on ' + e(x.sym) + ' ' + UI.sample() + '</h3>' + (trs.length ? trs.map((t) => '<div class="pl-row">' + who(t, 28) + '<div class="r"><b class="' + U.cls(t.pnl[30]) + '">' + U.usd(t.pnl[30], { sign: true }) + '</b><small>' + t.style + '</small></div></div>').join('') : '<p class="dim" style="margin:0">no tracked traders on this market.</p>') + '</div><div class="sidebox"><h3>heads up</h3><p class="dim" style="margin:0;font-size:12.5px;line-height:1.55">perps are leveraged. at ' + x.lev + '× a ' + (100 / x.lev).toFixed(1) + '% move against you can wipe the position.</p></div></div></div></div>';
+        '<div><div class="sidebox"><h3>top traders on ' + e(x.sym) + '</h3>' + (trs.length ? trs.map((t) => '<div class="pl-row">' + who(t, 28) + '<div class="r"><b class="' + U.cls(t.pnl[30]) + '">' + U.usd(t.pnl[30], { sign: true }) + '</b><small>30d</small></div></div>').join('') : '<p class="dim" style="margin:0">no tracked traders on this market.</p>') + '</div><div class="sidebox"><h3>heads up</h3><p class="dim" style="margin:0;font-size:12.5px;line-height:1.55">perps are leveraged. at ' + x.lev + '× a ' + (100 / x.lev).toFixed(1) + '% move against you can wipe the position.</p></div></div></div></div>';
     },
     async mount(root, p) {
       const x = D.perps.find((q) => q.sym === p.sym); if (!x) return;
@@ -551,7 +552,7 @@
     ['is the data real?', 'coin prices, market caps, volumes, liquidity and perps markets are live from dexscreener and hyperliquid. the trader board, their trades and theses are sample data while the fomo+ indexer is being finished, and are marked “sample”.'],
     ['how does copying work?', 'pick a trader, set an amount per trade, a daily cap, stop loss and take profit. your settings are saved, their moves land in your inbox, and automatic execution switches on with the fomo+ copy engine.'],
     ['where does my deposit go?', 'into fomo+ secure storage, credited to your account. it’s the balance your copies and buys run on. fomo+ never asks for your seed phrase.'],
-    ['what’s heat?', 'a 0–100 score from a coin’s buys, volume, dexscreener boosts and how many tracked traders hold it. high heat means attention, not safety.'],
+    ['what’s heat?', 'fomo.family’s 0–100 attention score over 24 h: how many leaders bought a coin, how many theses it got and how many accounts on x talk about it. high heat means attention, not safety.'],
     ['keyboard shortcuts?', 'press / or ctrl+k to search anything, esc to close panels.']
   ];
   // ------------------------------------------------------------------ invite / rewards

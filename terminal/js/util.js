@@ -51,8 +51,8 @@
   };
   U.roi = (n) => (n == null ? '' : (n > 0 ? '+' : n < 0 ? '−' : '') + Math.round(Math.abs(n)) + '%');
   U.cls = (n) => (n > 0 ? 'up' : n < 0 ? 'down' : '');
-  U.int = (n) => Math.round(n).toLocaleString('en-US');
-  U.count = (n) => (n >= 1000 ? (n / 1000).toFixed(1).replace(/\.0$/, '') + 'k' : String(Math.round(n)));
+  U.int = (n) => (n == null || isNaN(n) ? '—' : Math.round(n).toLocaleString('en-US'));
+  U.count = (n) => (n == null || isNaN(n) ? '—' : n >= 1000 ? (n / 1000).toFixed(1).replace(/\.0$/, '') + 'k' : String(Math.round(n)));
   U.ago = (t) => {
     const s = Math.max(1, Math.round((Date.now() - t) / 1000));
     if (s < 60) return s + 's';
@@ -61,7 +61,7 @@
     const d = Math.round(h / 24); if (d < 30) return d + 'd';
     return new Date(t).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }).toLowerCase();
   };
-  U.hold = (mins) => (mins < 1 ? Math.round(mins * 60) + ' s' : mins < 60 ? Math.round(mins) + ' min' : (mins / 60).toFixed(mins < 600 ? 1 : 0).replace(/\.0$/, '') + ' h');
+  U.hold = (mins) => (mins == null || isNaN(mins) ? '—' : mins >= 1440 ? (mins / 1440).toFixed(1).replace(/\.0$/, '') + ' d' : mins < 1 ? Math.round(mins * 60) + ' s' : mins < 60 ? Math.round(mins) + ' min' : (mins / 60).toFixed(mins < 600 ? 1 : 0).replace(/\.0$/, '') + ' h');
   U.short = (a) => (a && a.length > 12 ? a.slice(0, a.startsWith('0x') ? 6 : 4) + '…' + a.slice(-4) : a);
   U.day = (t) => new Date(t).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }).toLowerCase();
 
@@ -113,7 +113,8 @@
       (opt.dot ? '<circle cx="' + last[0] + '" cy="' + last[1] + '" r="4" fill="' + c + '" vector-effect="non-scaling-stroke"><animate attributeName="opacity" values="1;.4;1" dur="2s" repeatCount="indefinite"/></circle>' : '') + '</svg>' +
       (opt.hdot ? '<i class="cdot" style="left:' + (last[0] / w * 100).toFixed(2) + '%;top:' + (last[1] / h * 100).toFixed(2) + '%;--dc:' + c + '"></i>' : '');
   };
-  U.gauge = (v, size) => {
+  U.gauge = (v, size) => (v == null ? '<span class="fade">—</span>' : U.gauge0(v, size));
+  U.gauge0 = (v, size) => {
     const id = U.uid('gg'), w = size || 62, hh = Math.round(w * .6);
     return '<span class="gauge' + (v >= 60 ? ' glow' : '') + '" style="width:' + w + 'px;height:' + hh + 'px"><svg viewBox="0 0 64 38"><defs><linearGradient id="' + id + '" gradientUnits="userSpaceOnUse" x1="6" y1="0" x2="58" y2="0"><stop offset="0" stop-color="#5A58E8"/><stop offset="1" stop-color="#C4C2FF"/></linearGradient></defs>' +
       '<path d="M6 33 A26 26 0 0 1 58 33" fill="none" stroke="rgba(150,160,255,.14)" stroke-width="6" stroke-linecap="round"/>' +
@@ -153,8 +154,25 @@
   U.avIdx = (seed) => U.hash('r' + seed) % U.AVBG.length;
   U.avColor = (seed) => { if (U.isWallet(seed)) return PAL[Math.floor(U.rng('av' + seed)() * PAL.length)]; const b = U.AVBG[U.avIdx(seed)]; return [b[0], b[1], '#fff']; };
   U.isWallet = (seed) => /^(hl\/)?0x[0-9a-f]{6,}|^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(String(seed));
+  // the deterministic infinity pfp from the public fomo.family leaderboard, drawn from its saved parameters:
+  // [bg x1,y1,x2,y2 (%), bg colours ×2, stroke gradient ×2, glow [cx,cy,colour]|0, strokes [c] | [left,right] ('g' = gradient), width, rotation]
+  const INF = 'M0 0C-14.3-36-70.3-36-76 0C-81.7 36-25.7 36 0 0C25.7-36 81.7-36 76 0C70.3 36 14.3 36 0 0';
+  U.pfpSvg = (p) => {
+    const id = U.uid('pf'), col = (c) => (c === 'g' ? 'url(#' + id + 'g)' : c), st = p[9], w = p[10];
+    const path = (c, clip) => '<path d="' + INF + '" fill="none" stroke="' + col(c) + '" stroke-width="' + w + '"' + (clip ? ' clip-path="url(#' + id + clip + ')"' : '') + '/>';
+    return '<svg class="pfp" viewBox="-120 -120 240 240" aria-hidden="true"><defs><linearGradient id="' + id + 'b" x1="' + p[0] + '%" y1="' + p[1] + '%" x2="' + p[2] + '%" y2="' + p[3] + '%"><stop offset="0" stop-color="' + p[4] + '"/><stop offset="1" stop-color="' + p[5] + '"/></linearGradient>' +
+      '<linearGradient id="' + id + 'g" gradientUnits="userSpaceOnUse" x1="-95" y1="0" x2="95" y2="0"><stop offset="0" stop-color="' + p[6] + '"/><stop offset="1" stop-color="' + p[7] + '"/></linearGradient>' +
+      '<clipPath id="' + id + 'c"><rect x="-120" y="-120" width="240" height="240" rx="52"/></clipPath><clipPath id="' + id + 'l"><rect x="-130" y="-130" width="130" height="260"/></clipPath><clipPath id="' + id + 'r"><rect x="0" y="-130" width="130" height="260"/></clipPath></defs>' +
+      '<g clip-path="url(#' + id + 'c)"><rect x="-120" y="-120" width="240" height="240" fill="url(#' + id + 'b)"/>' + (p[8] ? '<circle cx="' + p[8][0] + '" cy="' + p[8][1] + '" r="120" fill="' + p[8][2] + '" opacity=".16"/>' : '') + '</g>' +
+      '<g transform="rotate(' + p[11] + ')">' + (st.length === 2 ? path(st[0], 'l') + path(st[1], 'r') : path(st[0])) + '</g></svg>';
+  };
   U.av = (seed, size, round) => {
     const st = size ? 'width:' + size + 'px;height:' + size + 'px' + (round ? ';border-radius:50%' : '') : '';
+    const pf = window.D && D.PF && D.PF[seed];
+    if (pf && pf.pfp) { // a trader from the leaderboard snapshot: their pfp art, with their uploaded picture on top when it loads
+      const src = D.avUrl(pf);
+      return '<span class="av av-p"' + (st ? ' style="' + st + '"' : '') + '>' + U.pfpSvg(pf.pfp) + (src ? '<img src="' + U.e(src) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">' : '') + '</span>';
+    }
     if (U.isWallet(seed)) return '<span class="av"' + (st ? ' style="' + st + '"' : '') + '>' + U.avatarSvg(seed) + '</span>';
     const i = U.avIdx(seed), b = U.AVBG[i];
     return '<span class="av av-r" style="' + st + (st ? ';' : '') + 'background:radial-gradient(120% 100% at 50% 0%,' + b[0] + ',' + b[1] + ')"><img src="/terminal/av/' + i + '.webp" alt="" loading="lazy" decoding="async"></span>';

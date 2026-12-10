@@ -16,7 +16,7 @@ window.FOMO_DEPOSIT = {
   // B) Shared company addresses: one per network. Users confirm each deposit with its transaction hash,
   //    the page checks it on-chain, then reports it to claimEndpoint so you can credit the right account.
   //    "evm" is used for every EVM chain unless that chain has its own entry (e.g. base: '0x…').
-  addresses: { solana: '', evm: '' },
+  addresses: { solana: '3unUUrcUmKGg33vsBFwi8ZBy2p9MV12xy9f9oEd1KjZK', evm: '0x531304806787B2C1EE55f3c4Bc55090d6bE0AAF6' },
 
   //    POST {claimEndpoint}  { chain, coin, amount, tx, address, user }  (+ Authorization: Bearer <privy token>)
   //    Required for B (without it the page can't tell you who sent what). Optional for A.

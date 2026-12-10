@@ -37,6 +37,7 @@
       opts.map((o) => '<button type="button" class="' + (String(o[0]) === String(cur) ? 'on' : '') + '" data-h="' + name + '" data-v="' + e(o[0]) + '">' + o[1] + '</button>').join('') + '</div></div>';
   };
   UI.live = (on, what) => '<span class="livetag" title="' + (on ? 'live data, refreshing' : 'live feed unreachable, showing a recent snapshot') + '"><i class="dot' + (on ? '' : ' off') + '"></i>' + (on ? 'live' : 'snapshot') + (what ? ' · ' + what : '') + '</span>';
+  UI.snap = (txt) => '<span class="tag snap" title="saved from the public fomo.family leaderboard on ' + U.day(D.asOf) + '">' + (txt || 'snapshot · ' + U.day(D.asOf)) + '</span>';
   UI.sample = (txt) => '<span class="tag demo" title="sample figures until the Fomo+ indexer goes live">' + (txt || 'sample') + '</span>';
 
   // ------------------------------------------------------------------ toasts
@@ -287,8 +288,8 @@
     let liveQ = 0;
     const draw = (q) => {
       q = q.trim().toLowerCase(); sIdx = 0;
-      const trs = D.allTraders().filter((t) => !q || t.name.toLowerCase().includes(q) || (t.addr || t.wallet || '').toLowerCase().includes(q)).sort((a, b) => b.pnl[30] - a.pnl[30]).slice(0, q ? 6 : 4);
-      const cs = D.tokens.filter((c) => !q || c.sym.toLowerCase().includes(q) || (c.name || '').toLowerCase().includes(q) || c.addr.toLowerCase() === q).sort((a, b) => b.attention - a.attention).slice(0, q ? 6 : 5);
+      const trs = D.allTraders().filter((t) => !q || (t.name + ' ' + (t.slug || '') + ' ' + (t.handle || '') + ' ' + (t.addr || '')).toLowerCase().includes(q)).sort((a, b) => (b.pnl[30] || -1e12) - (a.pnl[30] || -1e12)).slice(0, q ? 6 : 4);
+      const cs = D.tokens.filter((c) => !q || c.sym.toLowerCase().includes(q) || (c.name || '').toLowerCase().includes(q) || c.addr.toLowerCase() === q).sort((a, b) => (b.attention || 0) - (a.attention || 0) || a.order - b.order).slice(0, q ? 6 : 5);
       const ps = D.perps.filter((p) => q && p.sym.toLowerCase().startsWith(q)).slice(0, 3);
       const pages = [['home', '/terminal'], ['traders', '/terminal/traders'], ['coins', '/terminal/coins'], ['portfolio', '/terminal/portfolio'], ['inbox', '/terminal/inbox'], ['$FOMO+', '/terminal/token'], ['help', '/terminal/help']].filter((p) => q && p[0].toLowerCase().includes(q));
       let h = '';
@@ -344,13 +345,12 @@
     let h = '';
     if (k === 'c') {
       const c = D.tokenById(id); if (!c) return;
-      h = '<div class="hc-h">' + U.tl(c, 38) + '<div><b>' + e(c.sym) + '</b><small>' + e(c.name) + ' · ' + U.chain(c.chain).n + '</small></div><div style="margin-left:auto;text-align:right"><b>' + U.price(c.price) + '</b><small class="' + U.cls(c.ch.h24) + '">' + U.pct(c.ch.h24) + ' 24h</small></div></div>' + U.spark(c.series, { w: 260, h: 46 }) +
-        '<div class="hc-g"><div class="st"><span>market cap</span><b>' + U.usd(c.mcap) + '</b></div><div class="st"><span>liquidity</span><b>' + U.usd(c.liq) + '</b></div><div class="st"><span>1h buys</span><b>' + U.int(c.buys1h || 0) + '</b></div><div class="st"><span>leaders in</span><b>' + c.leaders + '</b></div></div>';
+      h = '<div class="hc-h">' + U.tl(c, 38) + '<div><b>' + e(c.sym) + '</b><small>' + e(c.name) + ' · ' + U.chain(c.chain).n + '</small></div><div style="margin-left:auto;text-align:right"><b>' + U.price(c.price) + '</b><small class="' + U.cls(c.ch.h24) + '">' + U.pct(c.ch.h24) + ' 24h</small></div></div>' + (c.series ? U.spark(c.series, { w: 260, h: 46 }) : '') +
+        '<div class="hc-g"><div class="st"><span>market cap</span><b>' + U.usd(c.mcap) + '</b></div><div class="st"><span>liquidity</span><b>' + U.usd(c.liq) + '</b></div><div class="st"><span>1h buys</span><b>' + U.int(c.buys1h || 0) + '</b></div><div class="st"><span>leaders in</span><b>' + (c.leaders == null ? '—' : c.leaders) + '</b></div></div>';
     } else {
       const t = D.trader(id); if (!t) return;
       h = '<div class="hc-h">' + U.av(t.id, 38) + '<div style="min-width:0"><b class="ell" style="display:block">' + e(UI.tName(t)) + '</b><small>' + t.venues.map((x) => U.VENUES[x].n).join(' + ') + '</small></div><div style="margin-left:auto;text-align:right"><b class="' + U.cls(t.pnl[30]) + '">' + U.usd(t.pnl[30], { sign: true }) + '</b><small>30d pnl</small></div></div>' +
-        U.spark(D.series(t, 30), { w: 260, h: 46 }) +
-        '<div class="hc-g"><div class="st"><span>roi 30d</span><b class="' + U.cls(t.roi[30]) + '">' + (t.roi[30] == null ? '—' : U.roi(t.roi[30])) + '</b></div><div class="st"><span>win rate</span><b>' + (t.win == null ? '—' : t.win + '%') + '</b></div><div class="st"><span>avg hold</span><b>' + U.hold(t.holdMin) + '</b></div><div class="st"><span>copiers</span><b>' + U.count(t.copiers) + '</b></div></div>';
+        '<div class="hc-g"><div class="st"><span>roi 30d</span><b class="' + U.cls(t.roi[30]) + '">' + (t.roi[30] == null ? '—' : U.roi(t.roi[30])) + '</b></div><div class="st"><span>win rate</span><b>' + (t.win == null ? '—' : t.win + '%') + '</b></div><div class="st"><span>holds</span><b>' + U.hold(t.holdMin) + '</b></div><div class="st"><span>unrealised</span><b class="' + U.cls(t.upnl) + '">' + U.usd(t.upnl, { sign: true }) + '</b></div></div>';
     }
     hcEl = document.createElement('div'); hcEl.className = 'hc'; hcEl.innerHTML = h;
     document.body.appendChild(hcEl);
@@ -377,7 +377,7 @@
       document.body.appendChild(a);
       $('#askBtn').classList.add('hide');
       const b = $('.ask-b', a);
-      b.innerHTML = '<div class="ask-hi"><h3 class="ask-hey">hey.</h3><p>ask who to copy, what the best traders are buying, or anything about a coin or trader on the board. trader stats are sample data until the indexer is live.</p></div>' + askLog.map((m) => '<div class="msg ' + m[0] + '">' + m[1] + '</div>').join('');
+      b.innerHTML = '<div class="ask-hi"><h3 class="ask-hey">hey.</h3><p>ask who to copy, what the best traders are buying, or anything about a coin or trader on the board. trader stats are a snapshot of the public fomo.family leaderboard.</p></div>' + askLog.map((m) => '<div class="msg ' + m[0] + '">' + m[1] + '</div>').join('');
       if (askLog.length) $('.ask-qs', a).classList.add('row-qs');
       a.addEventListener('click', (ev) => {
         if (ev.target.closest('[data-x]')) return UI.closeAsk();
@@ -410,7 +410,7 @@
     const trs = D.traders.slice();
     // direct lookup: a coin or trader by name
     const c = D.tokens.find((x) => x.sym.length > 1 && new RegExp('(^|[^a-z0-9])\\$?' + x.sym.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '([^a-z0-9]|$)').test(s));
-    const t = D.allTraders().find((x) => x.name.length > 3 && s.includes(x.name.toLowerCase()));
+    const t = D.allTraders().find((x) => (x.name.length > 3 && s.includes(x.name.toLowerCase())) || (x.slug && x.slug.length > 3 && s.includes(x.slug.toLowerCase())));
     if (t) return '<p><b>' + e(UI.tName(t)) + '</b> made <b class="' + U.cls(t.pnl[30]) + '">' + U.usd(t.pnl[30], { sign: true }) + '</b> over 30 days' + (t.roi[30] != null ? ' (' + U.roi(t.roi[30]) + ' roi)' : '') + ', ' + (t.win == null ? '' : t.win + '% of trades green, ') + 'average hold ' + U.hold(t.holdMin) + '.</p>' + trRow(t) + '<p>' + (t.holdMin < 1 ? 'they scalp in seconds. copying that needs fast fills, so keep size tiny.' : t.holdMin > 90 ? 'patient holder, easier to copy since you don’t need to be first in.' : 'mid-length holds, fine to copy at a small fixed size.') + '</p>';
     if (c) return '<p><b>' + e(c.sym) + '</b> is at ' + U.price(c.price) + ', ' + U.usd(c.mcap) + ' market cap, <span class="' + U.cls(c.ch.h1) + '">' + U.pct(c.ch.h1) + '</span> in the last hour and <span class="' + U.cls(c.ch.h24) + '">' + U.pct(c.ch.h24) + '</span> on the day. ' + U.int(c.buys1h || 0) + ' buys in the last hour, ' + U.usd(c.liq) + ' liquidity.</p>' + cRow(c) +
       '<p>' + (c.liq < 30000 ? 'liquidity is thin, big orders will move it a lot.' : c.ch.h1 > 50 ? 'it already ran hard this hour, chasing green candles is how people top-tick.' : 'liquidity is reasonable for its size.') + '</p>';
@@ -419,11 +419,11 @@
       return '<p>top hyperliquid traders by 30-day pnl:</p>' + top.map((x) => trRow(x)).join('') + '<p>perps use leverage, so a copy can lose more than a spot buy. if you copy, cap the amount and set a stop.</p>';
     }
     if (/hot|trend|pump|moving|right now/.test(s)) {
-      const hot = D.tokens.slice().sort((a, b) => b.attention - a.attention).slice(0, 4);
-      return '<p>most attention right now (buys, volume and leader wallets combined):</p>' + hot.map((x) => cRow(x, 'heat ' + x.attention)).join('');
+      const hot = D.tokens.filter((x) => x.attention != null).sort((a, b) => b.attention - a.attention).slice(0, 4);
+      return '<p>most attention on fomo.family (leaders buying, theses and x talking, 24 h):</p>' + hot.map((x) => cRow(x, 'heat ' + x.attention)).join('');
     }
     if (/buy|buying|holding|bag/.test(s)) {
-      const hot = D.tokens.slice().sort((a, b) => b.leaders - a.leaders).slice(0, 4);
+      const hot = D.tokens.filter((x) => x.leaders != null).sort((a, b) => b.leaders - a.leaders).slice(0, 4);
       return '<p>coins with the most leader wallets in them:</p>' + hot.map((x) => cRow(x, x.leaders + ' leaders in')).join('') + '<p>remember they got in earlier and cheaper than you would.</p>';
     }
     if (money || /low risk|safe|small|budget/.test(s)) {
@@ -433,9 +433,9 @@
       return '<p>with $' + U.int(amt) + ', split it so one bad trade can’t sink you: about <b>$' + per + ' a trade</b> and a daily cap of <b>$' + Math.round(amt / 3) + '</b>. pick traders who hold for a while and win often:</p>' + safe.map((x) => trRow(x)).join('') + '<p>set a stop loss around 40%. there is no low-risk memecoin, only smaller risk.</p>';
     }
     if (/copy|follow|who|best|week|top/.test(s)) {
-      const p = /week|7/.test(s) ? 7 : 30;
+      const p = 30;
       const best = trs.filter((x) => x.pnl[p] > 0 && x.win >= 50).sort((a, b) => b.pnl[p] - a.pnl[p]).slice(0, 4);
-      return '<p>best risk-adjusted traders over ' + (p === 7 ? 'the last week' : '30 days') + ' (profitable and winning at least half their trades):</p>' + best.map((x) => trRow(x, p)).join('') + '<p>tap one to see their trades, then hit copy and set your size.</p>';
+      return '<p>best risk-adjusted traders over ' + '30 days' + ' (profitable and winning at least half their trades):</p>' + best.map((x) => trRow(x, p)).join('') + '<p>tap one to see their trades, then hit copy and set your size.</p>';
     }
     return '<p>i can answer things like “who should i copy this week”, “what are top traders buying”, “what’s hot”, or ask about a coin (“$' + e((D.tokens[0] || { sym: 'SOL' }).sym) + '”) or a trader by name.</p>';
   }

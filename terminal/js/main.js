@@ -93,7 +93,6 @@
     D.on('activity', (ev) => { if (cur && cur.on && cur.on.activity) cur.on.activity(ev); M.badge(); });
     setInterval(() => { if (!document.hidden) D.refreshTokens(); }, 30000);
     setInterval(() => { if (!document.hidden) D.refreshPerps(); }, 15000);
-    (function loop() { setTimeout(() => { if (!document.hidden) D.tick(); loop(); }, 3500 + Math.random() * 5500); })();
   }
   boot();
 })();
