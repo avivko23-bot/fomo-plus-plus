@@ -264,7 +264,7 @@
   };
 
   // ------------------------------------------------------------------ inbox
-  const avb = (t, s) => '<a class="avb" href="' + UI.tHref(t) + '" data-link data-hc="t:' + e(t.id) + '">' + U.av(t.id, s) + '<i>' + U.vi(t.venues[0], 13) + '</i></a>';
+  const avb = (t, s) => '<a class="avx" href="' + UI.tHref(t) + '" data-link data-hc="t:' + e(t.id) + '">' + U.av(t.id, s) + '<i>' + U.vi(t.venues[0], 13) + '</i></a>';
   const symRow = (c, tail) => '<a class="row sym" href="' + UI.cHref(c) + '" data-link data-hc="c:' + e(c.id) + '">' + U.tl(c, 22, true) + '<u>' + e(c.sym) + '</u></a>' + UI.star('c', c.id, 13) +
     '<button type="button" class="ic" data-h="copyText" data-v="' + e(c.addr) + '" title="copy contract" aria-label="copy contract"><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="5" width="9" height="9" rx="2"/><path d="M11 5V3.5A1.5 1.5 0 0 0 9.5 2h-6A1.5 1.5 0 0 0 2 3.5v6A1.5 1.5 0 0 0 3.5 11H5"/></svg></button>' +
     '<a class="ic" href="https://x.com/search?q=%24' + encodeURIComponent(c.sym) + '&f=live" target="_blank" rel="noopener" title="search on x" aria-label="search ' + e(c.sym) + ' on x"><svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M18.9 2H22l-6.8 7.8L23 22h-6.2l-4.9-6.4L6.3 22H3.2l7.3-8.3L1 2h6.3l4.4 5.9L18.9 2Zm-1.1 18h1.7L6.3 3.9H4.5L17.8 20Z"/></svg></a>' + (tail || '');
@@ -508,6 +508,95 @@
     ['what’s heat?', 'a 0–100 score from a coin’s buys, volume, dexscreener boosts and how many tracked traders hold it. high heat means attention, not safety.'],
     ['keyboard shortcuts?', 'press / or ctrl+k to search anything, esc to close panels.']
   ];
+  // ------------------------------------------------------------------ invite / rewards
+  const PERS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20.5c0-3.9 3.4-6.5 7.5-6.5s7.5 2.6 7.5 6.5"/></svg>';
+  const GIFT = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="8.5" width="17" height="12" rx="2"/><path d="M2.5 8.5h19v3.5h-19zM12 8.5v12M12 8.5c-1.6-3.6-6.3-4.3-6.3-1.6 0 1.6 3.2 1.6 6.3 1.6zM12 8.5c1.6-3.6 6.3-4.3 6.3-1.6 0 1.6-3.2 1.6-6.3 1.6z"/></svg>';
+  const RW = { fee: .02, disc: .10, l: [.15, .10, .05] };
+  const RWFAQ = [
+    ['what do my friends get?', '10% off their trading fees, on every copy and every manual trade, for as long as they trade.'],
+    ['what do i earn, exactly?', '15% of the fees your friends pay, after their discount. 10% on the people they invite, 5% one level below. no cap.'],
+    ['does it expire?', 'no. the rate is locked on your friend’s account the day they join, and it lasts as long as they trade.'],
+    ['when can i claim?', 'from $5, paid in usdc to your wallet. rewards start accruing when the fomo+ copy engine switches on, links you share now already count.'],
+    ['when does a friend count?', 'when they start with your link. an account is attached to its referrer when it’s created and never changes after that. you can’t refer yourself.'],
+    ['what’s my code?', 'it comes from your wallet address, so it’s yours for good. sign in and it shows up here with your link.']
+  ];
+  const rwCode = (u) => u ? u.addr.replace(/^0x/, '').slice(0, 7).toLowerCase() : '';
+  const rwLink = (u) => location.origin + '/terminal?ref=' + rwCode(u);
+  function rwTree(el) {
+    const W = Math.max(320, el.clientWidth), H = 452, r = 9, root = [W / 2, 115];
+    const lv = [[.25, .75], [.125, .375, .625, .875], [.0625, .1875, .3125, .4375, .5625, .6875, .8125, .9375]];
+    const bar = [126, 230, 334], top = [159, 264, 369], bot = [197, 300, 405];
+    const edges = [];
+    const seg = (x0, yTop, x1, yBar, yEnd) => { const d = x1 > x0 ? 1 : -1, rr = Math.min(r, Math.abs(x1 - x0) / 2); return 'M' + x0 + ' ' + yTop + ' L' + x0 + ' ' + (yBar - rr) + ' Q' + x0 + ' ' + yBar + ' ' + (x0 + d * rr) + ' ' + yBar + ' L' + (x1 - d * rr) + ' ' + yBar + ' Q' + x1 + ' ' + yBar + ' ' + x1 + ' ' + (yBar + rr) + ' L' + x1 + ' ' + yEnd; };
+    lv.forEach((xs, i) => xs.forEach((x, j) => { const px = i === 0 ? root[0] : lv[i - 1][j >> 1] * W, py = i === 0 ? root[1] : bot[i - 1]; edges.push({ i, j, d: seg(px, py, x * W, bar[i], top[i]) }); }));
+    const pools = [[[.5, .8]], [[.25, .42], [.75, .42]], [[.125, .23], [.375, .23], [.625, .23], [.875, .23]]];
+    el.innerHTML = '<svg class="rw-links" width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '" aria-hidden="true"><defs><filter id="rwglow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.6"/></filter></defs><g class="ln">' + edges.map((x) => '<path class="l' + (x.i + 1) + '" d="' + x.d + '"/>').join('') + '</g><g class="fx"></g></svg>' +
+      '<div class="rw-you"><span class="rw-pfp">' + (UI.user ? U.av(UI.user.addr, 56, true) : PERS) + '</span><b>you</b></div>' +
+      [0, 1, 2].map((i) => '<div class="rw-band b' + (i + 1) + '" style="top:' + (bar[i] - 26) + 'px">' + pools[i].map((p) => '<span class="pool" style="left:' + p[0] * 100 + '%;width:' + p[1] * 100 + '%"></span>').join('') + '<div class="rw-rate"><b class="num">' + Math.round(RW.l[i] * 100) + '%</b><span>' + ['your friends', 'their friends', 'one level below'][i] + '</span></div></div>').join('') +
+      lv.map((xs, i) => xs.map((x, j) => '<span class="rw-node" data-k="' + i + '-' + j + '" style="left:' + x * 100 + '%;top:' + (top[i] + 2) + 'px">' + PERS + '</span>').join('')).join('');
+    // a comet runs from a random friend up the branch to you, then the next one starts
+    const fx = el.querySelector('.fx'), NS = 'http://www.w3.org/2000/svg';
+    const pathTo = (i, j) => { const parts = []; for (let k = i, m = j; k >= 0; m >>= 1, k--) parts.push(edges.find((x) => x.i === k && x.j === m).d); return parts; };
+    const run = () => {
+      if (!el.isConnected) return;
+      const i = Math.random() < .6 ? 2 : 1, j = Math.floor(Math.random() * lv[i].length);
+      const tmp = document.createElementNS(NS, 'path'), parts = pathTo(i, j);
+      // reverse each segment so the comet climbs leaf → root
+      const pts = parts.map((d) => d.replace(/[MLQ]/g, ' ').trim().split(/\s+/).map(Number));
+      let d = '';
+      pts.forEach((a, k) => { const P = []; for (let q = 0; q < a.length; q += 2) P.push([a[q], a[q + 1]]); P.reverse(); d += (k ? ' L' : 'M') + P[0].join(' ') + ' L' + P[1].join(' ') + ' Q' + P[2].join(' ') + ' ' + P[3].join(' ') + ' L' + P[4].join(' ') + ' Q' + P[5].join(' ') + ' ' + P[6].join(' ') + ' L' + P[7].join(' '); });
+      tmp.setAttribute('d', d); fx.appendChild(tmp);
+      const len = tmp.getTotalLength(); tmp.remove();
+      fx.innerHTML = '<path class="cm-glow" filter="url(#rwglow)" d="' + d + '"/><path class="cm-core" d="' + d + '"/>';
+      const node = el.querySelector('[data-k="' + i + '-' + j + '"]'); node.classList.add('hot');
+      const dur = 900 + len * 1.6;
+      fx.querySelectorAll('path').forEach((p) => { p.style.strokeDasharray = '34 ' + (len + 40); p.animate([{ strokeDashoffset: 34 }, { strokeDashoffset: -len }], { duration: dur, easing: 'cubic-bezier(.45,0,.25,1)', fill: 'forwards' }); });
+      setTimeout(() => { node.classList.remove('hot'); const you = el.querySelector('.rw-you'); you && you.classList.add('ping'); setTimeout(() => you && you.classList.remove('ping'), 600); }, dur - 120);
+      el._t = setTimeout(run, dur + 650);
+    };
+    clearTimeout(el._t); el._t = setTimeout(run, 500);
+  }
+  function rwSim(st) {
+    const fee = st.vol * RW.fee * (1 - RW.disc), n1 = st.n, n2 = st.n * st.k, n3 = st.n * st.k * st.k;
+    const v = [n1 * fee * RW.l[0], n2 * fee * RW.l[1], n3 * fee * RW.l[2]], tot = v[0] + v[1] + v[2];
+    const m = (x) => x >= 100 ? U.usd(x) : '$' + (x >= 10 ? Math.round(x) : x.toFixed(2));
+    return '<div class="lab">you’d earn, per month</div><div class="big num">' + m(tot) + '</div><div class="sub">every month, for as long as they trade · ' + m(tot * 12) + ' a year</div>' +
+      '<div class="rw-bar">' + v.map((x, i) => '<i class="b' + (i + 1) + '" style="flex-grow:' + (x || .0001) + '"></i>').join('') + '</div><ul class="rw-bl">' +
+      v.map((x, i) => '<li class="' + (x ? '' : 'off') + '"><i class="sw b' + (i + 1) + '"></i><span>level ' + (i + 1) + ' · ' + U.int([n1, n2, n3][i]) + ' people at ' + Math.round(RW.l[i] * 100) + '%</span><b class="num">' + m(x) + '</b></li>').join('') + '</ul>';
+  }
+  P.invite = {
+    title: 'invite', nav: 'invite',
+    render() {
+      const u = UI.user, ref = U.load('ref', null), st = S.rw || (S.rw = { n: 10, vol: 500, k: 1 });
+      const linkCard = u
+        ? '<div class="lab">your invite link</div><div class="rw-lk"><span class="ell num" id="rwLink">' + e(rwLink(u).replace(/^https?:\/\//, '')) + '</span><button type="button" class="btn pri" data-h="rwCopy">copy link</button></div>' +
+          '<div class="rw-share"><a class="btn ghost" target="_blank" rel="noopener" href="https://x.com/intent/post?text=' + encodeURIComponent('i copy the best traders on fomo+. start with my link and pay 10% less on every trade: ' + rwLink(u)) + '">share on x</a><a class="btn ghost" target="_blank" rel="noopener" href="https://t.me/share/url?url=' + encodeURIComponent(rwLink(u)) + '&text=' + encodeURIComponent('copy the best traders, 10% cheaper') + '">telegram</a><span class="rw-code">code <b>' + e(rwCode(u)) + '</b></span></div>' +
+          '<div class="rw-stats"><div><span>friends</span><b class="num">0</b></div><div><span>earned</span><b class="num">$0.00</b></div><div><span>claimable</span><b class="num">$0.00</b></div></div><p class="note">rewards start accruing when the fomo+ copy engine switches on. friends who join with your link now are already yours.</p>'
+        : '<div class="lab">your invite link</div><p class="note">sign in to get your link. it’s yours for good: every friend who starts with it is yours, for life.</p><button type="button" class="rw-cta" data-h="signin">sign in to get my link</button>';
+      return '<div class="page rewards"><div class="rw-back"><a href="/terminal" data-link class="backarrow" aria-label="back"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m10 3-5 5 5 5"/></svg></a></div>' +
+        '<section class="rw-hero"><div class="rw-hero-tx"><span class="rw-kicker">' + GIFT + ' rewards</span><h1>invite friends.<br><em>earn on every trade.</em></h1><ul class="rw-points"><li><b class="num">−10%</b><span>on your friends’ trading fees, for life</span></li><li><b class="num">15%</b><span>of every fee they pay goes to you, for as long as they trade</span></li><li><b class="num">10%</b><span>on the people they invite</span></li><li><b class="num">5%</b><span>one level below</span></li></ul>' +
+        (ref && !u ? '<p class="rw-ref">you arrived with a friend’s link (' + e(ref) + '): sign in and your 10% discount is locked in.</p>' : '') + '</div><div class="rw-link">' + linkCard + '</div></section>' +
+        '<section><h2>3 levels, one link</h2><div class="rw-tree" id="rwTree" role="img" aria-label="you, then your friends at 15%, their friends at 10%, one level below at 5% of the fees they pay"></div></section>' +
+        '<section><div class="rw-head"><h2>what your link can earn</h2><span class="hint">an estimate, not a promise</span></div><div class="rw-sim"><div class="rw-sim-in">' +
+        '<div class="rw-field"><label class="fl" for="rwN">friends who trade with your link</label><div class="rw-range"><input type="range" id="rwN" min="1" max="50" step="1" value="' + st.n + '"><output class="num" id="rwNo">' + st.n + '</output></div></div>' +
+        '<div class="rw-field"><span class="fl">each of them trades, per month</span>' + UI.seg('rwVol', [['200', '$200'], ['500', '$500 · average'], ['10000', '$10k']], String(st.vol)) + '</div>' +
+        '<div class="rw-field"><span class="fl">each of them brings</span>' + UI.seg('rwK', [['0', 'nobody'], ['1', '1 friend'], ['2', '2 friends'], ['3', '3 friends']], String(st.k)) + '</div></div>' +
+        '<div class="rw-sim-out" id="rwOut" aria-live="polite">' + rwSim(st) + '</div></div><p class="rw-foot">assumes a 2% fee per trade, 10% less for your friends. $500 a month is a typical copier.</p></section>' +
+        '<section><h2>how it works</h2><div class="rw-steps"><div class="rw-step"><span class="n">1</span><b>share your link</b><p>on x, telegram, anywhere. your friends start copying with it.</p></div><div class="rw-step"><span class="n">2</span><b>they trade, 10% cheaper</b><p>every copy and every manual trade pays a fee, 10% lower for them, for life.</p></div><div class="rw-step"><span class="n">3</span><b>you earn, you claim</b><p>your cut of every fee lands in your balance. claim from $5, paid in usdc to your wallet.</p></div></div></section>' +
+        '<section class="rw-faq"><h2>questions</h2><div class="rw-qs">' + RWFAQ.map((f) => '<details class="rw-q"><summary>' + f[0] + '</summary><p>' + f[1] + '</p></details>').join('') + '</div></section></div>';
+    },
+    mount(root) {
+      const tree = root.querySelector('#rwTree'); rwTree(tree);
+      let rt; const onR = () => { clearTimeout(rt); rt = setTimeout(() => tree.isConnected ? rwTree(tree) : removeEventListener('resize', onR), 150); }; addEventListener('resize', onR);
+      const st = S.rw, out = root.querySelector('#rwOut'), upd = () => { out.innerHTML = rwSim(st); };
+      const rng = root.querySelector('#rwN'), paint = () => { rng.style.setProperty('--p', ((rng.value - 1) / 49 * 100) + '%'); root.querySelector('#rwNo').textContent = rng.value; };
+      paint(); rng.addEventListener('input', () => { st.n = +rng.value; paint(); upd(); });
+      const segH = (k, name) => (v) => { st[k] = +v; root.querySelectorAll('[data-h=' + name + ']').forEach((b) => { b.classList.toggle('on', b.dataset.v === v); b.setAttribute('aria-selected', b.dataset.v === v); }); upd(); };
+      UI.h.rwVol = segH('vol', 'rwVol'); UI.h.rwK = segH('k', 'rwK');
+      UI.h.rwCopy = () => UI.h.copyText(rwLink(UI.user));
+    }
+  };
+
   P.help = { title: 'help', nav: 'help', render() { return '<div class="page"><div class="ph"><h1>help.</h1><p>quick answers. still stuck? <a class="lnk" href="/terminal/support" data-link style="text-decoration:underline">talk to us</a>.</p></div><div class="prose">' + FAQ.map((f, i) => '<details class="faq"' + (i === 0 ? ' open' : '') + '><summary>' + f[0] + '</summary><p>' + f[1] + '</p></details>').join('') + '<p class="dim" style="font-size:12.5px;margin-top:20px">crypto is risky, you can lose money. nothing in the terminal is financial advice.</p></div></div>'; } };
   const rc = (href, ic, t, s, ext) => '<a class="rcard" href="' + href + '"' + (ext ? ' target="_blank" rel="noopener"' : ' data-link') + '><span class="ic">' + ic + '</span><b>' + t + '</b><span>' + s + '</span></a>';
   P.resources = { title: 'resources', nav: 'resources', render() { return '<div class="page"><div class="ph"><h1>resources.</h1><p>learn the terminal, and the tools it pulls from.</p></div><div class="rgrid">' + rc('/features.html', '✦', 'fomo+ features', 'everything fomo+ does, in one page.', true).replace(' target="_blank" rel="noopener"', '') + rc('/results.html', '★', 'members’ wall', 'results from the fomo+ community.').replace(' data-link', '') + rc('/terminal/help', '?', 'terminal faq', 'how copying, heat and the inbox work.') + rc('https://dexscreener.com', U.zapSvg, 'dexscreener', 'where the live coin data comes from.', true) + rc('https://app.hyperliquid.xyz', '≈', 'hyperliquid', 'the perps venue behind the perps board.', true) + rc('https://pump.fun', '⬭', 'pump.fun', 'the launchpad half the trenches trade on.', true) + '</div></div>'; } };

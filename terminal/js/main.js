@@ -8,7 +8,7 @@
     [/^\/terminal\/?$/, 'home'], [/^\/terminal\/traders\/?$/, 'traders'], [/^\/terminal\/coins\/?$/, 'coins'],
     [/^\/terminal\/portfolio\/?$/, 'portfolio'], [/^\/terminal\/inbox\/?$/, 'inbox'], [/^\/terminal\/token\/?$/, 'token'],
     [/^\/terminal\/t\/(.+?)\/?$/, 'trader', ['id']], [/^\/terminal\/c\/([^/]+)\/([^/]+)\/?$/, 'coin', ['chain', 'addr']], [/^\/terminal\/p\/([^/]+)\/?$/, 'perp', ['sym']],
-    [/^\/terminal\/help\/?$/, 'help'], [/^\/terminal\/resources\/?$/, 'resources'], [/^\/terminal\/support\/?$/, 'support']
+    [/^\/terminal\/help\/?$/, 'help'], [/^\/terminal\/(invite|rewards)\/?$/, 'invite'], [/^\/terminal\/resources\/?$/, 'resources'], [/^\/terminal\/support\/?$/, 'support']
   ];
   let cur = null, curParams = {};
   const scrollMem = {};
@@ -24,7 +24,7 @@
     const top = main.scrollTop;
     main.innerHTML = pg.render(params);
     document.title = (pg.title === 'home' ? 'Fomo+ terminal' : pg.title + ' · Fomo+ terminal');
-    document.querySelectorAll('.nav-i[data-nav]').forEach((a) => a.classList.toggle('on', a.dataset.nav === pg.nav));
+    document.querySelectorAll('.nav-i[data-nav], .top-invite').forEach((a) => a.classList.toggle('on', a.dataset.nav === pg.nav));
     if (pg.mount) pg.mount(main.firstElementChild || main, params);
     if (keepScroll) main.scrollTop = top; else main.scrollTop = scrollMem[location.pathname + location.search] || 0;
   }
@@ -51,8 +51,15 @@
   // shell
   const setOpen = (o) => { app.classList.toggle('open', o); document.getElementById('sideToggle').setAttribute('aria-expanded', o); U.save('side', o); };
   document.getElementById('sideToggle').addEventListener('click', () => setOpen(!app.classList.contains('open')));
-  setOpen(U.load('side', false));
+  setOpen(U.load('side', innerWidth > 1400));
   document.querySelector('[data-act=search]').addEventListener('click', () => UI.search());
+  // top bar: search field opens the palette, venue icons, live state of the hyperliquid feed
+  const ts = document.getElementById('topSearch'), tsi = ts.querySelector('input');
+  ts.addEventListener('submit', (ev) => { ev.preventDefault(); UI.search(tsi.value); tsi.value = ''; });
+  tsi.addEventListener('focus', () => { const v = tsi.value; tsi.value = ''; tsi.blur(); UI.search(v); });
+  document.getElementById('topSearchBtn').addEventListener('click', () => UI.search());
+  document.querySelectorAll('.top .si[data-v]').forEach((el) => { el.innerHTML = U.VENUES[el.dataset.v].svg; });
+  M.src = () => { const hl = document.getElementById('srcHl'), ok = D.live.perps !== false; hl.classList.toggle('off', !ok); hl.title = ok ? 'hyperliquid is live: perps prices streaming' : 'hyperliquid: showing a snapshot, live feed unreachable'; };
   document.getElementById('navAccount').addEventListener('click', () => UI.accountMenu());
   document.getElementById('askBtn').addEventListener('click', () => UI.ask());
 
@@ -63,6 +70,7 @@
 
   // boot: render from snapshot immediately, then swap in live data
   async function boot() {
+    try { const ref = new URLSearchParams(location.search).get('ref'); if (ref && /^[a-z0-9]{3,20}$/i.test(ref) && !U.load('ref', null)) U.save('ref', ref.toLowerCase()); } catch (_) {}
     UI.renderAccount();
     const first = Promise.all([D.refreshTokens(), D.refreshPerps()]);
     // don't hold the page hostage to slow apis: after 2.5s render whatever we have
@@ -73,10 +81,10 @@
     render();
     document.getElementById('boot').classList.add('gone');
     setTimeout(() => document.getElementById('boot').remove(), 500);
-    M.badge();
+    M.badge(); M.src();
     first.then(() => { if (cur && cur.on && cur.on.tokens) cur.on.tokens(); });
     D.on('tokens', () => { if (cur && cur.on && cur.on.tokens) cur.on.tokens(); });
-    D.on('perps', () => { if (cur && cur.on && cur.on.perps) cur.on.perps(); });
+    D.on('perps', () => { M.src(); if (cur && cur.on && cur.on.perps) cur.on.perps(); });
     D.on('activity', (ev) => { if (cur && cur.on && cur.on.activity) cur.on.activity(ev); M.badge(); });
     setInterval(() => { if (!document.hidden) D.refreshTokens(); }, 30000);
     setInterval(() => { if (!document.hidden) D.refreshPerps(); }, 15000);

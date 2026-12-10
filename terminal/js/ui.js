@@ -234,7 +234,7 @@
   // ------------------------------------------------------------------ search palette
   let sIdx = 0;
   function closeSearch() { const s = $('.srch'); if (s) s.remove(); }
-  UI.search = () => {
+  UI.search = (q0) => {
     closeSearch(); UI.closeAsk && UI.closeAsk();
     const w = document.createElement('div');
     w.className = 'srch';
@@ -279,7 +279,8 @@
     });
     w.addEventListener('mousedown', (ev) => { if (ev.target === w) closeSearch(); });
     w.addEventListener('click', (ev) => { if (ev.target.closest('a')) closeSearch(); });
-    draw(''); inp.focus();
+    if (q0) inp.value = q0;
+    draw(q0 || ''); inp.focus();
   };
 
   // ------------------------------------------------------------------ hover cards (data-hc="t:id" | "c:id")
