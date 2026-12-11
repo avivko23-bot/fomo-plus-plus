@@ -1,7 +1,8 @@
 # Fomo+ — static site, nothing to build. index.html is at the root.
 [build]
   publish = "."
-  command = ""
+  # an explicit no-op: an empty command here lets a build command set in the Netlify UI take over (and fail)
+  command = "echo static site, nothing to build"
 
 # Fonts never change: cache them hard.
 [[headers]]
