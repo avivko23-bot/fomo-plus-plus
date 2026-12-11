@@ -1,8 +1,12 @@
 # Fomo+ — static site, nothing to build. index.html is at the root.
 [build]
   publish = "."
-  # an explicit no-op: an empty command here lets a build command set in the Netlify UI take over (and fail)
-  command = "echo static site, nothing to build"
+  command = ""
+
+# Netlify's secret scan mistook a public Solana wallet address (a trader's counterparty in terminal/tr/88.json) for a key.
+# It's public on-chain data, so it's allowed by exact value. Scanning stays on for everything else.
+[build.environment]
+  SECRETS_SCAN_SMART_DETECTION_OMIT_VALUES = "AscaFDT4kkaA2rgsSdonnhjAPt4FksZqx9Q9MeW4n7Dn"
 
 # Fonts never change: cache them hard.
 [[headers]]
