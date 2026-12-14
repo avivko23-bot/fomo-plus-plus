@@ -230,7 +230,7 @@
       UI.paintBal();
       if (UI.refreshBal) UI.refreshBal();
     }
-    else w.innerHTML = '<p class="sw-txt">sign in to copy traders, save favourites and get alerts.</p><button type="button" class="sw-mini" data-h="signin" aria-label="sign in"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 3H3.5v10H6M10 5l3 3-3 3M13 8H6"/></svg></button><button type="button" class="sw-btn" data-h="signin">sign in</button>';
+    else w.innerHTML = '<p class="sw-txt">deposit and start copying traders. no sign in needed.</p><button type="button" class="sw-mini sw-dep" data-h="deposit" aria-label="deposit"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M8 2.5v8M4.5 7 8 10.5 11.5 7M3 13.5h10"/></svg></button><button type="button" class="sw-btn sw-dep" data-h="deposit">deposit</button>';
     $('#navAccountLbl').textContent = u ? 'account' : 'sign in';
     $('#navAccount').title = u ? 'account' : 'sign in';
   };

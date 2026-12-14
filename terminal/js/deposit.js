@@ -142,7 +142,7 @@
     return pick + '<div class="dp-addr"><div class="row dp-top">' + qr(addr, LG[c.id]) + '<div class="dp-t"><span class="dp-big">' + ic(TK[k.s], 46) + '<span class="dp-bigb">' + ic(LG[c.id], 20) + '</span></span><b>send ' + k.s + ' on ' + c.n + '</b><span class="dim">to the address below · ' + c.n + ' network only</span></div></div>' +
       '<div class="dp-line"></div><span class="dim">to</span><span class="dp-mono">' + e(addr) + '</span>' + (A.memo ? '<span class="dim">memo / tag (required)</span><span class="dp-mono">' + e(A.memo) + '</span>' : '') +
       '<button type="button" class="btn ghost dp-block" data-copyaddr="' + e(addr) + '">' + U.copyIc + 'copy address</button>' +
-      '</div>' + (shared ? (inline ? claimForm(c) : '<a class="dim dp-center dp-cl" href="/terminal/account" data-link>sent it? credit it to your account →</a>') : '') + '<div id="depWatch" class="dp-watch"></div>';
+      '</div>' + (shared ? (inline ? claimForm(c) : !UI.user ? '<button type="button" class="dim dp-center dp-cl" data-h="creditDep">sent it? sign in and paste the hash to credit it →</button>' : '<a class="dim dp-center dp-cl" href="/terminal/account" data-link>sent it? credit it to your account →</a>') : '') + '<div id="depWatch" class="dp-watch"></div>';
   }
   // shared address: the transaction hash is what ties a deposit to this account. the server checks it on-chain before crediting.
   const claimForm = (c) => '<form class="dp-txf" data-txf><label class="dim" for="dpTx">sent it? paste the transaction hash to credit your account</label><input id="dpTx" autocomplete="off" spellcheck="false" placeholder="' + (c.vm === 'sol' ? 'e.g. 5hY…k3Q' : '0x…') + '"><button type="submit" class="btn lg dp-block dp-white">credit my deposit</button><span class="dim dp-center" id="dpTxMsg">we check it on ' + e(c.n) + ' before crediting. your wallet or exchange shows the hash after sending.</span></form>';
@@ -197,7 +197,9 @@
 
   UI.onboard = (then, opts) => {
     opts = opts || {};
-    const u = UI.user; if (!u) return UI.login(() => UI.onboard(then, opts));
+    // deposits open straight away, no sign-in: a visitor gets the deposit window with an anonymous stand-in account
+    if (!UI.user && !opts.topup && !opts.el) return UI.login(() => UI.onboard(then, opts));
+    const anon = !UI.user, u = UI.user || { id: 'anon' };
     let step = opts.step != null ? opts.step : opts.topup ? 1 : -3, done = false; // -3..-1 how copy works · 0 profile · 1 deposit · 2 all set
     // step 1 · make it yours: name (= invite code) and profile picture
     const defName = () => { let n = (String(u.handle || '').replace(/^@/, '') || String(u.email || '').split('@')[0] || '').toLowerCase().replace(/[^a-z0-9_]/g, '').slice(0, 32); if (n.length < 3) n = 'trader' + (1000 + Math.floor(Math.random() * 9000)); return n; };
@@ -208,7 +210,7 @@
     const inl = opts.el || null, m = inl || UI.modal('', 'ob');
     if (inl) { step = 1; inl.classList.add('dp-inline'); }
     const finish = () => {
-      if (done) return; done = true; U.save('ob:' + u.id, true); mo.disconnect(); window.removeEventListener('fomo:deposit', onDep);
+      if (done) return; done = true; if (!anon) U.save('ob:' + u.id, true); mo.disconnect(); window.removeEventListener('fomo:deposit', onDep);
       if (then) setTimeout(then, 0);
     };
     const mo = new MutationObserver(() => { if (!m.isConnected) finish(); });
@@ -304,7 +306,8 @@
       const c = chain(st.chain), k = coin(c, st.coin), a = addrNow(), tx = m.querySelector('#dpTx').value.trim(), msg = m.querySelector('#dpTxMsg'), btn = ev.target.querySelector('button');
       const say = (s, cls) => { msg.textContent = s; msg.className = 'dim dp-center ' + (cls || ''); };
       if (!txOk(c, tx)) return say('that doesn’t look like a ' + c.n + ' transaction hash', 'down');
-      if (!UI.user || !UI.user.privy) return say('sign in again to credit deposits', 'down');
+      if (!UI.user) { UI.login(() => UI.go('/terminal/account')); return; }
+      if (!UI.user.privy) return say('sign in again to credit deposits', 'down');
       btn.disabled = true; say('checking ' + c.n + '…');
       claim({ chain: c.id, coin: k.s, tx }).then((j) => {
         const s = j && j.amount ? fmtAmt(j.amount, k.s) : k.s.toUpperCase();
@@ -332,7 +335,7 @@
   };
   UI.deposit = () => UI.onboard(null, { topup: true });
   UI.depMode = mode;
-  setTimeout(() => { const q = new URLSearchParams(location.search).get('deposit'); if (q === 'sol' && UI.user) { st.chain = 'solana'; st.coin = 'sol'; UI.deposit(); history.replaceState(null, '', location.pathname); } }, 1200);
+  setTimeout(() => { const q = new URLSearchParams(location.search).get('deposit'); if (q === 'sol') { st.chain = 'solana'; st.coin = 'sol'; UI.deposit(); history.replaceState(null, '', location.pathname); } }, 1200);
   // ---------------------------------------------------------------- the ledger: balance and withdrawals (netlify/functions)
   // UI.bal: the account from /api/balance, null while unknown. every number on screen comes from here or shows "—".
   UI.bal = null;
@@ -362,4 +365,5 @@
   UI.G.withdraw = () => { UI.acTab = 'withdraw'; if (/^\/terminal\/(account|settings)\/?$/.test(location.pathname)) UI.nav(location.pathname, true); else UI.go('/terminal/account'); };
   UI.G.editProfile = () => UI.onboard(null, { step: 0, edit: true });
   UI.G.deposit = () => UI.deposit();
+  UI.G.creditDep = () => UI.login(() => UI.go('/terminal/account'));
 })();
